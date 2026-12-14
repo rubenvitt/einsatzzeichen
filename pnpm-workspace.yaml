@@ -13,6 +13,15 @@ overrides:
   # rubenvitt/lifeline-hub.
   '@anthropic-ai/claude-agent-sdk': 0.3.346
 
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (moderate, 14.12.2026, ESZ-156):
+  # css-what < 8.1.0 lässt CSS-Trennzeichen in Selektoren durch und läuft bei tief geschachtelten
+  # Selektoren in einen Stapelüberlauf. Kette: @astrojs/starlight → astro → svgo 4.1.0 →
+  # css-what 7.0.0 (direkt und über css-select 6). Auch die neueste svgo verlangt css-what ^7.
+  # Bewusst ein Major-Sprung: 8 hat dieselbe Schnittstelle und ist nur noch ESM, svgo und
+  # css-select sind selbst ESM. Reine Bauzeit der Website. Entfällt, sobald svgo css-what >= 8.1
+  # verlangt. Gleicher Stand wie in rubenvitt/lifeline-hub (website/).
+  'css-what@<8.1.0': ^8.1.0
+
 packageExtensions:
   # `@astrojs/astro2tsx` (über `@astrojs/check`) bringt `@emnapi/core@1.11.3` mit, lässt die
   # passende `@emnapi/runtime` aber als Peer offen. Seit astro 7.4.7 zieht `rolldown` die Beta
