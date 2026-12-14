@@ -25,3 +25,17 @@ updates:
         patterns:
           - "react"
           - "react-dom"
+
+  # Actions wie im Hub über Dependabot heben (Wochenbündel, Ruben 30.11.2026): ohne diesen
+  # Eintrag blieben checkout, setup-node und pnpm/action-setup auf dem Stand, an dem sie
+  # geschrieben wurden. Karenzzeit sieben Tage wie in rubenvitt/lifeline-hub.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        update-types: [minor, patch]
+    cooldown:
+      default-days: 7

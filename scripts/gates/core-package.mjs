@@ -25,13 +25,18 @@ import { gunzipSync } from 'node:zlib';
 
 /**
  * Grenzen, zuletzt gemessen am 18. Oktober 2026 für ESZ-133 auf main 6.4.0 (`pnpm build`, dann
- * dieses Skript, also mit CHANGELOG):
+ * dieses Skript, also mit CHANGELOG); die Tarball-Grenze zuletzt am 14. Dezember 2026 (ESZ-160):
  *
  * | Größe | gemessen | Obergrenze | Untergrenze |
  * |---|---|---|---|
- * | Tarball (gepackt) | 968 810 B | 1 020 000 B (+5 %) | 250 000 B |
+ * | Tarball (gepackt) | 1 047 388 B (pnpm 12) | 1 100 000 B (+5 %) | 250 000 B |
  * | entpackt | 7 519 387 B | 7 650 000 B (+2 %) | 3 000 000 B |
  * | Einträge | 522 | — | 200 |
+ *
+ * **Anhebung am 14. Dezember 2026 (ESZ-160), nur gepackt:** Mit pnpm 12 statt 11 packt `pnpm pack`
+ * denselben Inhalt größer. main 7.1.1 gemessen: pnpm 11.20 1 007 342 B, pnpm 12.29 1 047 388 B,
+ * beide 567 Einträge und 7 643 322 B entpackt. Der Inhalt ist gleich, nur die Kompression ändert
+ * sich; die neue Grenze hält wieder rund 5 % Abstand. Die entpackte Grenze bleibt.
  *
  * **Anhebung am 18. Oktober 2026 (ESZ-133):** Jedes Paket liefert jetzt CHANGELOG.md mit, in `core`
  * damit 61 063 B entpackt (rund 20 KB gepackt) bei 6.4.0. Ohne die Datei lag `main` bei
@@ -89,7 +94,7 @@ import { gunzipSync } from 'node:zlib';
  * winziges Paket, und eine reine Obergrenze wäre dann grün.
  */
 export const LIMITS = Object.freeze({
-  maxPackedBytes: 1_020_000,
+  maxPackedBytes: 1_100_000,
   minPackedBytes: 250_000,
   maxUnpackedBytes: 7_650_000,
   minUnpackedBytes: 3_000_000,
