@@ -45,7 +45,7 @@ jobs:
 
       - run: pnpm --filter @einsatzzeichen/website check
       - run: pnpm --filter @einsatzzeichen/website build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: website
           path: packages/website/dist
