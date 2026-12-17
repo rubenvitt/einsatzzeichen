@@ -37,6 +37,7 @@ import {
   type SymbolSpec,
   type WeatherSpec,
 } from '@einsatzzeichen/schema';
+import { stateGroupNameHint } from './blocks/state-groups.js';
 
 /**
  * Kanonische Serialisierung einer `SymbolSpec` (LFH-577): JSON für Dateien und Skripte, base64url
@@ -146,13 +147,17 @@ const literalTrue: Reader = (value, path) => {
  * Wert aus einer geschlossenen Liste. Kurze Listen stehen in der Meldung, lange verweisen auf die
  * exportierte Konstante des Schemas — neunzig Fähigkeiten helfen in einer Fehlermeldung niemandem.
  */
-function oneOf(values: readonly string[], listName: string): Reader {
+function oneOf(
+  values: readonly string[],
+  listName: string,
+  specificHint?: (value: unknown) => string | undefined,
+): Reader {
   const allowed = new Set(values);
   const hint = values.length <= 12 ? `erlaubt sind: ${values.join(', ')}` : `erlaubt sind die Werte aus ${listName}`;
   return (value, path) => {
     text(value, path);
     if (!allowed.has(value as string)) {
-      throw new SpecParseError(path, `unbekannter Wert ${describeValue(value)}; ${hint}.`);
+      throw new SpecParseError(path, `unbekannter Wert ${describeValue(value)}; ${specificHint?.(value) ?? hint}.`);
     }
     return value;
   };
@@ -306,7 +311,7 @@ const SPEC_FIELDS: FieldTable<SymbolSpec> = {
   // Der volle Vorrat aus 5.8: dass Wetter, Tierzustand und Tendenz nicht in `states` gehören, ist
   // eine Regel (`state-value-not-attachable`), kein Formfehler. Die Reihenfolge bleibt wie bei
   // `bodyMarks` erhalten.
-  states: list(oneOf(STATE_IDS, 'STATE_IDS')),
+  states: list(oneOf(STATE_IDS, 'STATE_IDS', stateGroupNameHint)),
   // Ein Einzelwert: eine Liste lehnt der Leser schon der Form nach ab.
   tendency: oneOf(TENDENCY_IDS, 'TENDENCY_IDS'),
   capabilities: list(oneOf(CAPABILITY_IDS, 'CAPABILITY_IDS')),
@@ -404,13 +409,13 @@ const WEATHER_FIELDS: FieldTable<WeatherSpec> = {
   kind: oneOf(['weather'], 'FREESTANDING_KINDS'),
   // Nur die Wetterwerte aus 5.8.7, nicht der volle Vorrat aus `STATE_IDS`: ein Tierzustand im
   // Wetterzeichen ist kein Wert dieser Art. Die Reihenfolge bleibt wie geschrieben.
-  values: listOfAtLeast(oneOf(WEATHER_STATE_IDS, 'WEATHER_STATE_IDS'), 1, 'einen Wetterwert'),
+  values: listOfAtLeast(oneOf(WEATHER_STATE_IDS, 'WEATHER_STATE_IDS', (value) => stateGroupNameHint(value, 'weather')), 1, 'einen Wetterwert'),
   intensity: oneOf(WEATHER_INTENSITIES, 'WEATHER_INTENSITIES'),
 };
 
 const ANIMAL_STATE_FIELDS: FieldTable<AnimalStateSpec> = {
   kind: oneOf(['animal-state'], 'FREESTANDING_KINDS'),
-  state: oneOf(ANIMAL_STATE_IDS, 'ANIMAL_STATE_IDS'),
+  state: oneOf(ANIMAL_STATE_IDS, 'ANIMAL_STATE_IDS', (value) => stateGroupNameHint(value, 'animals')),
   variant: oneOf(DEPICTION_VARIANTS, 'DepictionVariant'),
 };
 
@@ -418,7 +423,7 @@ const STATE_FIELDS: FieldTable<StateSpec> = {
   kind: oneOf(['state'], 'FREESTANDING_KINDS'),
   // Der volle Vorrat aus 5.8 wie bei `states`: dass Wetter, Tier- und Personenzustand eine eigene
   // Spec haben, ist eine Regel (`state-not-canonical`), kein Formfehler.
-  state: oneOf(STATE_IDS, 'STATE_IDS'),
+  state: oneOf(STATE_IDS, 'STATE_IDS', stateGroupNameHint),
   variant: oneOf(DEPICTION_VARIANTS, 'DepictionVariant'),
 };
 

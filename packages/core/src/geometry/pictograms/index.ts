@@ -20,6 +20,7 @@ import type {
   RegisteredPictogramDefinition,
 } from './catalog-definition.js';
 import { deepFreeze } from '../readonly-data.js';
+import { stateGroupNameHint } from '../../blocks/state-groups.js';
 
 export function pictogramVariantKey(
   value: Pick<RegisteredPictogramDefinition, 'id' | 'variant'>,
@@ -99,7 +100,12 @@ export function pictogram(
 ): RegisteredPictogramDefinition {
   const definition = PICTOGRAMS.get(entryKey(id, variant));
   if (definition === undefined) {
-    throw new Error(`Kein Piktogramm "${id}" in Variante "${variant}" im Katalog.`);
+    // Ein Gruppenname statt eines Zustands (`state.fire`, ESZ-157) ist kein fehlender Eintrag,
+    // sondern eine falsche Eingabe; die Meldung nennt die gemeinten Werte.
+    const groupHint = id.startsWith('state.') ? stateGroupNameHint(id.slice('state.'.length)) : undefined;
+    throw new Error(
+      `Kein Piktogramm "${id}" in Variante "${variant}" im Katalog${groupHint === undefined ? '' : `: ${groupHint}`}.`,
+    );
   }
   return definition;
 }
