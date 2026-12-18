@@ -21,6 +21,8 @@ Die Release-Notizen schreibt weiter Claude, aber nach dem Muster von rubenvitt/l
   Majors): Version 10 braucht `conventional-changelog-writer@9`, semantic-release 25 bringt `@8`
   mit. Bisher lief nur der Commit-Analyzer mit dem Preset; die Hülle erzeugt die konventionellen
   Notizen jetzt bei jedem Release, und mit Version 10 bräche das mit „Missing helper“.
+  **Aufgehoben am 18.12.2026 (LLH-2596):** release-notes-generator 15 bringt Writer 9 mit; das
+  Preset steht auf `^10.4.1`, die Dependabot-Sperre ist weg.
 
 ## Einrichtung (einmalig, Claude Console)
 
