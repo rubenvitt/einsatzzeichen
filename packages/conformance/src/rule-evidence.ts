@@ -188,6 +188,7 @@ export const RULE_EVIDENCE: readonly RuleEvidence[] = Object.freeze([
   evidence('state-hint-limit-exceeded', { kind: 'person', states: ['suspected-situation', 'acute-situation'] }, `„?“ und „!“ an der Person; neu mit dem Fachreview vom 05.10.2026 (${VT}).`),
   evidence('state-tactics-not-allowed', { kind: 'person', states: ['tactical-attack'] }, `Einsatztaktik an der Person (${VT}).`),
   evidence('state-value-not-attachable', { kind: 'person', states: ['weather-sunny'] }, `Wetter in der Zustandsliste (${VT}).`),
+  evidence('state-value-unknown', runtime({ kind: 'event', states: ['fire'] }), `Gruppenname „fire“ statt Brandphase; Laufzeitfall, ESZ-157 (${VT}).`),
   evidence('strength-requires-unit', { kind: 'hazard', strength: 'gruppe' }, `Stärke an einer Gefahr (${VT}).`),
   evidence('surface-label-foot-conflict', { kind: 'vehicle-air', bodyVariant: 'raised-hull', designation: 'A', labels: { surfaceBelowRight: 'B' } }, `Bezeichnung und Oberflächenlauf zugleich (${CT}).`),
   evidence('technical-fill-organization-conflict', runtime({ kind: 'person', organization: 'hilfsorganisation', technicalFill: 'weiss' }), `Technische Füllung und Organisation (${VT}).`),
@@ -308,6 +309,11 @@ export const FREESTANDING_RULE_EVIDENCE: readonly FreestandingRuleEvidence[] = O
     'state-not-canonical',
     { kind: 'state', state: 'person-dead' },
     `Personenzustand freistehend statt an der Person (${FT}).`,
+  ),
+  freestandingEvidence(
+    'state-unknown',
+    { kind: 'state', state: 'fire' } as unknown as FreestandingSpec,
+    `Gruppenname „fire“ statt Brandphase; Laufzeitfall am Typ vorbei, ESZ-157 (${FT}).`,
   ),
   freestandingEvidence(
     'state-variant-not-available',

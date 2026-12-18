@@ -497,6 +497,15 @@ export const RULE_EXPLANATIONS: Readonly<Record<string, RuleExplanation>> = free
       'unverändert, fallend) gehört nicht in die Zustandsliste; zeichnen lässt sie sich bisher ' +
       'noch nicht. Entferne den Wert aus den Zuständen.',
   },
+  'state-value-unknown': {
+    field: 'states',
+    title: 'Unbekannter Zustand',
+    explanation:
+      'In der Zustandsliste stehen nur Werte aus 5.8, wie sie `STATE_IDS` führt. Der Name einer ' +
+      'Zustandsgruppe ist kein Wert: `fire` steht für die Brandphasen, gemeint ist ' +
+      '`incipient-fire`, `developed-fire` oder `fully-developed-fire`. Die Meldung nennt die ' +
+      'Werte der Gruppe. Ersetze den Wert durch einen aus `STATE_IDS`.',
+  },
   'strength-requires-unit': {
     field: 'strength',
     title: 'Stärke nur an taktischen Einheiten',
@@ -752,6 +761,15 @@ export const FREESTANDING_RULE_EXPLANATIONS: Readonly<Record<string, RuleExplana
       '`animal-state`, das Wetter `weather`, den Personenzustand in der ersten Darstellung die ' +
       'Person mit `states` und die zweite Darstellung der Hinweise 5.8.1.13 und 5.8.1.14 die ' +
       'Gefahr mit `states`. Nimm die Spec aus der Meldung.',
+  },
+  'state-unknown': {
+    field: 'state',
+    title: 'Unbekannter Zustand',
+    explanation:
+      'Ein freistehender Zustand ist einer der Werte aus 5.8, wie sie `STATE_IDS` führt. Der Name ' +
+      'einer Zustandsgruppe ist kein Wert: für einen Brand ohne Grundzeichen nimm eine der drei ' +
+      'Brandphasen, `{ kind: \'state\', state: \'developed-fire\' }` zum Beispiel. Die Meldung ' +
+      'nennt die Werte der Gruppe.',
   },
   'state-variant-not-available': {
     field: 'variant',

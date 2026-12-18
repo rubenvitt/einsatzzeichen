@@ -56,6 +56,7 @@ export const VALIDATION_RULE_IDS: readonly string[] = Object.freeze([
   'state-hint-limit-exceeded',
   'state-tactics-not-allowed',
   'state-value-not-attachable',
+  'state-value-unknown',
   'strength-requires-unit',
   'surface-label-foot-conflict',
   'technical-fill-organization-conflict',

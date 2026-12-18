@@ -152,6 +152,14 @@ describe('Zustand freistehend (LFH-798)', () => {
     });
   });
 
+  it('state-unknown: ein Wert außerhalb von STATE_IDS, auch ein Gruppenname (ESZ-157)', () => {
+    // Am Typ vorbei, wie aus JSON ohne parseAnySpec.
+    for (const state of ['fire', 'brand']) {
+      expect(rulesOf({ kind: 'state', state } as unknown as FreestandingSpec), state).toEqual(['state-unknown']);
+    }
+    expect(rulesOf({ kind: 'state', state: 'developed-fire' })).toEqual([]);
+  });
+
   it('state-variant-not-available: eine zweite Darstellung nur, wo das Register eine führt', () => {
     expect(rulesOf({ kind: 'state', state: 'tactical-attack', variant: 'alternative' })).toEqual([
       'state-variant-not-available',

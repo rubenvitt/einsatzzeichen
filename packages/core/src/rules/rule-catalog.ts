@@ -558,6 +558,13 @@ export const RULE_CATALOG: readonly RuleCatalogEntry[] = Object.freeze([
     babz('5.8.3, 5.8.6, 5.8.7'),
   ),
   entry(
+    'state-value-unknown',
+    'engine',
+    'state',
+    'Ein Zustand ist einer der Werte aus 5.8 (`STATE_IDS`); ein anderer Name hat kein Bild. Auch der Name einer Zustandsgruppe wie `fire` ist kein Wert: DV 102 kennt einen Brand nur mit seiner Phase (ESZ-157).',
+    'core',
+  ),
+  entry(
     'strength-requires-unit',
     'systematik',
     'strength',
@@ -820,6 +827,13 @@ export const FREESTANDING_RULE_CATALOG: readonly RuleCatalogEntry[] = Object.fre
     'Eine Spec je Bild (Entscheidung vom 10. Oktober 2026): Wo eine andere Spec genau dieses Bild zeichnet, Wert und Variante, gilt sie — der Tierzustand, das Wetter, der Personenzustand in der ersten Darstellung und die zweite Darstellung der Hinweise an der Gefahr; eine zweite machte dasselbe Zeichen mehrdeutig.',
     'core',
     babz('5.8'),
+  ),
+  entry(
+    'state-unknown',
+    'engine',
+    'state',
+    'Ein Zustand ist einer der Werte aus 5.8 (`STATE_IDS`); ein anderer Name hat kein Bild. Auch der Name einer Zustandsgruppe wie `fire` ist kein Wert: DV 102 kennt einen Brand nur mit seiner Phase (ESZ-157).',
+    'core',
   ),
   entry(
     'state-variant-not-available',

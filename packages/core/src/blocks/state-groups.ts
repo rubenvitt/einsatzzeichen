@@ -526,3 +526,42 @@ export function stateValueGroup(value: StateId): StateGroupId {
   if (group === undefined) throw new Error(`Zustand ohne Gruppe: ${value}`);
   return group.id;
 }
+
+/** Bis zu so vielen Werten nennt der Hinweis die Werte einzeln, darüber nur ihre Zahl. */
+const GROUP_HINT_MAX_VALUES = 10;
+
+/**
+ * Hinweis für eine Eingabe, die statt eines Zustands den Namen seiner Gruppe nennt (ESZ-157),
+ * etwa `fire` statt einer der drei Brandphasen. Die Gruppen aus 5.8 sind keine Werte: DV 102
+ * kennt „Brand“ nur als Entstehungsbrand, fortentwickelten Brand oder Vollbrand, die Phase ist der
+ * Inhalt des Zeichens. `undefined` für jeden anderen Wert. Mit `only` greift der Hinweis nur für
+ * diese eine Gruppe — ein Feld, das nur Wetterwerte kennt, soll nicht auf die Brandphasen zeigen.
+ *
+ * Steht in den Meldungen des Lesers (`parseSpec`, `parseAnySpec`) und des Piktogrammkatalogs, damit
+ * ein Gruppenname nicht wie ein fehlender Katalogeintrag aussieht.
+ */
+export function stateGroupNameHint(value: unknown, only?: StateGroupId): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const group = STATE_GROUPS.find((candidate) => candidate.id === value);
+  if (group === undefined || (only !== undefined && group.id !== only)) return undefined;
+  const values = [...STATE_BLOCKS, ...TENDENCY_BLOCKS]
+    .filter((entry) => stateGroupOf(entry)?.id === group.id)
+    .map((entry) => entry.valueId);
+  const meant =
+    values.length <= GROUP_HINT_MAX_VALUES
+      ? `gemeint ist einer von ${values.join(', ')}`
+      : `gemeint ist einer der ${values.length} Werte aus ${group.section}`;
+  return `„${value}“ ist die Zustandsgruppe „${group.title}“ (${group.section}), kein einzelner Zustand; ${meant}`;
+}
+
+/**
+ * Die Meldung der Regeln `state-value-unknown` (`validateSpec`) und `state-unknown`
+ * (`validateFreestandingSpec`) zu einem Wert, der kein Zustand aus 5.8 ist (ESZ-157). Ein
+ * Gruppenname bekommt den Hinweis aus `stateGroupNameHint`, jeder andere Wert den Verweis auf
+ * `STATE_IDS`.
+ */
+export function unknownStateMessage(value: unknown): string {
+  const shown = typeof value === 'string' ? `"${value}"` : String(JSON.stringify(value) ?? value);
+  const hint = stateGroupNameHint(value) ?? 'erlaubt sind die Werte aus STATE_IDS';
+  return `Der Zustand ${shown} ist kein Wert aus 5.8; ${hint}.`;
+}

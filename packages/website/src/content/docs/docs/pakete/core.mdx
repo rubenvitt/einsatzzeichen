@@ -348,6 +348,46 @@ for (const option of freestandingVocabulary({ kind: 'state', state: 'tactical-re
 }
 ```
 
+### Brand
+
+Ein Brand steht immer mit seiner Phase da. DV 102 kennt kein Zeichen „Brand“ ohne Phase, nur die
+drei Brandphasen aus 5.8.5: Entstehungsbrand, fortentwickelter Brand und Vollbrand. Die Flammen
+stehen ohne Träger, also auch freistehend auf der Karte. Am Ereignis, an der Gefahr oder an einem
+anderen Grundzeichen stehen sie als Zustand.
+
+| Gemeint | Spec |
+|---|---|
+| Brand freistehend, nur die Flammen | `{ kind: 'state', state: 'incipient-fire' }`, `'developed-fire'` oder `'fully-developed-fire'` |
+| Brand als Ereignis | `{ kind: 'event', states: ['developed-fire'] }` |
+| Brand an einem anderen Grundzeichen | `states: ['incipient-fire']` usw. am Grundzeichen |
+
+`fire` ist kein Wert, sondern die Kennung der Zustandsgruppe „Brandphase“, wie `damage` oder
+`weather` für ihre Gruppen. Steht ein Gruppenname an der Stelle eines Zustands, nennt die Meldung
+die gemeinten Werte. Beim Lesen lehnt `parseAnySpec` ab. Eine Spec, die am Leser vorbei kommt,
+etwa aus JSON, lehnt die Prüfung mit einer Regel ab: `state-unknown` am freistehenden Zustand,
+`state-value-unknown` in der Zustandsliste eines Grundzeichens. `checkAnySpec` gibt dann die
+erklärte Ablehnung zurück, statt zu werfen.
+
+```ts
+import {
+  checkAnySpec,
+  drawAnySpec,
+  parseAnySpec,
+} from '@einsatzzeichen/core/exact';
+
+// Zwei Flammen, ohne Grundzeichen
+drawAnySpec({ kind: 'state', state: 'developed-fire' });
+
+// SpecParseError: $.state: unbekannter Wert „fire“;
+//   „fire“ ist die Zustandsgruppe „Brandphase“ (5.8.5),
+//   kein einzelner Zustand; gemeint ist einer von
+//   incipient-fire, developed-fire, fully-developed-fire.
+parseAnySpec({ kind: 'state', state: 'fire' });
+
+// { ok: false, reason: 'rule', issues: [{ rule: 'state-unknown', … }] }
+checkAnySpec(JSON.parse('{"kind":"state","state":"fire"}'));
+```
+
 ## Kommunikationsskizze
 
 Für eine taktische Fernmeldeskizze nach Anhang J.5 braucht es Zeichen, zu denen es keine
