@@ -168,8 +168,9 @@ describe('coverage CLI', () => {
     // 54 seit dem Fachreview vom 5. Oktober 2026 (LFH-1064): vier Systematikregeln.
     // 11 statt 12 vollständige Achsen seit ESZ-116: die Führungskraft ohne Kürzel hat kein Original.
     // 12/18 seit ESZ-134: die Achse `special-form` der Sonderformen 3.6 bis 3.8, vollständig.
+    // 55 Validierungsregeln seit ESZ-157 (`state-value-unknown`).
     expect(lines).toContain(
-      'Regelabdeckung:      12/18 Achsen vollständig belegt; 54 Validierungsregeln ' +
+      'Regelabdeckung:      12/18 Achsen vollständig belegt; 55 Validierungsregeln ' +
         '(Testfall je Regel durch core-Test erzwungen)',
     );
     expect(lines).toContain(

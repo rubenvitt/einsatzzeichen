@@ -18,7 +18,7 @@ import {
   type TechnicalFillToken,
   type TechnicalHeadMarkId,
 } from '@einsatzzeichen/schema';
-import { stateCarriersOf, stateValueGroup } from './blocks/state-groups.js';
+import { stateCarriersOf, stateValueGroup, unknownStateMessage } from './blocks/state-groups.js';
 import { isAllowedBodyVariant } from './derive/body-variant-pairs.js';
 import { bodyMarkRenditionsAnywhere } from './derive/body-marks.js';
 import type { BoundsMm } from './bounds.js';
@@ -1299,8 +1299,13 @@ function stateIssues(spec: SymbolSpec): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const attachable: StateId[] = [];
   // Eine Liste außerhalb des Typs (etwa aus JSON am Leser vorbei) prüft diese Funktion nicht; sie
-  // wirft auch nicht. Unbekannte Werte lehnt `parseSpec` mit Pfad ab.
+  // wirft auch nicht. Ein Wert außerhalb von `STATE_IDS` in der Liste ist seit ESZ-157 eine Regel,
+  // damit `checkSpec` ihn erklärt statt beim Zeichnen zu werfen; `parseSpec` lehnt ihn schon mit
+  // Pfad ab.
   const values: readonly unknown[] = Array.isArray(spec.states) ? spec.states : [];
+  for (const value of values.filter((item) => !KNOWN_STATE_IDS.has(item as StateId))) {
+    issues.push({ rule: 'state-value-unknown', message: unknownStateMessage(value) });
+  }
   for (const value of values.filter((item): item is StateId => KNOWN_STATE_IDS.has(item as StateId))) {
     const reason = NOT_ATTACHABLE_STATE_GROUPS[stateValueGroup(value)];
     if (reason !== undefined) {

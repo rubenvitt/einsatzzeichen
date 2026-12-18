@@ -10,7 +10,8 @@ import type {
   StateSpec,
   WeatherSpec,
 } from '@einsatzzeichen/schema';
-import { stateValueGroup } from './blocks/state-groups.js';
+import { STATE_IDS } from '@einsatzzeichen/schema';
+import { stateValueGroup, unknownStateMessage } from './blocks/state-groups.js';
 import { LINE_GEOMETRY } from './geometry/parametric.js';
 import { ALL_PICTOGRAMS, LEGACY_PICTOGRAMS } from './geometry/pictograms/index.js';
 import { ANIMAL_STATES } from './geometry/pictograms/states/06-animals.js';
@@ -261,7 +262,14 @@ function validatePictogram(spec: PictogramSpec): ValidationIssue[] {
   return [];
 }
 
+const KNOWN_STATE_IDS: ReadonlySet<string> = new Set<string>(STATE_IDS);
+
 function validateState(spec: StateSpec): ValidationIssue[] {
+  // Ein Wert außerhalb von `STATE_IDS` (am Leser vorbei, ESZ-157) hat kein Bild; ohne diese Regel
+  // würfe erst die Zeichnung.
+  if (!KNOWN_STATE_IDS.has(spec.state)) {
+    return [{ rule: 'state-unknown', message: unknownStateMessage(spec.state) }];
+  }
   const redirect = stateRedirect(spec);
   if (redirect !== undefined) {
     return [{

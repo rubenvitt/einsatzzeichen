@@ -1456,6 +1456,14 @@ describe('validateSpec', () => {
       }
     });
 
+    it('lehnt einen Wert außerhalb von STATE_IDS ab, auch einen Gruppennamen (ESZ-157)', () => {
+      // Am Typ vorbei, wie aus JSON ohne parseSpec.
+      for (const value of ['fire', 'brand']) {
+        expect(rules({ kind: 'event', states: [value] } as unknown as SymbolSpec), value).toEqual(['state-value-unknown']);
+      }
+      expect(rules({ kind: 'event', states: ['developed-fire'] })).toEqual([]);
+    });
+
     it('bindet nur den Personenzustand an die Person (stateCarriersOf)', () => {
       expect(rules({ kind: 'formation', states: ['person-injured'] })).toEqual(['state-carrier-not-allowed']);
       expect(rules({ kind: 'hazard', states: ['person-dead'] })).toEqual(['state-carrier-not-allowed']);

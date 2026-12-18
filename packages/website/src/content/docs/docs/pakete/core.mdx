@@ -363,10 +363,17 @@ anderen Grundzeichen stehen sie als Zustand.
 
 `fire` ist kein Wert, sondern die Kennung der Zustandsgruppe „Brandphase“, wie `damage` oder
 `weather` für ihre Gruppen. Steht ein Gruppenname an der Stelle eines Zustands, nennt die Meldung
-die gemeinten Werte, beim Lesen (`parseAnySpec`) wie beim Zeichnen.
+die gemeinten Werte. Beim Lesen lehnt `parseAnySpec` ab. Eine Spec, die am Leser vorbei kommt,
+etwa aus JSON, lehnt die Prüfung mit einer Regel ab: `state-unknown` am freistehenden Zustand,
+`state-value-unknown` in der Zustandsliste eines Grundzeichens. `checkAnySpec` gibt dann die
+erklärte Ablehnung zurück, statt zu werfen.
 
 ```ts
-import { drawAnySpec, parseAnySpec } from '@einsatzzeichen/core/exact';
+import {
+  checkAnySpec,
+  drawAnySpec,
+  parseAnySpec,
+} from '@einsatzzeichen/core/exact';
 
 // Zwei Flammen, ohne Grundzeichen
 drawAnySpec({ kind: 'state', state: 'developed-fire' });
@@ -376,6 +383,9 @@ drawAnySpec({ kind: 'state', state: 'developed-fire' });
 //   kein einzelner Zustand; gemeint ist einer von
 //   incipient-fire, developed-fire, fully-developed-fire.
 parseAnySpec({ kind: 'state', state: 'fire' });
+
+// { ok: false, reason: 'rule', issues: [{ rule: 'state-unknown', … }] }
+checkAnySpec(JSON.parse('{"kind":"state","state":"fire"}'));
 ```
 
 ## Kommunikationsskizze

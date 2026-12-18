@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import type { AnySpec } from '@einsatzzeichen/schema';
+import type { AnySpec, FreestandingSpec, PictogramId, SymbolSpec } from '@einsatzzeichen/schema';
 import { stateGroupNameHint } from './blocks/state-groups.js';
 import { drawAnySpec } from './draw-freestanding.js';
+import { pictogramDrawing } from './geometry/standalone-pictogram.js';
 import { parseAnySpec, parseSpec } from './spec-codec.js';
+import { validateFreestandingSpec } from './validate-freestanding.js';
+import { CompositionError, validateSpec } from './validate.js';
+import { checkAnySpec } from './vocabulary.js';
 
 /**
  * ESZ-157: „Brand“ als Zeichen. DV 102 kennt keinen Brand ohne Phase; `fire` ist die Gruppe
- * „Brandphase“ (5.8.5) und kein Wert. Die Meldungen nennen deshalb die gemeinten Werte, statt
- * einen fehlenden Katalogeintrag nahezulegen, und die drei Phasen zeichnen freistehend.
+ * „Brandphase“ (5.8.5) und kein Wert. Leser und Prüfung lehnen ihn erklärt ab und nennen die
+ * gemeinten Werte, statt einen fehlenden Katalogeintrag nahezulegen; die drei Phasen zeichnen
+ * freistehend.
  */
 
 const FIRE_HINT =
@@ -63,21 +68,37 @@ describe('Leser: Gruppenname statt Zustand', () => {
   });
 });
 
-describe('Zeichnung: Gruppenname am Leser vorbei', () => {
+describe('Prüfung: Gruppenname am Leser vorbei', () => {
   const asSpec = (value: unknown): AnySpec => value as AnySpec;
+  const MESSAGE = `Der Zustand "fire" ist kein Wert aus 5.8; ${FIRE_HINT}.`;
 
   it.each([
-    { kind: 'state', state: 'fire' },
-    { kind: 'event', states: ['fire'] },
-    { kind: 'hazard', states: ['fire'] },
-  ])('%j nennt die Brandphasen', (spec) => {
-    expect(() => drawAnySpec(asSpec(spec))).toThrow(
-      `Kein Piktogramm "state.fire" in Variante "primary" im Katalog: ${FIRE_HINT}.`,
-    );
+    [{ kind: 'state', state: 'fire' }, 'state-unknown'],
+    [{ kind: 'event', states: ['fire'] }, 'state-value-unknown'],
+    [{ kind: 'hazard', states: ['fire'] }, 'state-value-unknown'],
+  ] as const)('%j lehnt mit Regel ab und nennt die Brandphasen', (spec, rule) => {
+    const check = checkAnySpec(asSpec(spec));
+    expect(check.ok).toBe(false);
+    if (check.ok || check.reason !== 'rule') throw new Error('erwartet eine Regelablehnung');
+    expect(check.issues.map((issue) => [issue.rule, issue.message])).toEqual([[rule, MESSAGE]]);
+    expect(check.issues[0]!.title).toBe('Unbekannter Zustand');
+    expect(() => drawAnySpec(asSpec(spec))).toThrow(CompositionError);
   });
 
-  it('ein unbekannter Wert behält die bisherige Meldung', () => {
-    expect(() => drawAnySpec(asSpec({ kind: 'state', state: 'brand' }))).toThrow(
+  it('ein unbekannter Wert verweist auf STATE_IDS', () => {
+    expect(validateFreestandingSpec(asSpec({ kind: 'state', state: 'brand' }) as FreestandingSpec)).toEqual([
+      { rule: 'state-unknown', message: 'Der Zustand "brand" ist kein Wert aus 5.8; erlaubt sind die Werte aus STATE_IDS.' },
+    ]);
+    expect(validateSpec(asSpec({ kind: 'event', states: ['developed-fire', 'brand'] }) as SymbolSpec)).toEqual([
+      { rule: 'state-value-unknown', message: 'Der Zustand "brand" ist kein Wert aus 5.8; erlaubt sind die Werte aus STATE_IDS.' },
+    ]);
+  });
+
+  it('der Piktogrammkatalog nennt die Brandphasen, wer ihn direkt fragt', () => {
+    expect(() => pictogramDrawing('state.fire' as PictogramId)).toThrow(
+      `Kein Piktogramm "state.fire" in Variante "primary" im Katalog: ${FIRE_HINT}.`,
+    );
+    expect(() => pictogramDrawing('state.brand' as PictogramId)).toThrow(
       /^Kein Piktogramm "state\.brand" in Variante "primary" im Katalog\.$/,
     );
   });

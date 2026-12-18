@@ -107,7 +107,8 @@ describe('RULE_CATALOG: Vollständigkeit je Eintrag', () => {
       'top-left-lines-exactly-two',
     ]);
     expect(fromWebsite).toHaveLength(18);
-    expect(RULE_CATALOG.filter((rule) => rule.reasonSource === 'core')).toHaveLength(36);
+    // 37 seit ESZ-157 (`state-value-unknown`).
+    expect(RULE_CATALOG.filter((rule) => rule.reasonSource === 'core')).toHaveLength(37);
   });
 
   /**
@@ -165,11 +166,12 @@ describe('RULE_CATALOG gegen den Quelltext von validate.ts', () => {
     );
   });
 
-  it('bleibt bei 57 Auslösestellen für 54 Kennungen', () => {
+  it('bleibt bei 58 Auslösestellen für 55 Kennungen', () => {
     // Bis zum 2. Oktober 2026 waren es 82 Stellen für 79 Kennungen; die Messsperren sind mit dem
-    // Ableiten entfallen (docs/decisions/2026-10-02-ableiten-statt-messsperre.md).
-    expect(pushedIds).toHaveLength(57);
-    expect(new Set(pushedIds).size).toBe(54);
+    // Ableiten entfallen (docs/decisions/2026-10-02-ableiten-statt-messsperre.md). Seit ESZ-157
+    // eine mehr: `state-value-unknown`.
+    expect(pushedIds).toHaveLength(58);
+    expect(new Set(pushedIds).size).toBe(55);
     expect(RULE_CATALOG.filter((rule) => rule.sites > 1).map((rule) => rule.id)).toEqual([
       'function-role-requires-measured-kind',
       'function-role-requires-measured-layout',
@@ -279,8 +281,10 @@ describe('FREESTANDING_RULE_CATALOG gegen FREESTANDING_RULE_IDS und validate-fre
 
   it('prüft die Beschreibung, mit Quelle aus der Referenz und Begründung im Kern', () => {
     const others = new Set([...RULE_CATALOG, ...COMPOSITION_RULE_CATALOG].map((rule) => rule.id));
-    // Der doppelte Wetterwert ist Datenhygiene; die Referenz sagt darüber nichts.
+    // Der doppelte Wetterwert und ein Zustand außerhalb von `STATE_IDS` (ESZ-157) sind
+    // Datenhygiene; die Referenz sagt darüber nichts.
     expect(FREESTANDING_RULE_CATALOG.filter((rule) => rule.source === null).map((rule) => rule.id)).toEqual([
+      'state-unknown',
       'weather-value-duplicate',
     ]);
     for (const rule of FREESTANDING_RULE_CATALOG) {
@@ -304,6 +308,7 @@ describe('FREESTANDING_RULE_CATALOG gegen FREESTANDING_RULE_IDS und validate-fre
       ['pictogram-not-canonical', 'systematik', 'pictogram'],
       ['pictogram-variant-not-available', 'systematik', 'pictogram'],
       ['state-not-canonical', 'systematik', 'state'],
+      ['state-unknown', 'engine', 'state'],
       ['state-variant-not-available', 'systematik', 'state'],
       ['weather-intensity-without-precipitation', 'systematik', 'weather'],
       ['weather-value-duplicate', 'engine', 'weather'],
@@ -406,7 +411,8 @@ describe('Einordnung fachlich gegen technisch', () => {
       'vehicle-category-requires-chassis-body',
       'vehicle-category-requires-vehicle',
     ]);
-    expect(RULE_CATALOG.filter((rule) => rule.kind === 'engine')).toHaveLength(35);
+    // 36 technische seit ESZ-157 (`state-value-unknown`).
+    expect(RULE_CATALOG.filter((rule) => rule.kind === 'engine')).toHaveLength(36);
   });
 });
 

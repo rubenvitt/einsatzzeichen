@@ -553,3 +553,15 @@ export function stateGroupNameHint(value: unknown, only?: StateGroupId): string 
       : `gemeint ist einer der ${values.length} Werte aus ${group.section}`;
   return `„${value}“ ist die Zustandsgruppe „${group.title}“ (${group.section}), kein einzelner Zustand; ${meant}`;
 }
+
+/**
+ * Die Meldung der Regeln `state-value-unknown` (`validateSpec`) und `state-unknown`
+ * (`validateFreestandingSpec`) zu einem Wert, der kein Zustand aus 5.8 ist (ESZ-157). Ein
+ * Gruppenname bekommt den Hinweis aus `stateGroupNameHint`, jeder andere Wert den Verweis auf
+ * `STATE_IDS`.
+ */
+export function unknownStateMessage(value: unknown): string {
+  const shown = typeof value === 'string' ? `"${value}"` : String(JSON.stringify(value) ?? value);
+  const hint = stateGroupNameHint(value) ?? 'erlaubt sind die Werte aus STATE_IDS';
+  return `Der Zustand ${shown} ist kein Wert aus 5.8; ${hint}.`;
+}

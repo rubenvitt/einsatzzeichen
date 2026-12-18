@@ -16,6 +16,7 @@ export const FREESTANDING_RULE_IDS: readonly string[] = Object.freeze([
   'pictogram-not-canonical',
   'pictogram-variant-not-available',
   'state-not-canonical',
+  'state-unknown',
   'state-variant-not-available',
   'weather-intensity-without-precipitation',
   'weather-value-duplicate',

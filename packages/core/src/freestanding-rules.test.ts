@@ -31,7 +31,8 @@ describe('FREESTANDING_RULE_IDS', () => {
   });
 
   it('zählt die Regeln der freistehenden Zeichen', () => {
-    expect(FREESTANDING_RULE_IDS).toHaveLength(10);
+    // 11 seit ESZ-157: `state-unknown` für einen Zustand außerhalb von `STATE_IDS`.
+    expect(FREESTANDING_RULE_IDS).toHaveLength(11);
   });
 
   it('kommt mit jeder Kennung in einem Testfall vor', () => {
