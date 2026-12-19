@@ -21,6 +21,14 @@
  *  5. git committet CHANGELOG.md und die package.json zurück auf main.
  *  6. github legt das GitHub-Release an und kommentiert erledigte Issues/PRs.
  *
+ * Seit semantic-release 26 ist die CLI eine dünne Hülle um `@semantic-release/core`; die Plugins
+ * ab commit-analyzer 14, release-notes-generator 15, changelog 8, exec 8, git 12 und github 13
+ * verlangen den Kern als Peer (LLH-2596). Kern und jedes Plugin stehen deshalb direkt in
+ * package.json: der Kern lädt ein Plugin zuerst aus seinem eigenen Umfeld, dann aus diesem
+ * Verzeichnis, und ohne Eintrag liefen still die Fassungen, die die CLI mitbringt.
+ * `conventionalcommits` 10 braucht `conventional-changelog-writer@9`, den
+ * release-notes-generator 15 mitbringt; der frühere Pin auf 9 ist gefallen.
+ *
  * @type {import('semantic-release').GlobalConfig}
  */
 export default {
