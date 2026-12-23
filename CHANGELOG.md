@@ -1,3 +1,24 @@
+## [7.2.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.1.1...v7.2.0) (2026-12-23)
+
+### ⚠️ Breaking Changes
+
+- **Unbekannte Zustandswerte werden von der Prüfung abgelehnt** (`@einsatzzeichen/core`): Ein Zustand außerhalb von `STATE_IDS`, der am Leser vorbeikommt (etwa aus JSON ohne `parseAnySpec`), verletzt jetzt die neuen Regeln `state-value-unknown` (in `validateSpec`) und `state-unknown` (in `validateFreestandingSpec`). `checkAnySpec` gibt dafür die erklärte Ablehnung zurück. `drawAnySpec` wirft einen `CompositionError` statt der Meldung „Kein Piktogramm … im Katalog“.
+  **Migration:** Nur Werte aus `STATE_IDS` verwenden. Fehlerbehandlung, die auf die alte Meldung reagiert, auf die Regel-IDs `state-value-unknown` bzw. `state-unknown` und auf `CompositionError` umstellen.
+
+### Core
+
+- **Alltagsnamen und Suchwörter:** Grundzeichen, Fähigkeiten und Zustände haben jetzt Alltagsnamen (`commonName`) und Suchwörter. Damit lassen sich Zeichen auch über gebräuchliche Bezeichnungen finden. Ein Wächtertest sichert die neuen Tabellen ab.
+- **„Brand“ ohne Phase:** `fire` ist die Zustandsgruppe Brandphase und kein Zustandswert. Leser und Piktogrammkatalog nennen bei einem Gruppennamen nun die gemeinten Werte: Entstehungsbrand, fortentwickelter Brand und Vollbrand. Vorher deutete die Meldung auf einen fehlenden Katalogeintrag hin. Die Dokumentation in `pakete/core` hat dazu einen neuen Abschnitt „Brand“.
+
+### Dokumentation
+
+- **Katalog benannter Zeichen:** Die Entscheidung ist dokumentiert. Die Daten liegen in der Bibliothek, Auswahl und Ranking in der Anwendung.
+- **Gefahrenhinweise:** Für acht Gefahrentypen wurde geprüft, ob ein Gefahrenhinweis existiert. Es sind Atemgifte, Angstreaktion, Ausbreitung, Erkrankung/Verletzung, Einsturz, Absturz, Brand und Durchbruch. Weder DV 102 (2025, 5.8.1) noch die DLRG DV 102 von 2011 (10.9) sehen dafür einen vor. Es gibt keine neue `StateId`; es bleibt beim leeren Dreieck.
+
+### Website
+
+- Die Website-Abhängigkeiten wurden aktualisiert, darunter Astro 7.5.2, Starlight 0.43.3 und maplibre-gl 6.23.0. Drei moderate Sicherheitsmeldungen zu `css-what` im Website-Build sind per Override auf 8.1.0 behoben. Der Build liefert vorher und nachher dasselbe Ergebnis.
+
 ## [7.1.1](https://github.com/rubenvitt/einsatzzeichen/compare/v7.1.0...v7.1.1) (2026-11-09)
 
 ### Website
