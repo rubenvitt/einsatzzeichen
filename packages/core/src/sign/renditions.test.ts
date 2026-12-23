@@ -1,4 +1,4 @@
-import { BODY_MARK_RENDITION_IDS, type BodySign } from '@einsatzzeichen/schema';
+import { BODY_MARK_RENDITION_IDS, type BodySign, type SymbolSpec } from '@einsatzzeichen/schema';
 import { describe, expect, it } from 'vitest';
 import { draw } from './draw.js';
 import { BODY_MARK_RENDITION_LABELS, renditionChoices } from './renditions.js';
@@ -43,13 +43,13 @@ describe('renditionChoices() (ESZ-113)', () => {
   });
 
   it('ist leer für eine Fachaufgabe ohne Zweitfassung oder ohne Wahl', () => {
-    expect(renditionChoices({ kind: 'vehicle-land', tasks: ['medical-care'] }, 'medical-care')).toEqual([]);
+    expect(renditionChoices({ kind: 'vehicle-land', tasks: ['care'] }, 'care')).toEqual([]);
     expect(renditionChoices({ kind: 'vehicle-land' }, 'rescue-aerial-ladder')).toEqual([]);
   });
 
   it('ist leer, wenn die Fachaufgabe in der Box steht', () => {
     const sign: BodySign = { kind: 'formation', tasks: ['water-conveyance'] };
-    expect(draw(sign).exact.capabilities).toEqual(['water-conveyance']);
+    expect((draw(sign).exact as SymbolSpec).capabilities).toEqual(['water-conveyance']);
     expect(renditionChoices(sign, 'water-conveyance')).toEqual([]);
   });
 
@@ -62,7 +62,7 @@ describe('renditionChoices() (ESZ-113)', () => {
       for (const entry of entries) {
         const chosen = draw({ ...sign, exact: { bodyMarkRenditions: { [task]: entry.value } } });
         expect(chosen.omitted, `${task} ${entry.value}`).toEqual([]);
-        expect(chosen.exact.bodyMarks, `${task} ${entry.value}`).toEqual([task]);
+        expect((chosen.exact as SymbolSpec).bodyMarks, `${task} ${entry.value}`).toEqual([task]);
       }
     }
   });
