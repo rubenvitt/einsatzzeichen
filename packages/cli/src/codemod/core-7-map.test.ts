@@ -72,6 +72,10 @@ describe('Tabelle des Codemods für 7.0 (ESZ-151)', () => {
     'CommonName',
     'CommonNameField',
     'Naming',
+    // ESZ-106 (7.4): Grundfläche als Kartenanker
+    'anchorOf',
+    'baseAreaOf',
+    'DrawingArea',
   ];
 
   it('die neue Wurzel hat nur einen Namen, den 6.x nicht an der Wurzel hatte: den Typ Drawing', () => {

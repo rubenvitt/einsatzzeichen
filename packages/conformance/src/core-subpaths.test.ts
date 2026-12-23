@@ -50,6 +50,8 @@ describe('Einstiege von core (ESZ-151)', () => {
         'REFERENCE_THEME',
         'RENDER_THEMES',
         'TEXT_FONT_FAMILY_ATTR',
+        'anchorOf',
+        'baseAreaOf',
         'isRenderThemeId',
         'rasterDimensionsForWidth',
         'renderCanvas',

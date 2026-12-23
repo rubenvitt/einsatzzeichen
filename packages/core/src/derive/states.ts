@@ -10,6 +10,7 @@ import {
   type TendencyId,
   type ZoneBoundsMm,
 } from '@einsatzzeichen/schema';
+import { baseAreaField } from '../anchor.js';
 import { contrastRatio } from '../a11y/contrast.js';
 import { boundsOfMm } from '../bounds.js';
 import { baseDrawing } from '../geometry/base-symbols.js';
@@ -953,10 +954,12 @@ export function composeDerivedStates(
       from: layout.placement.carrier?.reference ?? MARGIN_REFERENCE,
     });
   }
+  const viewBox = { width: layout.placement.canvasMm.width, height: layout.placement.canvasMm.height };
   return {
-    viewBox: { width: layout.placement.canvasMm.width, height: layout.placement.canvasMm.height },
+    viewBox,
     children: layout.children,
     ...(meta.title !== undefined ? { title: meta.title } : {}),
     ...(meta.description !== undefined ? { description: meta.description } : {}),
+    ...baseAreaField(viewBox, layout.placement.baseAreaMm),
   };
 }

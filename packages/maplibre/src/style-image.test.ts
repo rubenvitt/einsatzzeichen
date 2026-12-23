@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { REFERENCE_THEME, draw, type RenderTheme } from '@einsatzzeichen/core';
 import { mmToUnits, type Drawing } from '@einsatzzeichen/schema';
 import {
@@ -308,5 +308,123 @@ describe('Beschreibung statt Zeichnung (ESZ-149)', () => {
     expect(recorder.calls).toEqual(reference.calls);
     expect(recorder.sets).toEqual(reference.sets);
     expect(recorder.calls.some(([name]) => name === 'fill' || name === 'stroke')).toBe(true);
+  });
+});
+
+/**
+ * Leinwand, deren Bild jede Spalte kennzeichnet: Rot = Spalte + 1, Alpha 255. So lässt sich nach
+ * dem Rand ablesen, wohin jede Spalte des Zeichens gewandert ist (0 = durchsichtiger Rand).
+ */
+function columnCanvas(): CanvasLike {
+  const recorder = recordingCanvas();
+  return {
+    get width() {
+      return recorder.canvas.width;
+    },
+    set width(value: number) {
+      recorder.canvas.width = value;
+    },
+    get height() {
+      return recorder.canvas.height;
+    },
+    set height(value: number) {
+      recorder.canvas.height = value;
+    },
+    getContext(type: '2d') {
+      const ctx = recorder.canvas.getContext(type);
+      if (ctx === null) return null;
+      return new Proxy(ctx, {
+        get(target, prop, receiver) {
+          if (prop !== 'getImageData') return Reflect.get(target, prop, receiver) as unknown;
+          return (_x: number, _y: number, width: number, height: number) => {
+            const data = new Uint8ClampedArray(width * height * 4);
+            for (let index = 0; index < width * height; index += 1) {
+              data[index * 4] = (index % width) + 1;
+              data[index * 4 + 3] = 255;
+            }
+            return { data, width, height };
+          };
+        },
+      });
+    },
+  };
+}
+
+/** Rot je Spalte in Zeile `row`. */
+function columns(image: StyleImageData, row: number): number[] {
+  return Array.from({ length: image.width }, (_, x) => image.data[(row * image.width + x) * 4] ?? -1);
+}
+
+const HINT_DRAWING: Drawing = {
+  ...DRAWING,
+  viewBox: { width: 36, height: 32 },
+  baseArea: { minX: 4, minY: 0, maxX: 36, maxY: 32 },
+};
+
+describe('Anker an der Grundfläche (ESZ-106)', () => {
+  it('lässt das Bild ohne Option wie bisher', () => {
+    const image = createStyleImage(HINT_DRAWING, { size: 36, createCanvas: columnCanvas });
+    expect([image.width, image.height]).toEqual([36, 32]);
+  });
+
+  it('legt beim Hinweis links rechts 4 mm Rand an, sodass die Grundfläche mittig sitzt', () => {
+    const image = createStyleImage(HINT_DRAWING, { size: 36, anchor: 'base-area', createCanvas: columnCanvas });
+    // Grundflächenmitte x 20 von 36 → 20 px links, 16 px rechts → Bild 40 px, Mitte 20.
+    expect([image.width, image.height]).toEqual([40, 32]);
+    const row = columns(image, 16);
+    expect(row.slice(0, 36)).toEqual(Array.from({ length: 36 }, (_, x) => x + 1));
+    expect(row.slice(36)).toEqual([0, 0, 0, 0]);
+    expect(image.data[(16 * 40 + 39) * 4 + 3]).toBe(0);
+  });
+
+  it('rechnet in Gerätepixeln, auch mit pixelRatio', () => {
+    const image = createStyleImage(HINT_DRAWING, {
+      size: 18,
+      pixelRatio: 2,
+      anchor: 'base-area',
+      createCanvas: columnCanvas,
+    });
+    expect([image.width, image.height]).toEqual([40, 32]);
+  });
+
+  it('legt den Rand links an, wenn die Grundfläche links liegt (Tendenz rechts)', () => {
+    const mirrored: Drawing = { ...HINT_DRAWING, viewBox: { width: 40, height: 32 }, baseArea: { minX: 0, minY: 0, maxX: 32, maxY: 32 } };
+    const image = createStyleImage(mirrored, { size: 40, anchor: 'base-area', createCanvas: columnCanvas });
+    // Mitte x 16 von 40 → 16 px links, 24 px rechts → Bild 48 px, 8 px Rand links.
+    expect(image.width).toBe(48);
+    const row = columns(image, 0);
+    expect(row.slice(0, 8)).toEqual(Array(8).fill(0));
+    expect(row.slice(8)).toEqual(Array.from({ length: 40 }, (_, x) => x + 1));
+  });
+
+  it('gibt ein Zeichen ohne abweichende Grundfläche unverändert zurück', () => {
+    const plain = createStyleImage(DRAWING, { size: 32, createCanvas: columnCanvas });
+    const anchored = createStyleImage(DRAWING, { size: 32, anchor: 'base-area', createCanvas: columnCanvas });
+    expect(anchored).toEqual(plain);
+  });
+
+  it('setzt eine Beschreibung mit Hinweis an der Person auf die Grundfläche', () => {
+    const sign = { kind: 'person', states: ['suspected-situation'] } as const;
+    expect(draw(sign).drawing.baseArea).toEqual({ minX: 4, minY: 0, maxX: 36, maxY: 32 });
+    // Node kennt kein Path2D; die Attrappe zeichnet ohnehin nichts.
+    vi.stubGlobal('Path2D', class {});
+    try {
+      const image = createStyleImage(sign, { size: 36, anchor: 'base-area', createCanvas: columnCanvas });
+      expect(image.width).toBe(40);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('registriert über addSymbolImage dasselbe Bild', () => {
+    const added: StyleImageData[] = [];
+    const map: MapLike = {
+      hasImage: () => false,
+      addImage: (_id, image) => {
+        added.push(image);
+      },
+    };
+    addSymbolImage(map, 'hinweis', HINT_DRAWING, { size: 36, anchor: 'base-area', createCanvas: columnCanvas });
+    expect(added[0]?.width).toBe(40);
   });
 });
