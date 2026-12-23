@@ -17,12 +17,25 @@ Die Release-Notizen schreibt weiter Claude, aber nach dem Muster von rubenvitt/l
   Zug (`maxTurns: 1`) und alle Commits statt der stillen 100er-Grenze.
 - **Agent SDK per Override auf 0.3.296** (`pnpm-workspace.yaml`): das Plugin hält es sonst auf
   0.1.x, dessen CLI keine Federation kennt.
+  **Aufgehoben am 23.12.2026 (ESZ-155):** Plugin und Override sind weg, siehe unten.
 - **`conventional-changelog-conventionalcommits` auf `^9.3.1` zurück** (Dependabot-Sperre für
   Majors): Version 10 braucht `conventional-changelog-writer@9`, semantic-release 25 bringt `@8`
   mit. Bisher lief nur der Commit-Analyzer mit dem Preset; die Hülle erzeugt die konventionellen
   Notizen jetzt bei jedem Release, und mit Version 10 bräche das mit „Missing helper“.
   **Aufgehoben am 18.12.2026 (LLH-2596):** release-notes-generator 15 bringt Writer 9 mit; das
   Preset steht auf `^10.4.1`, die Dependabot-Sperre ist weg.
+
+## Nachtrag 23.12.2026: Messages-API statt Agent (ESZ-155)
+
+`semantic-release-claude-changelog` 2.0.0 (neueste) verlangt zod `^3.24.1`; zod 3 trägt
+GHSA-mrhx-c7xc-m3w5 (high), behoben erst in zod 4. Und das Plugin startet das Agent SDK, also
+Claude Code mit Werkzeugen im Checkout, in einem Prozess mit dem App-Token; `maxTurns: 1`
+begrenzte nur die Züge. Wie im Hub (LLH-2212) schickt `ki-notizen.mjs` deshalb Vorlage und
+Commits als eine Nutzernachricht über `@anthropic-ai/sdk` an ein festes Modell, ohne `tools`
+und ohne System-Prompt. Das SDK liest dieselben Federation-Variablen; an der Einrichtung unten
+ändert sich nichts. Merker, Kopfzeile, Budget und Rückfall bleiben; neu fällt auch eine
+abgeschnittene (`max_tokens`) oder abgelehnte (`refusal`) Antwort auf die konventionellen
+Notizen zurück. Der Platzhalter `{{#additionalContext}}` der Vorlage entfällt.
 
 ## Einrichtung (einmalig, Claude Console)
 
