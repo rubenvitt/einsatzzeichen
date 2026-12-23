@@ -6,9 +6,10 @@
  *     Trusted Publishing kann keine neuen Pakete anlegen (`scripts/release/check-registry.mjs`).
  *  1. commit-analyzer bestimmt aus den Conventional Commits die nächste Version
  *     (feat → minor, fix/perf/refactor → patch, BREAKING CHANGE/`!` → major).
- *  2. Claude schreibt deutschsprachige Release Notes (`scripts/release/ki-notizen.mjs` um
- *     semantic-release-claude-changelog). Angemeldet wird per Workload Identity Federation
- *     (GitHub-OIDC, Schritt „Claude-Anmeldung“ in `release.yml`), nicht mit festem Schlüssel.
+ *  2. Claude schreibt deutschsprachige Release Notes (`scripts/release/ki-notizen.mjs`: ein
+ *     Aufruf der Messages-API über `@anthropic-ai/sdk`, ohne Werkzeuge). Angemeldet wird per
+ *     Workload Identity Federation (GitHub-OIDC, Schritt „Claude-Anmeldung“ in `release.yml`),
+ *     nicht mit festem Schlüssel.
  *     Ohne Anmeldung oder bei unbrauchbarem Text gelten die konventionellen Notizen, mit
  *     Warnung — ein Release scheitert nie an Prosa.
  *  3. changelog schreibt CHANGELOG.md fort.
@@ -47,8 +48,10 @@ export default {
     ],
     /*
      * Die Hülle reicht `preset` an den konventionellen Generator (Rückfall und Quelle der
-     * Versionskopfzeile mit Vergleichslink und Datum), `promptTemplate` an Claude. Warum eine
-     * Hülle, steht in ihrem Kopf. Die Versionsüberschrift schreibt deshalb nicht das Modell.
+     * Versionskopfzeile mit Vergleichslink und Datum); `promptTemplate` wird der ganze Prompt,
+     * ohne System-Prompt. `{{version}}` und `{{commits}}` (Pflicht) setzt `promptAus` an jeder
+     * Stelle ein, andere Platzhalter gibt es nicht. Wie und warum eine Hülle, steht in ihrem
+     * Kopf. Die Versionsüberschrift schreibt deshalb nicht das Modell.
      */
     [
       './scripts/release/ki-notizen.mjs',
@@ -61,14 +64,6 @@ Hier sind die Commits dieses Releases:
 \`\`\`json
 {{commits}}
 \`\`\`
-
-{{#additionalContext}}
-Zusätzlicher Kontext:
-
-\`\`\`json
-{{additionalContext}}
-\`\`\`
-{{/additionalContext}}
 
 WICHTIG: Deine Antwort darf NUR die Release Notes im Markdown-Format enthalten. Kein zusätzlicher Text, keine Erklärungen, keine Überschrift mit der Versionsnummer.
 

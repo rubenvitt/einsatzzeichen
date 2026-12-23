@@ -4,15 +4,6 @@ allowBuilds:
   esbuild: true
 
 overrides:
-  # semantic-release-claude-changelog@2.0.0 (neueste) verlangt `^0.1.37` und bliebe damit auf
-  # 0.1.x — mit einer Claude-CLI, die Workload Identity Federation nicht kennt. Der
-  # Release-Job meldet sich aber per GitHub-OIDC an statt mit einem festen Schlüssel
-  # (`.github/workflows/release.yml`, `scripts/release/ki-notizen.mjs`). Das Plugin ruft nur
-  # `query({ prompt, options: { maxTurns } })` und liest `type`/`subtype`/`result`. Entfällt,
-  # sobald das Plugin selbst eine Version mit Federation zulässt. Gleicher Stand wie in
-  # rubenvitt/lifeline-hub.
-  '@anthropic-ai/claude-agent-sdk': 0.3.346
-
   # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (moderate, 14.12.2026, ESZ-156):
   # css-what < 8.1.0 lässt CSS-Trennzeichen in Selektoren durch und läuft bei tief geschachtelten
   # Selektoren in einen Stapelüberlauf. Kette: @astrojs/starlight → astro → svgo 4.1.0 →

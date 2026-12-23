@@ -56,9 +56,11 @@ jobs:
       - run: pnpm build
 
       # DIE RELEASE-NOTIZEN SCHREIBT CLAUDE, angemeldet per Workload Identity Federation statt
-      # mit festem Schlüssel: GitHub stellt ein OIDC-Token aus, die Claude-CLI im Agent SDK
-      # tauscht es gegen ein kurzlebiges Anthropic-Token. Die Regel in der Claude Console lässt
-      # nur Pushes auf main dieses Repos zu (Audience `https://api.anthropic.com`). Gleiches
+      # mit festem Schlüssel: GitHub stellt ein OIDC-Token aus, `@anthropic-ai/sdk` liest die
+      # Variablen unten aus der Umgebung und tauscht es gegen ein kurzlebiges Anthropic-Token.
+      # Die Regel in der Claude Console lässt nur Pushes auf main dieses Repos zu (Audience
+      # `https://api.anthropic.com`). Ein Aufruf der Messages-API ohne Werkzeuge (ESZ-155): das
+      # Modell sieht nur Vorlage und Commits, nicht den Checkout und nicht das App-Token. Gleiches
       # Muster wie in rubenvitt/lifeline-hub, aber das Repo gibt unveränderliche Subjects aus
       # (`repo:rubenvitt@<id>/einsatzzeichen@<id>:…`), siehe
       # docs/decisions/2026-10-13-release-notizen-per-federation.md.
