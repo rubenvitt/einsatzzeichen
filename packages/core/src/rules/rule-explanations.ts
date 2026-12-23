@@ -707,8 +707,10 @@ export const COMPOSITION_RULE_EXPLANATIONS: Readonly<Record<string, RuleExplanat
   freezeTable(COMPOSITION_TABLE);
 
 /**
- * Erklärung je Regel aus `validateFreestandingSpec()` (LFH-577): Linien, Wetter, Tierzustand,
- * Zustand und Piktogramm (LFH-798) als freistehende Zeichen. Das Feld ist eines der freistehenden Spec-Art.
+ * Erklärung je Regel aus `FREESTANDING_RULE_CATALOG` (LFH-577): die Prüfregeln aus
+ * `validateFreestandingSpec()` für Linien, Wetter, Tierzustand, Zustand und Piktogramm (LFH-798)
+ * und seit ESZ-109 die Kompositionsregeln über den Verlauf eines Pfeils oder einer Linie aus
+ * `geometry/parametric.ts`. Das Feld ist eines der freistehenden Spec-Art.
  */
 export const FREESTANDING_RULE_EXPLANATIONS: Readonly<Record<string, RuleExplanation>> = freezeTable({
   'animal-state-variant-not-available': {
@@ -719,6 +721,35 @@ export const FREESTANDING_RULE_EXPLANATIONS: Readonly<Record<string, RuleExplana
       'Tier: mit dem Buchstaben K statt des Zeichens aus Kreisen und Strichen (5.8.6.2). Das ' +
       'erkrankte und das tote Tier haben genau eine. Wähle die erste Darstellung oder das ' +
       'kontaminierte Tier.',
+  },
+  'line-path-outside-canvas': {
+    field: 'path',
+    title: 'Linie ragt aus der Zeichenfläche',
+    explanation:
+      'Striche, Marken und die Beschriftung der Lücke müssen ganz in der Zeichenfläche liegen, ' +
+      'samt halber Strichstärke. Ohne `canvasMm` ist sie die Fläche der Referenz, 48 × 32 mm. Die ' +
+      'Zeichnung beschneidet nichts und vergrößert die Fläche nicht von selbst. Die Meldung nennt ' +
+      'die Fläche und die Hülle der Zeichnung; rücke den Verlauf vom Rand weg oder gib eine größere ' +
+      '`canvasMm` an.',
+  },
+  'line-path-point-repeated': {
+    field: 'path',
+    title: 'Stützpunkt doppelt im Verlauf der Linie',
+    explanation:
+      'Zwei aufeinanderfolgende Stützpunkte fallen zusammen. Ein Abschnitt ohne Länge hat keine ' +
+      'Richtung, und quer zur Richtung liegen die Querstriche und die Marken der Stärke. Eine ' +
+      'Oberfläche, die Stützpunkte per Klick setzt, erzeugt das bei jedem Doppelklick. Die Meldung ' +
+      'nennt den Stützpunkt; streiche ihn.',
+  },
+  'line-path-too-short': {
+    field: 'path',
+    title: 'Verlauf zu kurz für die Linie',
+    explanation:
+      'Strich, Lücke und Markenteilung sind an der Referenz vermessen und werden nicht gestaucht. ' +
+      'Eine Grenze (2.17 bis 2.20) braucht mindestens zwei Striche und eine Lücke, eine Linie mit ' +
+      'Marken (2.14 bis 2.16) Platz für eine Marke mit 3 mm Abstand zu beiden Enden, die zweite ' +
+      'Darstellung von 2.14 für zwei Punkte und einen Pfeilkopf. Die Meldung nennt die Länge des ' +
+      'Verlaufs und die nötige; verlängere den Verlauf.',
   },
   'line-strength-mismatch': {
     field: 'strength',
@@ -736,6 +767,45 @@ export const FREESTANDING_RULE_EXPLANATIONS: Readonly<Record<string, RuleExplana
       'Unter den Linien zeigt die Referenz eine zweite Darstellung nur bei 2.14 Escape Route: ' +
       'Punkte und Pfeilköpfe im Wechsel statt Punkten allein. Jede andere Linie hat genau eine. ' +
       'Wähle die erste Darstellung oder die Escape Route.',
+  },
+  'movement-path-bend-too-sharp': {
+    field: 'path',
+    title: 'Knick zu spitz für den Doppelschaft',
+    explanation:
+      'Die Einsatzrichtung (5.2.1) hat zwei parallele Schäfte, die an jedem Knick gegehrt werden. ' +
+      'Unter 45° Innenwinkel würde der Gehrungsweg so lang, dass der innere Schaft bei kurzen ' +
+      'Abschnitten über sich selbst läuft. Die Grenze ist eine Bauregel dieses Motors, denn die ' +
+      'Referenz zeigt 5.2.1 nur gerade. Die Meldung nennt den Knick und seinen Winkel; setze dort ' +
+      'einen weiteren Stützpunkt, damit zwei flachere Knicke entstehen.',
+  },
+  'movement-path-outside-canvas': {
+    field: 'path',
+    title: 'Pfeil ragt aus der Zeichenfläche',
+    explanation:
+      'Schaft, Kopf, Querstrich und Ring müssen ganz in der Zeichenfläche liegen, samt halber ' +
+      'Strichstärke; ein Pfeilkopf steht dabei um seine Tiefe seitlich über den Schaft. Ohne ' +
+      '`canvasMm` ist die Fläche die der Referenz, 32 × 32 mm. Die Zeichnung beschneidet nichts und ' +
+      'vergrößert die Fläche nicht von selbst. Die Meldung nennt die Fläche und die Hülle der ' +
+      'Zeichnung; rücke den Verlauf vom Rand weg oder gib eine größere `canvasMm` an.',
+  },
+  'movement-path-point-repeated': {
+    field: 'path',
+    title: 'Stützpunkt doppelt im Verlauf des Pfeils',
+    explanation:
+      'Zwei aufeinanderfolgende Stützpunkte fallen zusammen. Ein Abschnitt ohne Länge hat keine ' +
+      'Richtung, und nach der Richtung des ersten und letzten Abschnitts zeigen Pfeilkopf und ' +
+      'Querstrich. Eine Oberfläche, die Stützpunkte per Klick setzt, erzeugt das bei jedem ' +
+      'Doppelklick. Die Meldung nennt den Stützpunkt; streiche ihn.',
+  },
+  'movement-path-too-short': {
+    field: 'path',
+    title: 'Verlauf zu kurz für den Pfeil',
+    explanation:
+      'Pfeilkopf, Querstrich und Ring haben die Größe der Referenz und werden nicht verkleinert. ' +
+      'Der Verlauf muss länger sein, als seine Köpfe tief sind: 6 mm bei der Einsatzrichtung ' +
+      '(5.2.1), 4 mm bei den übrigen Pfeilen, das Doppelte bei der Bewegung in beide Richtungen ' +
+      '(5.2.4), beim Sammeln (5.2.6) dazu die 5 mm von der Spitze bis zur Ringmitte. Die Meldung nennt die ' +
+      'Länge des Verlaufs und die nötige; verlängere den Verlauf.',
   },
   'pictogram-not-canonical': {
     field: 'pictogram',

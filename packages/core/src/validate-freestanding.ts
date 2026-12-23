@@ -46,9 +46,9 @@ import type { ValidationIssue } from './validate.js';
  * Linien 2.14 bis 2.16 (Rettungsweg, Sperrstelle, Brandausbreitung) haben keine Lücke und keinen
  * Einheitenbezug. Eine Stärke an einer anderen Linie ist also kein unvermessener Fall, sondern ein
  * anderes Zeichen; eine 2.20 ohne Stärke wäre eine Lücke ohne Inhalt. Beides bleibt Systematik.
- * - **Geometrie des Verlaufs** — zu kurz für Pfeilköpfe oder Striche, aus der Zeichenfläche
- *   ragend, ein zu spitzer Knick am Doppelschaft. Das entscheidet erst die Zeichnung, mit einem
- *   gewöhnlichen Fehler.
+ * - **Geometrie des Verlaufs** — zu kurz für Pfeilköpfe oder Striche, ein Stützpunkt auf seinem
+ *   Vorgänger, aus der Zeichenfläche ragend, ein zu spitzer Knick am Doppelschaft. Das entscheidet
+ *   erst die Zeichnung, mit den Kompositionsregeln aus `geometry/parametric.ts` (ESZ-109).
  *
  * Die Kennungen stehen als Literale `rule: '…'` an ihrer Prüfstelle, wie in `validate.ts`:
  * `freestanding-rules.test.ts` liest sie per Quelltextscan und hält sie mit der Liste, dem

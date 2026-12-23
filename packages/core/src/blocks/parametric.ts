@@ -31,22 +31,22 @@ const GEOMETRY_FILE = 'core/src/geometry/parametric.ts';
 
 /** Fundort je Wert in `parametric.ts`, Zeilen des Eintrags samt Kommentar darüber. */
 const MOVEMENT_AT: Readonly<Record<MovementId, string>> = {
-  'direction-of-action': `${GEOMETRY_FILE}:103–109`,
-  'start-of-action': `${GEOMETRY_FILE}:110–116`,
-  'directed-movement': `${GEOMETRY_FILE}:117–122`,
-  'movement-both-directions': `${GEOMETRY_FILE}:123–128`,
-  'end-of-movement': `${GEOMETRY_FILE}:129–143`,
-  gathering: `${GEOMETRY_FILE}:144–158`,
+  'direction-of-action': `${GEOMETRY_FILE}:104–110`,
+  'start-of-action': `${GEOMETRY_FILE}:111–117`,
+  'directed-movement': `${GEOMETRY_FILE}:118–123`,
+  'movement-both-directions': `${GEOMETRY_FILE}:124–129`,
+  'end-of-movement': `${GEOMETRY_FILE}:130–144`,
+  gathering: `${GEOMETRY_FILE}:145–159`,
 };
 
 const LINE_AT: Readonly<Record<LineId, string>> = {
-  'escape-route': `${GEOMETRY_FILE}:217–231`,
-  'barrier-position': `${GEOMETRY_FILE}:232–237`,
-  'fire-spread': `${GEOMETRY_FILE}:238–243`,
-  'boundary-command-area': `${GEOMETRY_FILE}:244–249`,
-  'boundary-section': `${GEOMETRY_FILE}:250–255`,
-  'boundary-subsection': `${GEOMETRY_FILE}:256–262`,
-  'boundary-with-strength': `${GEOMETRY_FILE}:263–268`,
+  'escape-route': `${GEOMETRY_FILE}:218–232`,
+  'barrier-position': `${GEOMETRY_FILE}:233–238`,
+  'fire-spread': `${GEOMETRY_FILE}:239–244`,
+  'boundary-command-area': `${GEOMETRY_FILE}:245–250`,
+  'boundary-section': `${GEOMETRY_FILE}:251–256`,
+  'boundary-subsection': `${GEOMETRY_FILE}:257–263`,
+  'boundary-with-strength': `${GEOMETRY_FILE}:264–269`,
 };
 
 const MOVEMENT_SECTION: Readonly<Record<MovementId, string>> = {
@@ -125,7 +125,7 @@ function freestanding(decision: string): ParametricFinding<readonly BlockId[]> {
 }
 
 /** Wo `anchoredMovementPath` steht; die Zeilen hält `parametric.test.ts` fest. */
-const ANCHOR_AT = `${GEOMETRY_FILE}:565–586`;
+const ANCHOR_AT = `${GEOMETRY_FILE}:627–648`;
 
 const MOVEMENT_AT_PERSON: ParametricFinding<readonly BlockId[]> = {
   status: 'evidenced',
