@@ -8,6 +8,7 @@
 // - `@einsatzzeichen/core/blocks` — Bausteine, Geometrie, Layout, Textlaufweiten
 // - `@einsatzzeichen/core/sketch` — die Kommunikationsskizze
 // - `@einsatzzeichen/core/gates`  — Prüfwerkzeug: Regelkataloge, Gates, Kontrast, Fingerprint
+// - `@einsatzzeichen/core/catalog` — benannte Zeichen (RTW, Löschgruppe …) nach ID (ESZ-163)
 //
 // Den Umstieg von 6.x schreibt `einsatzzeichen codemod:7` (Paket `@einsatzzeichen/cli`).
 // Entscheidung: docs/decisions/2026-11-06-esz-151-wurzel-7-0.md

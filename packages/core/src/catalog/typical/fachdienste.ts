@@ -5,7 +5,7 @@ import type { TypicalSymbol } from './types.js';
  * (biologische Ortung), Bergrettung, Ergänzungen zur Wasserrettung aus Anhang I, Zweiräder und
  * Drohnenpilot. Sanitäts-, Rettungs-, Betreuungs- und Versorgungsdienst führen eigene Gruppen.
  */
-export const TYPICAL_FACHDIENSTE = {
+export const TYPICAL_FACHDIENSTE: Readonly<Record<string, TypicalSymbol>> = {
   // --- Psychosoziale Notfallversorgung (PSNV) ---------------------------------------------------
   'fachdienste.kriseninterventionsteam': {
     title: 'Kriseninterventionsteam',
@@ -497,4 +497,4 @@ export const TYPICAL_FACHDIENSTE = {
     context: 'Trupp der Hilfsorganisation, der ungebundene Helfer registriert, einweist und zuteilt, etwa an der Kontaktstelle Spontanhelfer (N.2.2).',
     aliases: ['Spontanhelfermanagement', 'Koordination ungebundener Helfer', 'Team Ungebundene Helfer'],
   },
-} as const satisfies Record<string, TypicalSymbol>;
+};

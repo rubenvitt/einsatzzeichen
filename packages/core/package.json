@@ -24,6 +24,7 @@
     "./sketch": "./src/sketch/index.ts",
     "./blocks": "./src/blocks/index.ts",
     "./gates": "./src/gates.ts",
+    "./catalog": "./src/catalog/index.ts",
     "./src/*": "./src/*",
     "./fonts/*": "./fonts/*"
   },
@@ -56,6 +57,10 @@
       "./gates": {
         "types": "./dist/gates.d.ts",
         "default": "./dist/gates.js"
+      },
+      "./catalog": {
+        "types": "./dist/catalog/index.d.ts",
+        "default": "./dist/catalog/index.js"
       },
       "./fonts/*": "./fonts/*"
     }

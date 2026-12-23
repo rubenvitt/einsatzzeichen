@@ -33,6 +33,11 @@ import { gunzipSync } from 'node:zlib';
  * | entpackt | 7 519 387 B | 7 650 000 B (+2 %) | 3 000 000 B |
  * | Einträge | 522 | — | 200 |
  *
+ * **Messung am 23. Dezember 2026 (ESZ-163), keine Anhebung:** Der Subpfad `catalog` (502 benannte
+ * Zeichen als Daten) wächst um 42 Einträge, gepackt um 49 720 B und entpackt um 299 902 B. main 7.2.0
+ * lag bei 999 062 / 5 602 841 B (570 Einträge), mit dem Katalog 1 048 782 / 5 902 743 B (612). Beide
+ * Grenzen halten; die Tabelle oben ist für die entpackte Größe veraltet (gemessen mit älterem Inhalt).
+ *
  * **Anhebung am 14. Dezember 2026 (ESZ-160), nur gepackt:** Mit pnpm 12 statt 11 packt `pnpm pack`
  * denselben Inhalt größer. main 7.1.1 gemessen: pnpm 11.20 1 007 342 B, pnpm 12.29 1 047 388 B,
  * beide 567 Einträge und 7 643 322 B entpackt. Der Inhalt ist gleich, nur die Kompression ändert

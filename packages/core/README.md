@@ -38,6 +38,7 @@ Freistehende Zeichen (siehe unten) sind ebenfalls eine Beschreibung und gehen un
 | `@einsatzzeichen/core/blocks` | Bausteine und Geometrie: Grundzeichen, Körpermarken, Köpfe, Piktogramme, Register, Namen, Layout, Textlaufweiten |
 | `@einsatzzeichen/core/sketch` | die Kommunikationsskizze |
 | `@einsatzzeichen/core/gates` | Prüfwerkzeug: Regelkataloge, Gates für Kontrast, viewBox, Piktogramme und Textmetrik, Fingerprint, Toleranzen |
+| `@einsatzzeichen/core/catalog` | benannte Zeichen als Daten: `SIGN_CATALOG`, `catalogEntry(id)`, Sachgebiete (siehe „Benannte Zeichen“) |
 
 ### Umstieg von 6.x
 
@@ -49,6 +50,22 @@ npx @einsatzzeichen/cli codemod:7 src --write   # schreibt sie
 ```
 
 Aus `import { drawSymbol, renderSvg } from '@einsatzzeichen/core'` wird `import { renderSvg } from '@einsatzzeichen/core'` und `import { drawSymbol } from '@einsatzzeichen/core/exact'`. Gespeicherte Zeichen (`{"v":1,…}` und `{"v":2,…}`) bleiben lesbar. Entscheidung: `docs/decisions/2026-11-06-esz-151-wurzel-7-0.md` im Repository.
+
+## Benannte Zeichen
+
+`@einsatzzeichen/core/catalog` führt rund 500 Zeichen, wie man sie im Einsatz nennt: Fahrzeuge, Einheiten, Personen und Stellen („RTW“, „Löschgruppe“, „Leitender Notarzt“). Zwei Quellen: die Beispiele der DV 102 mit sprechendem Namen, Zeichen für Zeichen gleich dem vermessenen Rezept, und die typischen Einsatzmittel ohne Beispiel in der DV 102. Jeder Eintrag hat eine stabile ID (`sachgebiet.slug`), Name und Suchwörter in der Form der Alltagsnamen (`{ name, terms }`), ggf. eine Abkürzung, das Sachgebiet, den Bauplan und die Quelle.
+
+```ts
+import { catalogEntry } from '@einsatzzeichen/core/catalog';
+import { drawSymbol } from '@einsatzzeichen/core/exact';
+import { renderSvg } from '@einsatzzeichen/core';
+
+const rtw = catalogEntry('rettungsdienst.rettungswagen')!;
+// { name: 'Rettungswagen', abbreviation: 'RTW', source: { kind: 'dv102', section: 'F.2.3', … }, … }
+const svg = renderSvg(drawSymbol(rtw.spec, { title: rtw.name }), { size: 64 });
+```
+
+Die Bibliothek liefert nur die Daten und das Nachschlagen per ID. Welche Einträge eine Anwendung anbietet, in welcher Reihenfolge und wie ihre Suche gewichtet, entscheidet die Anwendung. Katalog-IDs sind öffentliche API: Eine umbenannte ID bleibt über `CATALOG_ALIASES` auflösbar, entfernt wird eine ID nur mit einem Major. Der Subpfad lädt nichts außer seinen Daten, keine Schriften und kein Prüfpaket. Entscheidung: `docs/decisions/2026-12-23-esz-163-katalog-benannter-zeichen.md` im Repository.
 
 ## Ein Zeichen exakt bauen
 

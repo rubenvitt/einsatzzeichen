@@ -2,27 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { renderSvg } from '@einsatzzeichen/core';
 import { checkSpec, specKey } from '@einsatzzeichen/core/exact';
 import { RECIPES } from '../recipes.js';
-import { TYPICAL_BETREUUNG } from './betreuung.js';
-import { TYPICAL_FACHDIENSTE } from './fachdienste.js';
-import { TYPICAL_FEUERWEHR } from './feuerwehr.js';
-import { TYPICAL_FUEHRUNG } from './fuehrung.js';
-import { TYPICAL_SYMBOLS } from './index.js';
-import { TYPICAL_RETTUNGSDIENST } from './rettungsdienst.js';
-import { TYPICAL_SANITAET } from './sanitaet.js';
-import { TYPICAL_THW } from './thw.js';
-import { TYPICAL_GROUP_IDS, type TypicalGroupId, type TypicalSymbol } from './types.js';
-import { TYPICAL_VERSORGUNG } from './versorgung.js';
+import { TYPICAL_GROUP_IDS, TYPICAL_SYMBOLS, type TypicalGroupId, type TypicalSymbol } from './index.js';
 
-const GROUPS: Record<TypicalGroupId, Readonly<Record<string, TypicalSymbol>>> = {
-  sanitaet: TYPICAL_SANITAET,
-  rettungsdienst: TYPICAL_RETTUNGSDIENST,
-  betreuung: TYPICAL_BETREUUNG,
-  versorgung: TYPICAL_VERSORGUNG,
-  fuehrung: TYPICAL_FUEHRUNG,
-  fachdienste: TYPICAL_FACHDIENSTE,
-  feuerwehr: TYPICAL_FEUERWEHR,
-  thw: TYPICAL_THW,
-};
+// Die Daten liegen seit ESZ-163 in `core` (`catalog/typical/`, je Sachgebiet eine Datei); hier
+// stehen sie über die abgeleitete Sicht `TYPICAL_SYMBOLS`.
+const GROUPS = Object.fromEntries(
+  TYPICAL_GROUP_IDS.map((groupId) => [
+    groupId,
+    Object.fromEntries(Object.entries(TYPICAL_SYMBOLS).filter(([key]) => key.startsWith(`${groupId}.`))),
+  ]),
+) as Record<TypicalGroupId, Readonly<Record<string, TypicalSymbol>>>;
 
 const KEY = /^[a-z]+\.[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const recipeKeys = new Map(Object.entries(RECIPES).map(([key, recipe]) => [specKey(recipe.spec), key]));
