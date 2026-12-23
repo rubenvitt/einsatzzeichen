@@ -40,7 +40,7 @@ function fwTrailer(bodyMarks: SymbolSpec['bodyMarks']): SymbolSpec {
   return { kind: 'trailer', organization: 'feuerwehr', vehicleCategory: 'anhaenger-ein-rad', bodyMarks };
 }
 
-export const TYPICAL_FEUERWEHR = {
+export const TYPICAL_FEUERWEHR: Readonly<Record<string, TypicalSymbol>> = {
   // --- Löschfahrzeuge außerhalb der aktuellen DIN-Reihe, die noch verbreitet im Dienst sind ---
   'feuerwehr.lf-kats': {
     title: 'Löschgruppenfahrzeug Katastrophenschutz',
@@ -427,4 +427,4 @@ export const TYPICAL_FEUERWEHR = {
       'Wehrleiter',
     ],
   },
-} as const satisfies Record<string, TypicalSymbol>;
+};

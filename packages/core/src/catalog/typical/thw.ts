@@ -6,7 +6,7 @@ import type { TypicalSymbol } from './types.js';
  * unten rechts), Personen der von D.3.8 (Raute ohne Innenkontur). Bezeichnungen und Kürzel nach
  * den Einheiten-Einzelblättern der THW-Struktur 2019.
  */
-export const TYPICAL_THW = {
+export const TYPICAL_THW: Readonly<Record<string, TypicalSymbol>> = {
   // --- Einheiten ---------------------------------------------------------------------------------
   'thw.zugtrupp-technischer-zug': {
     title: 'Zugtrupp Technischer Zug',
@@ -435,4 +435,4 @@ export const TYPICAL_THW = {
     context: 'Leiter des THW-Ortsverbands (OV-Stab); Führungskraft ohne zugeordnete Einsatzeinheit, deshalb ohne Kopf.',
     aliases: ['Ortsbeauftragte THW', 'OB'],
   },
-} as const satisfies Record<string, TypicalSymbol>;
+};

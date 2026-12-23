@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as root from '@einsatzzeichen/core';
 import * as blocks from '@einsatzzeichen/core/blocks';
+import * as catalog from '@einsatzzeichen/core/catalog';
 import * as exact from '@einsatzzeichen/core/exact';
 import * as gates from '@einsatzzeichen/core/gates';
 import * as sketch from '@einsatzzeichen/core/sketch';
@@ -59,7 +60,7 @@ describe('Einstiege von core (ESZ-151)', () => {
   });
 
   it('ein Name in mehreren Einstiegen ist überall derselbe Wert', () => {
-    const entries = { root, exact, blocks, sketch, gates } as Record<string, Record<string, unknown>>;
+    const entries = { root, exact, blocks, sketch, gates, catalog } as Record<string, Record<string, unknown>>;
     const seen = new Map<string, unknown>();
     for (const module of Object.values(entries)) {
       for (const [name, value] of Object.entries(module)) {
@@ -78,5 +79,12 @@ describe('Einstiege von core (ESZ-151)', () => {
       expect(gates).toHaveProperty(name);
       expect(root).not.toHaveProperty(name);
     }
+  });
+
+  it('führt die benannten Zeichen unter catalog, nur Daten und Nachschlagen (ESZ-163)', () => {
+    expect(Object.keys(catalog).sort()).toEqual(
+      ['CATALOG_ALIASES', 'CATALOG_GROUP_IDS', 'CATALOG_GROUP_TITLES', 'SIGN_CATALOG', 'catalogEntry'].sort(),
+    );
+    for (const name of Object.keys(catalog)) expect(root).not.toHaveProperty(name);
   });
 });

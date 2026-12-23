@@ -26,6 +26,7 @@ const CORE_SUBPATHS: Readonly<Record<string, string>> = {
   sketch: 'sketch/index.ts',
   blocks: 'blocks/index.ts',
   gates: 'gates.ts',
+  catalog: 'catalog/index.ts',
 };
 
 const workspaceAliases = [

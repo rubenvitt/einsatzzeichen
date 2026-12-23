@@ -19,7 +19,7 @@ import type { TypicalSymbol } from './types.js';
  * N-KTW (F.2.2), GW-San 50 (F.2.8), Unfallhilfsstelle (F.2.9), Zugführer Sanitätszug (D.3.9),
  * Zugführer Einsatzeinheit (D.3.10), Gruppenführer SEG (D.3.13).
  */
-export const TYPICAL_SANITAET = {
+export const TYPICAL_SANITAET: Readonly<Record<string, TypicalSymbol>> = {
   // ── Einheiten ────────────────────────────────────────────────────────────────────────────
   'sanitaet.sanitaetstrupp': {
     title: 'Sanitätstrupp',
@@ -544,4 +544,4 @@ export const TYPICAL_SANITAET = {
     context: 'Führungskraft, die beim MANV Rettungsmittelhalteplatz, Ladezone und Patiententransport ordnet.',
     aliases: ['Leiter Patiententransport', 'Leiter Transport', 'Transportleiter'],
   },
-} as const satisfies Record<string, TypicalSymbol>;
+};

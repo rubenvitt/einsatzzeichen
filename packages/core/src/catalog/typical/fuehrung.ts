@@ -9,7 +9,7 @@ import type { TypicalSymbol } from './types.js';
  * (`functionRole: 'leader'`, ESZ-116) wie D.3.9 bis D.3.12 und D.4.x. Führung als Fachaufgabe ist
  * keine Körpermarke, sondern die Farbe Führung und Leitung (Stabsfunktionen, Führungsassistenz).
  */
-export const TYPICAL_FUEHRUNG = {
+export const TYPICAL_FUEHRUNG: Readonly<Record<string, TypicalSymbol>> = {
   // --- Fahrzeuge -----------------------------------------------------------------------------
   'fuehrung.elw-1': {
     title: 'Einsatzleitwagen 1 Hilfsorganisation',
@@ -506,4 +506,4 @@ export const TYPICAL_FUEHRUNG = {
     context: 'Leiter des Sachgebiets S6 Information und Kommunikation im Führungsstab nach FwDV 100 / DV 100.',
     aliases: ['S6', 'Leiter S6', 'IuK-Stab', 'Fernmeldewesen'],
   },
-} as const satisfies Record<string, TypicalSymbol>;
+};

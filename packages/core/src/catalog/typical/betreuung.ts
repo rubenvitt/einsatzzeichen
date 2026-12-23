@@ -10,7 +10,7 @@ import type { TypicalSymbol } from './types.js';
  * Betreuungsplatz (F.3.14), Zugführer Betreuungszug (D.3.11) und Gruppenführer Betreuungsgruppe
  * (D.3.12).
  */
-export const TYPICAL_BETREUUNG = {
+export const TYPICAL_BETREUUNG: Readonly<Record<string, TypicalSymbol>> = {
   // Einheiten
   'betreuung.betreuungstrupp': {
     title: 'Betreuungstrupp',
@@ -347,4 +347,4 @@ export const TYPICAL_BETREUUNG = {
     context: 'Führungskraft eines Betreuungsplatzes, etwa des BtP 500, mit der Marke der Betreuungsplatzbereitschaft (F.1.21).',
     aliases: ['Leiter BtP', 'Führer Betreuungsplatzbereitschaft', 'Leiterin Betreuungsplatz'],
   },
-} as const satisfies Record<string, TypicalSymbol>;
+};

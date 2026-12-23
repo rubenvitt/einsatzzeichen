@@ -6,7 +6,7 @@ import type { TypicalSymbol } from './types.js';
  * Technik und Sicherheit folgt G.2.2 (Fußband mit Instandhaltung), die Beleuchtung als Technik
  * ohne Versorgungsauftrag folgt dem schlichten Anhänger F.2.15.
  */
-export const TYPICAL_VERSORGUNG = {
+export const TYPICAL_VERSORGUNG: Readonly<Record<string, TypicalSymbol>> = {
   // ── Einheiten ──────────────────────────────────────────────────────────────────────────────
   'versorgung.verpflegungstrupp': {
     title: 'Verpflegungstrupp',
@@ -453,4 +453,4 @@ export const TYPICAL_VERSORGUNG = {
     context: 'Einsatzkraft für Technik und Sicherheit: Stromerzeuger, Beleuchtung, Zeltaufbau und Absicherung.',
     aliases: ['Einsatzkraft Technik und Sicherheit', 'TuS-Helfer'],
   },
-} as const satisfies Record<string, TypicalSymbol>;
+};

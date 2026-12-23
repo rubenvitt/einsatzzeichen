@@ -11,7 +11,7 @@ import type { TypicalSymbol } from './types.js';
  * sich von der Einsatzkraft Sanitätsdienst (`medical-service`) unterscheiden; die Qualifikation
  * steht als Lauf oberhalb links wie an I.5.2.
  */
-export const TYPICAL_RETTUNGSDIENST = {
+export const TYPICAL_RETTUNGSDIENST: Readonly<Record<string, TypicalSymbol>> = {
   // ---------------------------------------------------------------- Fahrzeuge (Landfahrzeug F.2.x)
   'rettungsdienst.intensivtransportwagen': {
     title: 'Intensivtransportwagen',
@@ -427,4 +427,4 @@ export const TYPICAL_RETTUNGSDIENST = {
     context: 'Vom Träger des Rettungsdienstes bestellter Arzt mit medizinischer Fach- und Weisungsverantwortung für den Rettungsdienstbereich (Rettungsdienstgesetze der Länder).',
     aliases: ['ÄLRD', 'Ärztliche Leiterin Rettungsdienst', 'ÄLRettD'],
   },
-} as const satisfies Record<string, TypicalSymbol>;
+};
