@@ -61,7 +61,22 @@ describe('Tabelle des Codemods für 7.0 (ESZ-151)', () => {
     }
   });
 
+  // Namen, die nach 7.0 an die Wurzel gekommen sind. Für den Codemod zählen sie nicht: 6.x kannte
+  // sie nicht, es gibt keinen Import umzuschreiben.
+  const ADDED_AFTER_7_0 = [
+    // ESZ-156 (7.2): Alltagsnamen und Suchwörter
+    'KIND_COMMON_NAMES',
+    'STATE_COMMON_NAMES',
+    'TASK_COMMON_NAMES',
+    'commonName',
+    'CommonName',
+    'CommonNameField',
+    'Naming',
+  ];
+
   it('die neue Wurzel hat nur einen Namen, den 6.x nicht an der Wurzel hatte: den Typ Drawing', () => {
-    expect([...names.get('')!].filter((name) => !(name in CORE_7_MOVES))).toEqual(['Drawing']);
+    expect(
+      [...names.get('')!].filter((name) => !(name in CORE_7_MOVES) && !ADDED_AFTER_7_0.includes(name)),
+    ).toEqual(['Drawing']);
   });
 });

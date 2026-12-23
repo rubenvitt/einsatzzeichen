@@ -15,6 +15,15 @@ export {
 } from './codec.js';
 export { resolve } from './resolve.js';
 export { fromExact } from './from-exact.js';
+export {
+  KIND_COMMON_NAMES,
+  STATE_COMMON_NAMES,
+  TASK_COMMON_NAMES,
+  commonName,
+  type CommonName,
+  type CommonNameField,
+  type Naming,
+} from './common-names.js';
 export { KIND_FAMILIES, kindFamilyOf, type KindFamily, type KindFamilyId } from './families.js';
 export {
   COLOR_LABELS,

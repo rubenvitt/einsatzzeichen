@@ -25,6 +25,7 @@ Die Felder: `kind`, `variant`, `organization` oder `color` (eins von beiden), `t
 - `serialize(sign)` / `parse(text)` schreiben die Hülle `{"v":2,"sign":{…}}`; `parse` liest auch `{"v":1,…}` und alte Links. `encodeSignParam` / `decodeSignParam` für URLs.
 - `resolve(sign)` macht den Bauplan, `fromExact(spec)` den Rückweg. Für jedes Rezept und jedes typische Einsatzmittel zeichnet `draw(fromExact(spec))` bytegleich dasselbe wie `drawSymbol(spec)`.
 - `KIND_FAMILIES` gruppiert die Arten für eine erste Auswahl („Einheit“, „Fahrzeug“, …).
+- `commonName(field, value)` gibt für `kind`, `tasks` und `states` den deutschen Alltagsnamen („Stelle“ statt „12-mm-Kreis“), Suchwörter („Rettungshunde“ bei biologischer Ortung) und die Fachbezeichnung der Bibliothek (`official`). Die Tabellen dazu: `KIND_COMMON_NAMES`, `TASK_COMMON_NAMES`, `STATE_COMMON_NAMES`.
 
 Freistehende Zeichen (siehe unten) sind ebenfalls eine Beschreibung und gehen unverändert in `draw`, `check`, `describe` und `serialize`. Die Kanäle `react` (`<Einsatzzeichen sign={…} />`), `maplibre` (`addSymbolImage(map, id, sign, …)`) und `web-component` (Property `sign`) nehmen eine Beschreibung direkt.
 
@@ -32,7 +33,7 @@ Freistehende Zeichen (siehe unten) sind ebenfalls eine Beschreibung und gehen un
 
 | Einstieg | Inhalt |
 |---|---|
-| `@einsatzzeichen/core` | die Beschreibung (`draw`, `check`, `choices`, `describe`, `serialize`, `parse`, `resolve`, `fromExact`, `KIND_FAMILIES`) und die Ausgabe (`renderSvg`, `renderCanvas`, die Themes, `rasterDimensionsForWidth`, `RASTER_MIN_STROKE_WIDTH_PX`, `TEXT_FONT_FAMILY_ATTR`) |
+| `@einsatzzeichen/core` | die Beschreibung (`draw`, `check`, `choices`, `describe`, `serialize`, `parse`, `resolve`, `fromExact`, `KIND_FAMILIES`, `commonName`) und die Ausgabe (`renderSvg`, `renderCanvas`, die Themes, `rasterDimensionsForWidth`, `RASTER_MIN_STROKE_WIDTH_PX`, `TEXT_FONT_FAMILY_ATTR`) |
 | `@einsatzzeichen/core/exact` | die Bauplan-Welt: `drawSymbol`, `compose`, `DEFAULT_PORTS`, `validateSpec`, `checkSpec`, `vocabulary`, die Codecs der Hülle v1, `explainIssue`, Herkunft, freistehende Specs |
 | `@einsatzzeichen/core/blocks` | Bausteine und Geometrie: Grundzeichen, Körpermarken, Köpfe, Piktogramme, Register, Namen, Layout, Textlaufweiten |
 | `@einsatzzeichen/core/sketch` | die Kommunikationsskizze |
