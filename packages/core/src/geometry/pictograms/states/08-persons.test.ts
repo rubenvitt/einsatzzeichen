@@ -3,6 +3,7 @@ import { type Primitive } from '@einsatzzeichen/schema';
 import { describe, expect, it } from 'vitest';
 import type { CatalogPictogramDefinition } from '../catalog-definition.js';
 import { textSizeForCapHeightMm } from '../../../render/text-policy.js';
+import { anchoredMovementDrawing } from '../../parametric.js';
 import { PERSON_STATES } from './08-persons.js';
 
 type Line = Extract<Primitive, { type: 'line' }>;
@@ -194,36 +195,53 @@ describe('PERSON_STATES', () => {
   });
 
   it('kodiert die Transportfolge mit linker, keiner und rechter Abschlussmarke', () => {
+    // Pfeile aus 5.2 (anchoredMovementDrawing): Schaft, Kopf und Querstriche sind offene Polyzüge.
     const transportSignature = (id: string) => {
-      const item = definition(id);
+      const open = polylinesOf(definition(id)).filter((line) => line.closed !== true);
+      const straight = open.filter((line) => line.points.length === 2);
       return {
-        baselines: linesOf(item)
-          .filter((line) => line.y1 === line.y2)
-          .map(({ x1, y1, x2, y2 }) => [x1, y1, x2, y2]),
-        terminals: linesOf(item)
-          .filter((line) => line.x1 === line.x2)
-          .map((line) => line.x1),
-        arrows: polylinesOf(item)
-          .filter((line) => line.closed !== true)
-          .map((line) => line.points),
+        baselines: straight.filter(({ points: [a, b] }) => a?.[1] === b?.[1]).map((line) => line.points),
+        terminals: straight.filter(({ points: [a, b] }) => a?.[0] === b?.[0]).map((line) => line.points),
+        arrows: open.filter((line) => line.points.length === 3).map((line) => line.points),
       };
     };
 
     expect(transportSignature('state.person-to-be-transported')).toEqual({
-      baselines: [[3, 27, 30, 27]],
-      terminals: [3],
-      arrows: [[[26, 23], [30, 27], [26, 31]]],
+      baselines: [[[3, 27], [30, 27]]],
+      terminals: [[[3, 23], [3, 31]]],
+      arrows: [[[26, 31], [30, 27], [26, 23]]],
     });
     expect(transportSignature('state.person-in-transport')).toEqual({
-      baselines: [[3, 27, 30, 27]],
+      baselines: [[[3, 27], [30, 27]]],
       terminals: [],
-      arrows: [[[26, 23], [30, 27], [26, 31]]],
+      arrows: [[[26, 31], [30, 27], [26, 23]]],
     });
-    expect(transportSignature('state.person-transported')).toEqual({
-      baselines: [[3, 27, 30, 27]],
-      terminals: [30],
-      arrows: [[[25.9, 23], [29.9, 27], [25.9, 31]]],
-    });
+    // 5.8.8.14: Spitze 0,1 mm vor dem Querstrich (5.2.5 freistehend: 0,2 mm).
+    const transported = transportSignature('state.person-transported');
+    expect(transported.baselines).toHaveLength(1);
+    expect(transported.baselines[0]?.[0]).toEqual([3, 27]);
+    expect(transported.baselines[0]?.[1]?.[0]).toBeCloseTo(29.9, 9);
+    expect(transported.terminals).toEqual([[[30, 23], [30, 31]]]);
+    expect(transported.arrows).toHaveLength(1);
+    const [armA, tip, armB] = transported.arrows[0] ?? [];
+    expect(tip?.[0]).toBeCloseTo(29.9, 9);
+    expect(tip?.[1]).toBe(27);
+    expect(armA?.[0]).toBeCloseTo(25.9, 9);
+    expect(armB?.[0]).toBeCloseTo(25.9, 9);
+    expect([armA?.[1], armB?.[1]]).toEqual([31, 23]);
+  });
+
+  it('zeichnet die Transportpfeile mit der Geometrie aus 5.2 an der angehobenen Raute', () => {
+    const hull = { minX: 3, minY: 1, maxX: 29, maxY: 27 };
+    const canvas = { width: 32, height: 32 };
+    for (const [id, movement] of [
+      ['state.person-to-be-transported', 'start-of-action'],
+      ['state.person-in-transport', 'directed-movement'],
+      ['state.person-transported', 'end-of-movement'],
+    ] as const) {
+      const arrow = anchoredMovementDrawing(movement, 'person', hull, 'body-bottom', canvas).children;
+      expect(definition(id).primitives.slice(1), id).toEqual(arrow);
+    }
   });
 
   it('haelt Betreuungs- und Mobilitaetsmarken auseinander', () => {
