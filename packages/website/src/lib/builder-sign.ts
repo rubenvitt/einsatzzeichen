@@ -3,6 +3,8 @@ import {
   KIND_FAMILIES,
   choices,
   decodeSignParam,
+  draw,
+  renditionChoices,
   encodeSignParam,
   headGroupOf,
   kindFamilyOf,
@@ -29,6 +31,8 @@ import {
   TENDENCY_IDS,
   isFreestandingSign,
   type BodySign,
+  type CapabilityId,
+  type Drawing,
   type FreestandingKind,
   type FreestandingSpec,
   type PictogramId,
@@ -197,6 +201,30 @@ function withText(sign: BodySign, text: Record<string, unknown>): BodySign {
 export function textOf(sign: BodySign, zone: Exclude<SignTextZone, 'topLeftLines'>): string {
   const value = sign.text?.[zone];
   return typeof value === 'string' ? value : '';
+}
+
+/* --- Fassungen der Fachaufgaben (ESZ-113) ------------------------------------------------ */
+
+/**
+ * Je gewählte Fachaufgabe mit Zweitfassung ihre Fassungen aus `renditionChoices`, in der
+ * Reihenfolge von `tasks`. Fachaufgaben ohne Zweitfassung oder in der Box fehlen; ist die Liste
+ * leer, zeigt der Expertenteil keinen Block.
+ */
+export function renditionRows(sign: BodySign): { task: CapabilityId; entries: Choice[] }[] {
+  return (sign.tasks ?? [])
+    .map((task) => ({ task, entries: renditionChoices(sign, task) }))
+    .filter((row) => row.entries.length > 0);
+}
+
+/** Das ganze Zeichen in einer Fassung der Fachaufgabe; `undefined` ist die Grundfassung. */
+export function renditionPreview(sign: BodySign, task: CapabilityId, rendition: string | undefined): Drawing {
+  return draw(setRendition(sign, task, rendition)).drawing;
+}
+
+/** Wie viele Fachaufgaben eine Zweitfassung gewählt haben. */
+export function renditionCount(sign: Sign): number {
+  if (!isBodySign(sign)) return 0;
+  return Object.keys(sign.exact?.bodyMarkRenditions ?? {}).length;
 }
 
 /* --- Welche Werte passen ----------------------------------------------------------------- */
