@@ -1,3 +1,32 @@
+## [7.3.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.2.0...v7.3.0) (2026-12-23)
+
+### Katalog
+
+- **Neuer Subpfad `@einsatzzeichen/core/catalog`:** Er enthält 502 benannte Zeichen als Daten:
+  - 242 Beispiele aus der DV 102 mit sprechendem Namen
+  - 260 typische Einsatzmittel
+- **Felder je Eintrag:**
+  - stabile ID im Format `sachgebiet.slug`
+  - Name und Suchwörter
+  - Kürzel
+  - Sachgebiet
+  - Bauplan
+  - Quelle
+- **Nachschlagen per ID:** Einträge lassen sich mit `catalogEntry(id)` abrufen. Eine Suche gibt es bewusst nicht.
+- **Stabile IDs:** Die IDs sind in `packages/core/catalog-ids.json` veröffentlicht. Umbenennungen laufen ausschließlich über `CATALOG_ALIASES`.
+- **Schlanker Import:** Der Subpfad lädt zur Laufzeit nur seine eigenen Daten. Das Größenlimit des Pakets `core` bleibt unverändert.
+
+### Qualitätssicherung
+
+- **Typische Einsatzmittel:** Sie liegen jetzt in `core`. `TYPICAL_SYMBOLS` bleibt im Prüfpaket als abgeleitete Sicht mit denselben Schlüsseln erhalten, bestehender Code funktioniert also weiter.
+- **Neue Wächter für den Katalog:**
+  - Die veröffentlichten IDs dürfen sich nicht unbemerkt ändern.
+  - Namen sind innerhalb eines Sachgebiets eindeutig.
+  - Jeder Eintrag lässt sich zeichnen.
+- **Neue Prüfungen im Prüfpaket:**
+  - Jeder DV-102-Eintrag zeichnet sich identisch zu `RECIPES[section]`.
+  - Jedes Rezept steht im Katalog oder ist mit Begründung ausgeschlossen.
+
 ## [7.2.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.1.1...v7.2.0) (2026-12-23)
 
 ### ⚠️ Breaking Changes
