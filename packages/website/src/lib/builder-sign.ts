@@ -119,17 +119,42 @@ export function setSingle(
  * Einen Listenwert (`tasks`, `states`) an- oder abwählen. Eine Tendenz ersetzt eine gesetzte
  * Tendenz, weil ein Zeichen höchstens eine trägt; so baut ein Klick nie eine Beschreibung, die
  * `draw` sofort wieder kürzen müsste. Eine leere Liste fällt ganz weg.
+ *
+ * Wer eine Fachaufgabe entfernt, entfernt auch ihre Fassung aus `exact.bodyMarkRenditions`
+ * (ESZ-113): eine Fassung an einer Marke, die das Zeichen nicht mehr trägt, lehnt die Regel
+ * `body-mark-rendition-not-measured` ab, und das Zeichen fiele auf „Vereinfacht“.
  */
 export function toggleList(sign: BodySign, field: 'tasks' | 'states', value: string): BodySign {
   const current: readonly string[] = (sign[field] as readonly string[] | undefined) ?? [];
+  const removing = current.includes(value);
   let values: string[];
-  if (current.includes(value)) values = current.filter((entry) => entry !== value);
+  if (removing) values = current.filter((entry) => entry !== value);
   else if (field === 'states' && TENDENCY_SET.has(value)) {
     values = [...current.filter((entry) => !TENDENCY_SET.has(entry)), value];
   } else values = [...current, value];
   const next: Record<string, unknown> = { ...sign };
   if (values.length === 0) delete next[field];
   else next[field] = values;
+  const result = next as unknown as BodySign;
+  return field === 'tasks' && removing ? setRendition(result, value, undefined) : result;
+}
+
+/**
+ * Die Fassung einer Fachaufgabe setzen oder (mit `undefined`) auf die Grundfassung zurücknehmen.
+ * Sie steht im Bauplan-Teil `exact.bodyMarkRenditions`; leere Teile fallen ganz weg.
+ */
+export function setRendition(sign: BodySign, task: string, rendition: string | undefined): BodySign {
+  const renditions: Record<string, unknown> = { ...(sign.exact?.bodyMarkRenditions ?? {}) };
+  if (rendition === undefined) {
+    if (!Object.hasOwn(renditions, task)) return sign;
+    delete renditions[task];
+  } else renditions[task] = rendition;
+  const exact: Record<string, unknown> = { ...(sign.exact ?? {}) };
+  if (Object.keys(renditions).length === 0) delete exact.bodyMarkRenditions;
+  else exact.bodyMarkRenditions = renditions;
+  const next: Record<string, unknown> = { ...sign };
+  if (Object.keys(exact).length === 0) delete next.exact;
+  else next.exact = exact;
   return next as unknown as BodySign;
 }
 
