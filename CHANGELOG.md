@@ -1,3 +1,32 @@
+## [7.6.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.5.0...v7.6.0) (2026-12-24)
+
+### Katalog
+
+Anhang C.1 ist jetzt vollständig abgedeckt. Sechs bisher fehlende Beispiele sind neu im Katalog benannter Zeichen, jedes mit eigener ID:
+
+- **Fachzug** (C.1.5): mit dem Kürzel „FZ-“
+- **Fachdienst Brandschutz** (C.1.6): Verband I mit „FD“
+- **ABC-Erkundungsgruppe** (C.1.9)
+- **Gefahrstoffzug** (C.1.11)
+- **Analytische Task Force** (C.1.12): mit dem Kürzel „ATF“
+- **Tauchergruppe** (C.1.15)
+
+Der dokumentierte Umfang nennt C.1 nun als ganzen Abschnitt.
+
+### Rendering und Darstellungsvarianten
+
+- Neue Fassungen für Innenfelder:
+  - `tongs-only` für den Gefahrstoffzug
+  - `raised-small-tongs` für die Analytische Task Force
+- Neue technische Körpermarke `formation-two-high-waves-diamond` für die Tauchergruppe.
+- Die beiden neuen Fassungen erscheinen mit deutschen Namen in der Fassungswahl.
+
+### Qualitätssicherung
+
+- Alle sechs Zeichen wurden an den Referenzdateien vermessen. Der Rasterabgleich weicht jeweils um weniger als 1 % der Fläche ab.
+- Snapshots, die Tabelle der wortgetreuen Übernahmen, das Bausteinregister und die Zählungen im Projekt wurden um die neuen Zeichen ergänzt.
+- Die Zeichen sind in das technische Review und das offene Fachreview aufgenommen.
+
 ## [7.5.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.4.1...v7.5.0) (2026-12-24)
 
 ### ⚠️ Breaking Changes
