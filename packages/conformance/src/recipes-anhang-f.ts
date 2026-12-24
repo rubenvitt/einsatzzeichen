@@ -990,10 +990,10 @@ export const ANHANG_F_A_FINDINGS: Readonly<Record<string, string>> = Object.free
  */
 export const ANHANG_F_A_DEVIATIONS: Readonly<Record<string, string>> = Object.freeze({
   'F.1.1':
-    'Die beiden Kopfbalken werden seit dem Fachreview vom 19.09.2026 als semantikfreie ' +
-    'technische Kopfmarke `double-vertical-bar` gezeichnet, nicht als Stärkegrad: der Katalog ' +
-    'kennt für sie keinen Begriff, und ein erfundener fünfter Stärkegrad wäre eine fachliche ' +
-    'Behauptung. Dieselbe Marke trägt E.1.31.',
+    'Die beiden Kopfbalken sind Verband II (`unitGrouping`, LFH-577), nicht StrengthId: ein ' +
+    'erfundener fünfter Stärkegrad wäre eine fachliche Behauptung. Vom Fachreview am 19.09.2026 ' +
+    'bis LFH-577 stand dieselbe Zeichnung als technische Kopfmarke `double-vertical-bar`, die ' +
+    'seit ESZ-112 veraltet ist. Dieselbe Marke trägt E.1.31.',
   'F.1.2':
     'Das Innenzeichen wird symmetrisch zur Körpermitte gezeichnet, die Referenz zeichnet es ' +
     'schief (dritter Befund oben). Der Katalog nimmt die mittlere Neigung der beiden Schäfte ' +

@@ -62,17 +62,57 @@ export interface RuleAxis {
   readonly values: readonly string[];
   readonly exercised: readonly string[];
   readonly missing: readonly string[];
+  /**
+   * Werte, die kein Beleg trägt und die auch keiner tragen soll, weil sie veraltet sind (ESZ-112).
+   * Sie stehen nicht in `missing`: eine Lücke ist Ausbaustand, ein bewusst ungenutzter Wert ist
+   * entschieden. Vollständig belegt ist die Achse trotzdem erst, wenn `exercised` alle Werte hat.
+   */
+  readonly unused: readonly string[];
+  /** Warum `unused` ungenutzt bleibt; gesetzt, sobald `unused` nicht leer ist. */
+  readonly unusedReason?: string;
 }
 
-function axis(id: string, values: readonly string[], exercised: Iterable<string>): RuleAxis {
+/** Ein Wertebereich, der bewusst ungenutzt bleibt, mit Grund. */
+interface DeliberatelyUnused {
+  readonly values: readonly string[];
+  readonly reason: string;
+}
+
+function axis(
+  id: string,
+  values: readonly string[],
+  exercised: Iterable<string>,
+  deliberatelyUnused?: DeliberatelyUnused,
+): RuleAxis {
   const exercisedSet = new Set(exercised);
+  const unusedSet = new Set(deliberatelyUnused?.values ?? []);
+  const notExercised = values.filter((value) => !exercisedSet.has(value));
+  const unused = notExercised.filter((value) => unusedSet.has(value));
   return Object.freeze({
     id,
     values,
     exercised: values.filter((value) => exercisedSet.has(value)),
-    missing: values.filter((value) => !exercisedSet.has(value)),
+    missing: notExercised.filter((value) => !unusedSet.has(value)),
+    unused,
+    ...(unused.length > 0 && deliberatelyUnused ? { unusedReason: deliberatelyUnused.reason } : {}),
   });
 }
+
+/** Vollständig belegt: jeder Wert der Achse hat einen Beleg, bewusst ungenutzte eingeschlossen. */
+export function isRuleAxisComplete(ruleAxis: RuleAxis): boolean {
+  return ruleAxis.exercised.length === ruleAxis.values.length;
+}
+
+/**
+ * Die technischen Kopfmarken sind seit ESZ-112 veraltet: sie zeichnen dasselbe wie Verband I und
+ * II, und seit LFH-577 trägt kein Rezept sie mehr. Bis zum nächsten Major bleiben sie im Schema
+ * und hier als bewusst ungenutzt, nicht als Lücke
+ * (`docs/decisions/2026-12-24-esz-112-technische-kopfmarke-veraltet.md`).
+ */
+const TECHNICAL_HEAD_MARK_UNUSED: DeliberatelyUnused = Object.freeze({
+  values: TECHNICAL_HEAD_MARK_IDS,
+  reason: 'veraltet seit ESZ-112, ersetzt durch unitGrouping',
+});
 
 /** `readonly string[]`-Sicht auf `readonly Ids[]`, damit die Achsen einheitlich typisiert sind. */
 function ids(values: readonly string[]): readonly string[] {
@@ -134,7 +174,12 @@ export function ruleCoverage(
       ...defined(specs.map((spec) => spec.strength)),
       ...elementValues(elements, 'strength'),
     ]),
-    axis('technicalHeadMark', ids(TECHNICAL_HEAD_MARK_IDS), defined(specs.map((spec) => spec.technicalHeadMark))),
+    axis(
+      'technicalHeadMark',
+      ids(TECHNICAL_HEAD_MARK_IDS),
+      defined(specs.map((spec) => spec.technicalHeadMark)),
+      TECHNICAL_HEAD_MARK_UNUSED,
+    ),
     // Seit LFH-577: der Verband im eigenen Feld. Die sechs Rezepte mit Kopfbalken tragen ihn statt
     // der gleich gezeichneten technischen Kopfmarke; Verband III zeigt kein Original am Körper.
     axis('unitGrouping', ids(UNIT_GROUPING_IDS), defined(specs.map((spec) => spec.unitGrouping))),
