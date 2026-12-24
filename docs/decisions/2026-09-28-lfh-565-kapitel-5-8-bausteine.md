@@ -410,7 +410,7 @@ Angewandt auf die drei Marken:
 | --- | --- | --- |
 | Regen | ein Strich der Regenspur, 15° geneigt, von y 29 bis 23 | Spur aus 5.8.7.5; die Strichelung (4,5 mm Strich, 3 mm Lücke) passt nicht in 6 mm |
 | Hagel | Korn r 1,5 mm auf (x \| 26), Spur darunter und darüber bis an die Bandkanten | Korn r 2 mm aus 5.8.7.6, auf 3/4 verkleinert; die Spur endet am Kornrand wie im Original |
-| Gewitter | der ganze Blitz aus 5.8.7.7, von 18 mm auf 6 mm Höhe verkleinert (1/3), mittig auf (x \| 26) | Zickzack und offener Pfeilkopf unverändert in der Form |
+| Gewitter | der ganze Blitz aus 5.8.7.7, von 18 mm auf 9 mm Höhe verkleinert (1/2), mittig auf (x \| 26,5), also y 22 bis 31 (seit 24.12.2026, ESZ-104; vorher 1/3 im Band) | Zickzack und offener Pfeilkopf unverändert in der Form |
 
 Gebaut ist das in `core/src/geometry/weather.ts`, die Marken stehen in
 `core/src/geometry/pictograms/states/07-weather.ts` (`rainMark`, `hailMark`, `lightningMark`).
@@ -429,7 +429,8 @@ Fragen an den Eigentümer:
    der Pfeilkopf. *Alternative:* Blitz auf 3/4 wie die Flocke (13,5 mm hoch). Er überdeckte dann
    die Wolke, oder die Wolke müsste weiter angehoben werden. Ohne Original ist beides eine
    Konstruktion. *Empfehlung:* 1/3 lassen, bis ein Original oder eine Rückmeldung aus der Praxis
-   vorliegt.
+   vorliegt. **Entschieden am 24.12.2026 (ESZ-104):** Blitz auf 1/2 (9 mm, y 22 bis 31), siehe
+   `2026-12-24-esz-104-blitz-an-der-wolke.md`.
 2. **Regen als ein Strich.** Die Strichelung aus 5.8.7.5 geht im 6-mm-Band verloren; an der Wolke
    ist Regen deshalb ein durchgezogener Strich je Stufe. Hagel unterscheidet sich durch das Korn,
    Schnee durch die Flocke. *Empfehlung:* so bestätigen.
