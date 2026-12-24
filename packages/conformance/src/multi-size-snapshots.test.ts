@@ -272,7 +272,7 @@ describe('echte Mehrgrößen- und Profilregression', () => {
     expect(image.height).toBe(92);
   });
 
-  it('schreibt exakt 584 Mehrgrößen-Snapshots', () => {
+  it('schreibt exakt 592 Mehrgrößen-Snapshots', () => {
     const snapshots = readdirSync(new URL('./__snapshots__/multi-size/', import.meta.url), {
       withFileTypes: true,
     }).filter((entry) => entry.isFile() && entry.name.endsWith('.svg'));
@@ -282,7 +282,8 @@ describe('echte Mehrgrößen- und Profilregression', () => {
     // (ESZ-134) und der beiden Drohnentrupps C.1.13 und C.1.14 (ESZ-143).
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(snapshots).toHaveLength(584);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(snapshots).toHaveLength(592);
     expect(names).toContain('recipe.C.1.3.svg');
     expect(names).toContain('recipe.C.1.8.svg');
     expect(names).toContain('recipe.C.2.31.svg');

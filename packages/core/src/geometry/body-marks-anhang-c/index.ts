@@ -8,6 +8,7 @@ import {
 } from '@einsatzzeichen/schema';
 import { ASSISTANCE_POWER_CONTEXTS } from './assistance-power.js';
 import { CBRN_TRANSPORT_WATER_CONTEXTS } from './cbrn-transport-water.js';
+import { COMMAND_CONTEXTS } from './command.js';
 import { FIRE_FIGHTING_CONTEXTS } from './fire-fighting.js';
 import { FORMATION_CONTEXTS } from './formation.js';
 import { HEIGHT_RESCUE_LIFTING_CONTEXTS } from './height-rescue-lifting.js';
@@ -31,6 +32,7 @@ export const ANHANG_C_BODY_MARK_CONTEXTS: readonly AnhangCContext[] = Object.fre
   ...HEIGHT_RESCUE_LIFTING_CONTEXTS,
   ...CBRN_TRANSPORT_WATER_CONTEXTS,
   ...ASSISTANCE_POWER_CONTEXTS,
+  ...COMMAND_CONTEXTS,
 ]);
 
 /**

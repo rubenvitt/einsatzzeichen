@@ -275,12 +275,14 @@ describe('Fachreview-Ledger', () => {
     // C.1.13 und C.1.14: 595.
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(manifestReviews).toHaveLength(602);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(manifestReviews).toHaveLength(610);
     expect(sourceReviews).toHaveLength(13);
     expect(profileReviews).toHaveLength(1);
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(reviews).toHaveLength(616);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(reviews).toHaveLength(624);
 
     // Die neue Invariante: **keine Freigabe ohne benannten, registrierten Prüfer, gültiges
     // ISO-Datum und Befund.** Offene Zeilen sind erlaubt und liefern nichts; solange alles offen

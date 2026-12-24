@@ -173,7 +173,7 @@ describe('SECTIONS_WITHOUT_SIGN', () => {
 });
 
 describe('referenceInventory (echter Bestand)', () => {
-  it('rechnet das Inventar restlos auf: 661 = 602 beansprucht + 32 außerhalb + 27 ausgeschlossen', () => {
+  it('rechnet das Inventar restlos auf: 661 = 610 beansprucht + 24 außerhalb + 27 ausgeschlossen', () => {
     // Die Zahlen sind absichtlich hart: das Inventar ist ein Generat aus `pnpm cli audit:reference`
     // und ändert sich nur, wenn der Referenzbestand sich ändert; die Beanspruchung wächst mit
     // jedem Slice. Wer eine Zahl hier anpassen muss, hat entweder eine Datei neu beansprucht
@@ -194,8 +194,9 @@ describe('referenceInventory (echter Bestand)', () => {
     // ESZ-132: C.1.10 wird beansprucht, 598 und 36 außerhalb.
     // ESZ-18: C.1.5, C.1.11, C.1.12 und C.1.15 werden beansprucht, 602 und 32 außerhalb; C.1.6
     // und C.1.9 waren schon Belegdateien (`ELEMENTS`).
-    expect(result.claimed).toBe(602);
-    expect(result.outOfScope).toBe(32);
+    // ESZ-18, Teil 2: C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 samt Alternativen, 610 und 24.
+    expect(result.claimed).toBe(610);
+    expect(result.outOfScope).toBe(24);
     expect(result.excludedByDisposition).toEqual({ example: 9, 'overview-sheet': 1, deferred: 17 });
     expect(result.unaccounted).toEqual([]);
     expect(result.staleExclusions).toEqual([]);
@@ -215,7 +216,7 @@ describe('referenceInventory (echter Bestand)', () => {
     const inventory = new Set(referenceInventoryAssets());
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(claimed.size).toBe(602);
+    expect(claimed.size).toBe(610);
     for (const asset of claimed) expect(inventory.has(asset)).toBe(true);
     // Jeder Manifest-Eintrag beansprucht seine Datei; die übrigen Quellen sind Rezepte und
     // Elemente mit mehreren Belegen (Stärkegrade, Fahrwerke).

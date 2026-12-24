@@ -53,7 +53,7 @@ import type { GRAMMAR_FIXTURES } from './recipes.js';
  *
  * ## Herkunft der Einträge
  *
- * Die Menge ist zur Laufzeit gezählt: 95 Einträge an 71 Fixtures (bis LFH-786 50 an 37). Sie ist
+ * Die Menge ist zur Laufzeit gezählt: 105 Einträge an 78 Fixtures (bis LFH-786 50 an 37). Sie ist
  * nicht per Textsuche geschätzt. Das betrifft vor allem I.2.1 bis I.2.3: sie teilen die Konstante
  * `I_2_TOP_LEFT_METRICS`, die eine Suche nach Zahlen nicht findet. Die Werte stehen hier
  * trotzdem als Literale. Nur so prüft das Gate eine Gleichheit und nicht die Fixture gegen sich
@@ -142,6 +142,7 @@ const RECIPES_TEST = 'packages/conformance/src/recipes.test.ts';
 const RECIPES_FILE = 'packages/conformance/src/recipes.ts';
 const C_FF = 'packages/conformance/src/recipes-anhang-c/fire-fighting.ts';
 const C_HRL = 'packages/conformance/src/recipes-anhang-c/height-rescue-lifting.ts';
+const C_CL = 'packages/conformance/src/recipes-anhang-c/command-logistics.ts';
 const C_CTW = 'packages/conformance/src/recipes-anhang-c/cbrn-transport-water.ts';
 const C_AP = 'packages/conformance/src/recipes-anhang-c/assistance-power.ts';
 
@@ -257,6 +258,24 @@ export const NAMED_EXCEPTIONS: DeepReadonly<NamedException[]> = deepFreeze<Named
   exception('C.1.12', 'centerBaselineFromBodyBottomMm', 2, `${RECIPES_FILE}:237`,
     C_1_12_ATF, `${RECIPES_FILE}:226–227; ${TAXONOMY}:642–646`),
   exception('C.1.12', 'inBodyInk', 'koerperlauf-kontrast', `${RECIPES_FILE}:237`, C_INK, C_INK_AT),
+  exception('C.2.1', 'inBodyInk', 'koerperlauf-kontrast', `${C_CL}:36`, C_INK, C_INK_AT),
+  exception('C.2.1', 'topLeftMetrics',
+    { capHeightMm: 2.919225, baselineFromBodyTopMm: 8.75, anchorFromBodyLeftMm: 1.529336 },
+    `${C_CL}:38`, F2_TOP_LEFT + 'Kürzel unter der schwarzen Kappe; gegen den Profildefault neu ' +
+    'ist allein die Grundlinie, 2,0 mm tiefer, weil die Kappe bis 4,25 mm unter die Sehne reicht.',
+    `${C_CL}:20–24; ${TAXONOMY}:674–698`),
+  exception('C.2.2', 'inBodyInk', 'koerperlauf-kontrast', `${C_CL}:36`, C_INK, C_INK_AT),
+  exception('C.2.2', 'topLeftMetrics',
+    { capHeightMm: 2.919225, baselineFromBodyTopMm: 8.75, anchorFromBodyLeftMm: 1.529336 },
+    `${C_CL}:38`, F2_TOP_LEFT + 'Kürzel unter der schwarzen Kappe; gegen den Profildefault neu ' +
+    'ist allein die Grundlinie, 2,0 mm tiefer, weil die Kappe bis 4,25 mm unter die Sehne reicht.',
+    `${C_CL}:20–24; ${TAXONOMY}:674–698`),
+  exception('C.2.3', 'inBodyInk', 'koerperlauf-kontrast', `${C_CL}:36`, C_INK, C_INK_AT),
+  exception('C.2.3', 'topLeftMetrics',
+    { capHeightMm: 2.919225, baselineFromBodyTopMm: 8.75, anchorFromBodyLeftMm: 1.529336 },
+    `${C_CL}:38`, F2_TOP_LEFT + 'Kürzel unter der schwarzen Kappe; gegen den Profildefault neu ' +
+    'ist allein die Grundlinie, 2,0 mm tiefer, weil die Kappe bis 4,25 mm unter die Sehne reicht.',
+    `${C_CL}:20–24; ${TAXONOMY}:674–698`),
   exception('C.2.4', 'inBodyInk', 'koerperlauf-kontrast', `${C_FF}:34`, C_INK, C_INK_AT),
   exception('C.2.5', 'inBodyInk', 'koerperlauf-kontrast', `${C_FF}:34`, C_INK, C_INK_AT),
   exception('C.2.6', 'inBodyInk', 'koerperlauf-kontrast', `${C_FF}:34`, C_INK, C_INK_AT),
@@ -281,6 +300,10 @@ export const NAMED_EXCEPTIONS: DeepReadonly<NamedException[]> = deepFreeze<Named
   exception('C.2.17', 'inBodyInk', 'koerperlauf-kontrast', `${C_HRL}:103`, C_INK, C_INK_AT),
   exception('C.2.17#alternative', 'inBodyInk', 'koerperlauf-kontrast', `${C_HRL}:115`, C_INK, C_INK_AT),
   exception('C.2.20', 'inBodyInk', 'koerperlauf-kontrast', `${C_CTW}:28`, C_INK, C_INK_AT),
+  exception('C.2.21', 'inBodyInk', 'koerperlauf-kontrast', `${C_CL}:53`, C_INK, C_INK_AT),
+  exception('C.2.21#alternative', 'inBodyInk', 'koerperlauf-kontrast', `${C_CL}:53`, C_INK, C_INK_AT),
+  exception('C.2.22', 'inBodyInk', 'koerperlauf-kontrast', `${C_CL}:53`, C_INK, C_INK_AT),
+  exception('C.2.22#alternative', 'inBodyInk', 'koerperlauf-kontrast', `${C_CL}:53`, C_INK, C_INK_AT),
   exception('C.2.23', 'inBodyInk', 'koerperlauf-kontrast', `${C_CTW}:50`, C_INK, C_INK_AT),
   exception('C.2.23#alternative', 'inBodyInk', 'koerperlauf-kontrast', `${C_CTW}:62`, C_INK, C_INK_AT),
   exception('C.2.24', 'inBodyInk', 'koerperlauf-kontrast', `${C_CTW}:73`, C_INK, C_INK_AT),

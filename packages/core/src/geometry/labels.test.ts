@@ -297,6 +297,8 @@ describe('semantische Zeichenbeschreibungen', () => {
       'formation-chevron-18mm',
       // ESZ-18: Wellen über der Raute aus C.1.15.
       'formation-two-high-waves-diamond',
+      // ESZ-18: die Kappe der Führungsfahrzeuge C.2.1 bis C.2.3.
+      'land-solid-cap-4.25mm',
     ]);
     expect(TECHNICAL_BODY_MARK_LABELS as Record<string, string>).toMatchObject({
       'formation-solid-cap-3mm': 'Schwarze Formationskappe, 3 mm hoch',
@@ -324,6 +326,7 @@ describe('semantische Zeichenbeschreibungen', () => {
         'Gefüllter Winkel, 18 mm breit, über einer Linie mit Kerbe',
       'formation-chevron-18mm': 'Gefüllter Winkel, 18 mm breit, mittig in der Formation',
       'formation-two-high-waves-diamond': 'Zwei hohe Wellen über einer Raute in der Formation',
+      'land-solid-cap-4.25mm': 'Schwarze Kappe unter dem Dach des Landfahrzeugs',
     });
   });
 

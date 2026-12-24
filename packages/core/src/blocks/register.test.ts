@@ -178,8 +178,9 @@ describe('Bausteinregister: festgenagelter Stand', () => {
       capability: 88,
       // Seit dem 2. Oktober 2026 46: die Kappe der Leitstelle `circle-solid-cap-4mm` (D.2.5).
       // Seit ESZ-143 48: die Drohnenwinkel aus C.1.13 und C.1.14.
-      // Seit ESZ-18 49: Wellen über der Raute aus C.1.15.
-      'body-mark': 49,
+      // Seit ESZ-18 50: Wellen über der Raute aus C.1.15 und die Kappe der Führungsfahrzeuge
+      // C.2.1 bis C.2.3.
+      'body-mark': 50,
       // Seit ESZ-116 26: die Führungskraft ohne Kürzel.
       'function-role': 26,
       state: 58,

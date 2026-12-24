@@ -964,6 +964,13 @@ export const BODY_MARK_BLOCKS: readonly BlockEntry[] = Object.freeze([
     ['C.1.15'],
     `${ANHANG_C_BODY_MARKS_DIR}/formation.ts`,
   ),
+  bodyMark(
+    'land-solid-cap-4.25mm',
+    '48–50',
+    'C.2.1 bis C.2.3: schwarz zwischen dem Dach des Landfahrzeugs und einer Waagerechten 4,25 mm unter der Dachsehne (y 10,0 bei Sehne 5,75, 2 mm unter dem Scheitel). Maße an der Referenz abgelesen.',
+    ['C.2.1', 'C.2.2', 'C.2.3'],
+    `${ANHANG_C_BODY_MARKS_DIR}/command.ts`,
+  ),
 ]);
 
 const FUNCTION_ROLES_FILE = 'core/src/geometry/function-roles.ts';

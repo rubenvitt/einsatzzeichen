@@ -41,14 +41,15 @@ function legacyBuilderParam(spec: SymbolSpec): string {
 }
 
 describe('kanonische Serialisierung über den Rezeptbestand', () => {
-  it('deckt alle 297 Rezepte ab, jedes mit eigener Serialisierung', () => {
+  it('deckt alle 305 Rezepte ab, jedes mit eigener Serialisierung', () => {
     // 242 bis LFH-786, dazu die 37 Anhang-C-Fixtures; ihre Fassungskennungen (`bodyMarkRenditions`)
     // laufen durch dieselbe Rundreise. LFH-787 ergänzt C.1.4, ESZ-117 die acht aus Kapitel 5.1,
     // ESZ-143 C.1.13 und C.1.14.
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(recipeEntries).toHaveLength(297);
-    expect(new Set(recipeEntries.map(([, recipe]) => serializeSpec(recipe.spec))).size).toBe(297);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(recipeEntries).toHaveLength(305);
+    expect(new Set(recipeEntries.map(([, recipe]) => serializeSpec(recipe.spec))).size).toBe(305);
   });
 
   it.each(recipeEntries)('%s: JSON-Rundreise liest dieselbe Spec und zeichnet byte-gleich', (_id, recipe) => {

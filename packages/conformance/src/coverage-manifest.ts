@@ -1102,6 +1102,38 @@ const ANHANG_C_ESZ_18_C1_TECHNICAL_REVIEW: Review = {
 const ANHANG_C_ESZ_18_C1_KEYS = ['C.1.5', 'C.1.6', 'C.1.9', 'C.1.11', 'C.1.12', 'C.1.15'] as const;
 
 /**
+ * Technisches Review des zweiten ESZ-18-Teils: die sechs C.2-Fahrzeuge ohne Kapitel-4-Piktogramm,
+ * zwei davon mit Alternative.
+ */
+const ANHANG_C_ESZ_18_C2_TECHNICAL_REVIEW: Review = {
+  status: 'approved',
+  reviewer: 'rv',
+  date: '2026-12-24',
+  note:
+    'Die Originalreferenzen C.2.1, C.2.2, C.2.3, C.2.19, C.2.21 und C.2.22 samt den Alternativen ' +
+    'von C.2.21 und C.2.22 wurden vermessen (Umrisse auf die Mittellinie zurückgerechnet, Läufe ' +
+    'über Tintenkanten und Grundlinie) und als Rasterbild gegen die Fixture gelegt; alle acht ' +
+    'liegen unter 1 % Fläche. C.2.1 bis C.2.3 tragen die eigene technische Körpermarke ' +
+    'land-solid-cap-4.25mm (core/src/geometry/body-marks-anhang-c/command.ts: schwarz zwischen ' +
+    'Dach und y 10,0) und das Kürzel 2 mm tiefer als der Profildefault (topLeftMetrics). C.2.19 ' +
+    'ist der Körper roll-off-loader aus 5.1.1.8 in Feuerwehrfarbe. C.2.21 und C.2.22 sind das ' +
+    'Landfahrzeug mit Fußband und dem Kürzel im Profildefault. Die Specs bestehen validateSpec ' +
+    'ohne Befund. Sämtliche Fachzuordnungen bleiben im Domain-Review pending.',
+};
+
+/** Die Schlüssel, die `ANHANG_C_ESZ_18_C2_TECHNICAL_REVIEW` trägt. */
+const ANHANG_C_ESZ_18_C2_KEYS = [
+  'C.2.1',
+  'C.2.2',
+  'C.2.3',
+  'C.2.19',
+  'C.2.21',
+  'C.2.21#alternative',
+  'C.2.22',
+  'C.2.22#alternative',
+] as const;
+
+/**
  * Technisches Review von C.1.10 (ESZ-132). Eigener Eintrag wie C.1.13/C.1.14: das Gegenstück zu
  * C.1.8 mit „G“ statt „P“, ohne neue Geometrie.
  */
@@ -1195,6 +1227,9 @@ function technicalReviewFor(section: string): Review {
   if (section === 'C.1.10') return ANHANG_C_ESZ_132_TECHNICAL_REVIEW;
   if ((ANHANG_C_ESZ_18_C1_KEYS as readonly string[]).includes(section)) {
     return ANHANG_C_ESZ_18_C1_TECHNICAL_REVIEW;
+  }
+  if ((ANHANG_C_ESZ_18_C2_KEYS as readonly string[]).includes(section)) {
+    return ANHANG_C_ESZ_18_C2_TECHNICAL_REVIEW;
   }
   if (section.startsWith('C.') && section !== 'C.1.1' && section !== 'C.1.2') {
     throw new Error(
@@ -1520,37 +1555,11 @@ const COVERAGE_MANIFEST_DATA: CoverageManifest = {
     '5.1.3',
     '5.4',
     '5.8',
-    // ESZ-18: C.1 ist vollständig gebaut (C.1.1 bis C.1.15), deshalb als Präfix.
-    'C.1',
-    // LFH-786: jede gebaute C.2-Nummer **einzeln**, nicht `C.2`. Das Präfix bestünde
-    // `uncoveredScope` schon mit einer Zeile, wäre aber falsch: in C.2 fehlen C.2.1 bis C.2.3,
-    // C.2.19, C.2.21 und C.2.22 (kein Kapitel-4-Piktogramm) sowie die zurückgestellte
-    // C.2.24-Alternative.
-    'C.2.4',
-    'C.2.5',
-    'C.2.6',
-    'C.2.7',
-    'C.2.8',
-    'C.2.9',
-    'C.2.10',
-    'C.2.11',
-    'C.2.12',
-    'C.2.13',
-    'C.2.14',
-    'C.2.15',
-    'C.2.16',
-    'C.2.17',
-    'C.2.18',
-    'C.2.20',
-    'C.2.23',
-    'C.2.24',
-    'C.2.25',
-    'C.2.26',
-    'C.2.27',
-    'C.2.28',
-    'C.2.29',
-    'C.2.30',
-    'C.2.31',
+    // ESZ-18: Anhang C ist vollständig gebaut (C.1.1 bis C.1.15, C.2.1 bis C.2.31), deshalb als
+    // ein `C`. Getragen vom Test „führt Anhang C lückenlos“ in `coverage-manifest.test.ts`. Die
+    // C.2.24-Alternative bleibt zurückgestellt (`deferred`, bildgleich mit C.2.20#alternative);
+    // das Präfix behauptet Abschnitte, nicht jede zweite Darstellung.
+    'C',
     'D',
     'E',
     'F',

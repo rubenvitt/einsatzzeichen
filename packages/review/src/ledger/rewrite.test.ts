@@ -209,7 +209,8 @@ describe('rewriteLedgerSource', () => {
     ];
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(eintraege).toHaveLength(616);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(eintraege).toHaveLength(624);
 
     const abweichend = eintraege
       .filter(
