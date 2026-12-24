@@ -23,7 +23,8 @@ describe('rowSummaries', () => {
     // acht Behälterzeichen aus ESZ-117, 3.6 bis 3.8 aus ESZ-134 und C.1.13/C.1.14 aus ESZ-143.
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(withDrawing).toHaveLength(602);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(withDrawing).toHaveLength(610);
     expect(
       summaries.filter((summary) => summary.kind !== 'manifest' && summary.hasDrawing),
     ).toEqual([]);
@@ -31,14 +32,15 @@ describe('rowSummaries', () => {
 });
 
 describe('areaSummaries', () => {
-  it('addiert sich auf 616', () => {
+  it('addiert sich auf 624', () => {
     const areas = areaSummaries(rows);
     const total = areas.reduce((sum, area) => sum + area.total, 0);
     // 595 Manifestzeilen (544 + 37 aus LFH-786 + C.1.4 aus LFH-787 + acht aus ESZ-117 + 3.6 bis
     // 3.8 aus ESZ-134 + C.1.13 und C.1.14 aus ESZ-143), 13 Quellen, ein Profil.
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(total).toBe(616);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(total).toBe(624);
     for (const area of areas) {
       expect(area.pending + area.approved + area.deviation).toBe(area.total);
     }

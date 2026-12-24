@@ -569,7 +569,8 @@ describe('Anhang D.1, Führungsstellen im Einsatz', () => {
     // (LFH-787), die acht Behälterzeichen aus Kapitel 5.1 (ESZ-117) und C.1.13/C.1.14 (ESZ-143).
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(Object.keys(RECIPES)).toHaveLength(297);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(Object.keys(RECIPES)).toHaveLength(305);
   });
 
   it('bindet D.1.2 bis D.1.8 an die sieben gemessenen Formationsrollen', () => {
@@ -1118,7 +1119,8 @@ describe('Anhang G — vollständiges Logistikinventar', () => {
     // (ESZ-117) und C.1.13/C.1.14 (ESZ-143).
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(Object.keys(RECIPES)).toHaveLength(297);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(Object.keys(RECIPES)).toHaveLength(305);
   });
 
   it('bindet die 21 primary- und Referenz-IDs exakt und ohne Alternative', () => {
@@ -3399,7 +3401,7 @@ describe('Anhang F, Teilslice F-f', () => {
     },
   } as const;
 
-  it('deckt F.3.12 bis F.3.19 lückenlos ab und erreicht integriert 297 Rezepte', () => {
+  it('deckt F.3.12 bis F.3.19 lückenlos ab und erreicht integriert 305 Rezepte', () => {
     const entries = Object.entries<Recipe>(RECIPES)
       .filter(([key]) => /^F\.3\.(1[2-9])$/.test(key));
     expect(Object.fromEntries(entries)).toEqual(expected);
@@ -3408,7 +3410,8 @@ describe('Anhang F, Teilslice F-f', () => {
     // (ESZ-117) und C.1.13/C.1.14 (ESZ-143).
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(Object.keys(RECIPES)).toHaveLength(297);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(Object.keys(RECIPES)).toHaveLength(305);
   });
 
   it('bindet alle acht Darstellungen an HiOrg, ohne Stärke oder alternative Rezeptsemantik', () => {

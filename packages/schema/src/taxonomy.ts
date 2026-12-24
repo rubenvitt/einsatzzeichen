@@ -391,6 +391,8 @@ export const TECHNICAL_BODY_MARK_IDS = Object.freeze([
   'formation-chevron-18mm',
   // ESZ-18: Wellen und Raute der Tauchergruppe C.1.15, am Original vermessen.
   'formation-two-high-waves-diamond',
+  // ESZ-18: die Kappe der Führungsfahrzeuge C.2.1 bis C.2.3, am Original vermessen.
+  'land-solid-cap-4.25mm',
 ] as const);
 
 export type TechnicalBodyMarkId = (typeof TECHNICAL_BODY_MARK_IDS)[number];

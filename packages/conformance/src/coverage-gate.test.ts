@@ -336,7 +336,8 @@ describe('Gate-Prüfungen zu Quelle, Profil und Review', () => {
     // 3.8 aus ESZ-134 + C.1.13 und C.1.14 aus ESZ-143), 13 Quellen, ein Profil.
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(traeger).toBe(616);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(traeger).toBe(624);
     expect(result.openDomainReviews).toBeLessThanOrEqual(traeger);
   });
 });

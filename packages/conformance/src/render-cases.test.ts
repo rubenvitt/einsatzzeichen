@@ -18,14 +18,15 @@ describe('vollständige Renderfallmenge', () => {
 
   it('ist nicht leer und über die Implementierungs-ID eindeutig', () => {
     const ids = RENDER_CASES.map((renderCase) => renderCase.id);
-    // 583: 14 Grundzeichen, 297 Rezeptfälle und 272 Piktogrammvarianten. Die Anhang-I-Slices
+    // 591: 14 Grundzeichen, 305 Rezeptfälle und 272 Piktogrammvarianten. Die Anhang-I-Slices
     // I.2.4 bis I.2.7 ergänzen den bereits vollständigen I.3-Bestand und I.5.1 bis I.5.3; LFH-786
     // ergänzt 37 Rezeptfälle aus Anhang C (525 + 37), LFH-787 C.1.4, ESZ-117 die acht
     // Behälterzeichen aus Kapitel 5.1 (571), ESZ-134 die drei Sonderformen (574), ESZ-143 C.1.13
     // und C.1.14 (576).
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(ids).toHaveLength(583);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(ids).toHaveLength(591);
     // 3 Belegfälle des Kompositionsmotors (C.1.1, C.1.2, D.3.7) plus die 16 Zeichen aus E-a, die
     // zwölf aus E-b und die neun aus E-c — mit ihnen sind die 37 E.1-Abschnitte vollständig —,
     // Dazu 21 aus E-d, fünf aus E-e und fünf aus E-f. Anhang F ergänzt 66, G 21, H drei,
@@ -34,7 +35,8 @@ describe('vollständige Renderfallmenge', () => {
     // LFH-787 C.1.4, ESZ-117 die acht Behälterzeichen aus Kapitel 5.1, ESZ-143 C.1.13 und C.1.14.
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(ids.filter((id) => id.startsWith('recipe.'))).toHaveLength(297);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(ids.filter((id) => id.startsWith('recipe.'))).toHaveLength(305);
     const anhangIRecipeIds = ids.filter((id) => id.startsWith('recipe.I.'));
     const expectedAnhangIRecipeIds = [
       ...Array.from({ length: 4 }, (_, index) => `recipe.I.1.${index + 1}`),

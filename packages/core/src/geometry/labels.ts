@@ -173,6 +173,7 @@ export const TECHNICAL_BODY_MARK_LABELS = Object.freeze({
     'Gefüllter Winkel, 18 mm breit, über einer Linie mit Kerbe',
   'formation-chevron-18mm': 'Gefüllter Winkel, 18 mm breit, mittig in der Formation',
   'formation-two-high-waves-diamond': 'Zwei hohe Wellen über einer Raute in der Formation',
+  'land-solid-cap-4.25mm': 'Schwarze Kappe unter dem Dach des Landfahrzeugs',
   'double-wave-inner-diamond-8mm': 'Doppelwelle mit Innenraute (8 mm)',
   'inset-hull-wheel-pair': 'Radpaar in der eingesenkten Wasserfahrzeughülle',
   'h-veterinary-decontamination':

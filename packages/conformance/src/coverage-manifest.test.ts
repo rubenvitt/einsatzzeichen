@@ -98,7 +98,7 @@ describe('Coverage-Manifest', () => {
     expect(kinds).toContain('element');
   });
 
-  it('enthält exakt 602 Zeilen mit 291 Elementdarstellungen', () => {
+  it('enthält exakt 610 Zeilen mit 291 Elementdarstellungen', () => {
     const elementRows = COVERAGE_MANIFEST.entries.filter((entry) => entry.coverage === 'element');
     const pictogramRows = elementRows.filter(
       (entry) =>
@@ -136,8 +136,8 @@ describe('Coverage-Manifest', () => {
       // Hauptdarstellungen und zehn Alternativen), 242 + 37 = 279. LFH-787 ergänzt C.1.4: 280.
       // ESZ-117 ergänzt die acht Behälterzeichen aus Kapitel 5.1: 288. ESZ-143 ergänzt die
       // beiden Drohnentrupps C.1.13 und C.1.14: 290. ESZ-132 ergänzt C.1.10: 291. ESZ-18 ergänzt
-      // C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15: 297.
-      'composition-recipe': 297,
+      // C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15: 297, dazu acht Darstellungen aus C.2: 305.
+      'composition-recipe': 305,
       // 272 Piktogramme (seit ESZ-134 mit den Sonderformen 3.6 bis 3.8) plus acht
       // Manifest-Organisationen, vier
       // Stärkegrade und sieben Fahrwerkszonen — fünf Fahrzeugkategorien aus 5.1.1 und die beiden
@@ -148,7 +148,8 @@ describe('Coverage-Manifest', () => {
     });
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
-    expect(COVERAGE_MANIFEST.entries).toHaveLength(602);
+    // ESZ-18 ergänzt außerdem C.2.1 bis C.2.3, C.2.19, C.2.21 und C.2.22 (je mit Alternative).
+    expect(COVERAGE_MANIFEST.entries).toHaveLength(610);
     expect(elementRows).toHaveLength(291);
     expect(pictogramRows).toHaveLength(272);
     expect(elementRows.filter((entry) => !pictogramRows.includes(entry))).toHaveLength(19);
@@ -451,42 +452,17 @@ describe('Coverage-Manifest', () => {
     // eine Entscheidung wäre zurechenbar.
     expect(entry).toBeDefined();
     erwarteZurechenbaresFachreview(entry!.review, 'bbk-babz-2025:C.1.3#primary');
-    // Seit LFH-786 dazu C.1.7, C.1.8 und jede gebaute C.2-Nummer einzeln, nie `C.1` oder `C.2`;
-    // seit ESZ-143 auch C.1.13 und C.1.14. Seit ESZ-18 ist C.1 vollständig gebaut und steht als
-    // ganzer Abschnitt im Umfang; C.2 bleibt einzeln.
-    expect(COVERAGE_MANIFEST.scope.filter((section) => section.startsWith('C'))).toEqual([
-      'C.1',
-      'C.2.4',
-      'C.2.5',
-      'C.2.6',
-      'C.2.7',
-      'C.2.8',
-      'C.2.9',
-      'C.2.10',
-      'C.2.11',
-      'C.2.12',
-      'C.2.13',
-      'C.2.14',
-      'C.2.15',
-      'C.2.16',
-      'C.2.17',
-      'C.2.18',
-      'C.2.20',
-      'C.2.23',
-      'C.2.24',
-      'C.2.25',
-      'C.2.26',
-      'C.2.27',
-      'C.2.28',
-      'C.2.29',
-      'C.2.30',
-      'C.2.31',
-    ]);
+    // Seit LFH-786 dazu C.1.7, C.1.8 und jede gebaute C.2-Nummer einzeln; seit ESZ-143 auch
+    // C.1.13 und C.1.14. Seit ESZ-18 ist Anhang C vollständig gebaut und steht als ein `C` im
+    // Umfang (Test „führt Anhang C lückenlos“).
+    expect(COVERAGE_MANIFEST.scope.filter((section) => section.startsWith('C'))).toEqual(['C']);
   });
 
   it('führt die 37 LFH-786-Fixtures aus Anhang C mit eigenem Technikreview und Befunden', () => {
+    // Ohne die sechs C.2-Abschnitte aus ESZ-18, die ein eigenes Review tragen.
     const rows = COVERAGE_MANIFEST.entries.filter((entry) =>
-      /^bbk-babz-2025:C\.(?:1\.[78]|2\.\d+)$/.test(entry.sourceId),
+      /^bbk-babz-2025:C\.(?:1\.[78]|2\.\d+)$/.test(entry.sourceId) &&
+      !/^bbk-babz-2025:C\.2\.(?:1|2|3|19|21|22)$/.test(entry.sourceId),
     );
     const keyOf = (entry: (typeof rows)[number]) =>
       `${entry.sourceId.slice('bbk-babz-2025:'.length)}${entry.variant === 'alternative' ? '#alternative' : ''}`;
@@ -509,9 +485,9 @@ describe('Coverage-Manifest', () => {
       .map(keyOf)
       .sort();
     expect(withFinding).toEqual(['C.2.16#alternative', 'C.2.24', 'C.2.28']);
-    expect(COVERAGE_MANIFEST.scope).not.toContain('C');
-    // Seit ESZ-18 steht C.1 als ganzer Abschnitt im Umfang; C.2 ist noch nicht lückenlos.
-    expect(COVERAGE_MANIFEST.scope).toContain('C.1');
+    // Seit ESZ-18 steht Anhang C als ein `C` im Umfang, nicht mehr in Teilen.
+    expect(COVERAGE_MANIFEST.scope).toContain('C');
+    expect(COVERAGE_MANIFEST.scope).not.toContain('C.1');
     expect(COVERAGE_MANIFEST.scope).not.toContain('C.2');
   });
 
@@ -964,11 +940,15 @@ describe('Coverage-Manifest', () => {
     expect(releaseBlockers().uncoveredScope).toEqual([]);
   });
 
-  it('führt C.1 lückenlos: C.1.1 bis C.1.15, jede Nummer als Hauptdarstellung (ESZ-18)', () => {
+  it('führt Anhang C lückenlos: C.1.1 bis C.1.15 und C.2.1 bis C.2.31 als Hauptdarstellung (ESZ-18)', () => {
     const sections = COVERAGE_MANIFEST.entries
-      .filter((entry) => entry.sourceId.startsWith('bbk-babz-2025:C.1.') && entry.variant === 'primary')
+      .filter((entry) => entry.sourceId.startsWith('bbk-babz-2025:C.') && entry.variant === 'primary')
       .map((entry) => entry.sourceId.slice('bbk-babz-2025:'.length));
-    expect(new Set(sections)).toEqual(new Set(Array.from({ length: 15 }, (_, index) => `C.1.${index + 1}`)));
+    expect(new Set(sections)).toEqual(new Set([
+      ...Array.from({ length: 15 }, (_, index) => `C.1.${index + 1}`),
+      ...Array.from({ length: 31 }, (_, index) => `C.2.${index + 1}`),
+    ]));
+    expect(sections).toHaveLength(46);
   });
 
   it('beansprucht nur den Umfang dieses Slice', () => {
@@ -990,34 +970,9 @@ describe('Coverage-Manifest', () => {
       '5.1.3',
       '5.4',
       '5.8',
-      // Seit ESZ-18 als **ein** `C.1`: alle 15 Abschnitte sind gebaut (Test „führt C.1 lückenlos“).
-      'C.1',
-      // LFH-786: einzeln, weil C.2 nicht lückenlos gebaut ist.
-      'C.2.4',
-      'C.2.5',
-      'C.2.6',
-      'C.2.7',
-      'C.2.8',
-      'C.2.9',
-      'C.2.10',
-      'C.2.11',
-      'C.2.12',
-      'C.2.13',
-      'C.2.14',
-      'C.2.15',
-      'C.2.16',
-      'C.2.17',
-      'C.2.18',
-      'C.2.20',
-      'C.2.23',
-      'C.2.24',
-      'C.2.25',
-      'C.2.26',
-      'C.2.27',
-      'C.2.28',
-      'C.2.29',
-      'C.2.30',
-      'C.2.31',
+      // Seit ESZ-18 als **ein** `C`: alle 46 Abschnitte sind gebaut (Test „führt Anhang C
+      // lückenlos“); zurückgestellt bleibt allein die C.2.24-Alternative.
+      'C',
       'D',
       // Anhang E seit dem 18. August 2026 als **ein** `E` statt `E.1` plus 30 E.2-Einzelzeilen.
       // Die Zusammenziehung hängt nicht daran, dass sie kürzer ist, sondern daran, dass sie
