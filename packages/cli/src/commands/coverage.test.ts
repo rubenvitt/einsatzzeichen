@@ -172,14 +172,22 @@ describe('coverage CLI', () => {
     // 11 statt 12 vollständige Achsen seit ESZ-116: die Führungskraft ohne Kürzel hat kein Original.
     // 12/18 seit ESZ-134: die Achse `special-form` der Sonderformen 3.6 bis 3.8, vollständig.
     // 55 Validierungsregeln seit ESZ-157 (`state-value-unknown`).
+    // Seit ESZ-110 getrennt daneben die 11 Regeln der freistehenden Zeichen
+    // (`FREESTANDING_RULE_IDS`, festgenagelt in `rule-coverage.test.ts`).
     expect(lines).toContain(
-      'Regelabdeckung:      12/18 Achsen vollständig belegt; 55 Validierungsregeln ' +
-        '(Testfall je Regel durch core-Test erzwungen)',
+      'Regelabdeckung:      12/18 Achsen vollständig belegt; 55 Validierungsregeln der SymbolSpec ' +
+        'und 11 der freistehenden Zeichen (Testfall je Regel durch core-Test erzwungen)',
     );
+    // ESZ-112: die technischen Kopfmarken sind veraltet und stehen nicht mehr unter den Lücken,
+    // sondern in einer eigenen Zeile.
     expect(lines).toContain(
-      '  Achsen mit Lücke:  technicalHeadMark 0/2 (single-vertical-bar, double-vertical-bar); ' +
+      '  Achsen mit Lücke:  ' +
         'unitGrouping 2/3 (verband-iii); administrativeLevel 3/6 (gemeinde, bezirk, bundesland); ' +
         'functionRole 25/26 (leader); vehicleCategory 7/8 (amphibienfahrzeug); bodyMarks 48/49 (circle-solid-cap-4mm)',
+    );
+    expect(lines).toContain(
+      '  Bewusst ungenutzt: technicalHeadMark 0/2 (single-vertical-bar, double-vertical-bar; ' +
+        'veraltet seit ESZ-112, ersetzt durch unitGrouping)',
     );
     // LFH-786: sechs neue belegte Signaturen (71 → 77) und eine technische Körpermarke mehr
     // (`track-chevron-top`, 132 → 133); LFH-586: acht statt neun Organisationen (300960 → 270864

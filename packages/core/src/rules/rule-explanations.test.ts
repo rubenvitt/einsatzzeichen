@@ -115,15 +115,19 @@ describe('COMPOSITION_RULE_EXPLANATIONS', () => {
 });
 
 describe('FREESTANDING_RULE_EXPLANATIONS', () => {
-  it('erklärt genau die Regeln der freistehenden Zeichen', () => {
-    expect(Object.keys(FREESTANDING_RULE_EXPLANATIONS).sort()).toEqual([...FREESTANDING_RULE_IDS].sort());
+  it('erklärt genau die Regeln der freistehenden Zeichen, Prüf- und Kompositionsregeln', () => {
+    const ids = FREESTANDING_RULE_CATALOG.map((rule) => rule.id);
+    expect(Object.keys(FREESTANDING_RULE_EXPLANATIONS).sort()).toEqual([...ids].sort());
+    for (const id of FREESTANDING_RULE_IDS) expect(ids, id).toContain(id);
   });
 
   it('führt zu jeder Regel ein Feld der freistehenden Spec, einen Titel und zwei bis vier Sätze', () => {
-    for (const id of FREESTANDING_RULE_IDS) {
+    for (const { id, phase } of FREESTANDING_RULE_CATALOG) {
       const entry = FREESTANDING_RULE_EXPLANATIONS[id];
       expect(RULE_FIELDS, id).toContain(entry.field);
-      expect(['strength', 'variant', 'values', 'intensity', 'state', 'pictogram'], id).toContain(entry.field);
+      // Die Kompositionsregeln (ESZ-109) gehen alle um den Verlauf.
+      if (phase === 'composition') expect(entry.field, id).toBe('path');
+      else expect(['strength', 'variant', 'values', 'intensity', 'state', 'pictogram'], id).toContain(entry.field);
       expect(entry.title.trim(), id).not.toBe('');
       expect(entry.explanation.length, id).toBeGreaterThan(40);
       expect(entry.explanation, id).not.toMatch(/TODO|TBD/);

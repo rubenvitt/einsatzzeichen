@@ -1,9 +1,16 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { VERBATIM_TABLE_MODULE, verbatimTableSource } from '@einsatzzeichen/conformance';
 import { writeProvenanceTable } from './provenance-table.js';
+
+const CLI_ENTRY = fileURLToPath(new URL('../index.ts', import.meta.url));
+const TSX_ENTRY = fileURLToPath(
+  new URL('../../../../node_modules/tsx/dist/cli.mjs', import.meta.url),
+);
 
 describe('provenance:table', () => {
   const roots: string[] = [];
@@ -25,5 +32,19 @@ describe('provenance:table', () => {
     // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
     expect(result.rows).toBe(316);
     expect(readFileSync(result.file, 'utf8')).toBe(verbatimTableSource());
+  });
+
+  it('bricht außerhalb der Repository-Wurzel ab und legt keinen Ordnerbaum an (ESZ-111)', () => {
+    const root = mkdtempSync(join(tmpdir(), 'provenance-table-fremd-'));
+    roots.push(root);
+
+    const result = spawnSync(process.execPath, [TSX_ENTRY, CLI_ENTRY, 'provenance:table'], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('provenance:table läuft nur in der Wurzel des Repositorys');
+    expect(existsSync(join(root, 'packages'))).toBe(false);
   });
 });

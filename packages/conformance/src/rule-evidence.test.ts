@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CompositionError, drawFreestanding, validateSpec } from '@einsatzzeichen/core/exact';
+import { CompositionError, drawFreestanding, validateFreestandingSpec, validateSpec } from '@einsatzzeichen/core/exact';
 import {
   COMPOSITION_RULE_CATALOG,
   FREESTANDING_RULE_CATALOG,
@@ -109,6 +109,16 @@ describe('FREESTANDING_RULE_EVIDENCE', () => {
     const ids = FREESTANDING_RULE_EVIDENCE.map((item) => item.rule);
     expect(ids).toEqual(FREESTANDING_RULE_CATALOG.map((rule) => rule.id));
     expect(ids).toEqual([...new Set(ids)].sort());
+  });
+
+  it('belegt Prüfregeln an der Beschreibung und Kompositionsregeln erst beim Zeichnen', () => {
+    const phase = new Map(FREESTANDING_RULE_CATALOG.map((rule) => [rule.id, rule.phase]));
+    for (const item of FREESTANDING_RULE_EVIDENCE) {
+      const composition = phase.get(item.rule) === 'composition';
+      expect(item.via, item.rule).toBe(composition ? 'drawFreestanding' : 'validateFreestandingSpec');
+      // Bei einer Kompositionsregel ist die Beschreibung selbst gültig (ESZ-109).
+      if (composition) expect(validateFreestandingSpec(item.spec), item.rule).toEqual([]);
+    }
   });
 
   it('lehnt jeden Fall auch beim Zeichnen mit derselben Regel ab', () => {

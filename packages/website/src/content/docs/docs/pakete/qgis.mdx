@@ -44,6 +44,13 @@ nicht „eine Farbe, die zur Karte passt“.
 Doppelte Namen und eine `sizeMm` unterhalb der Schreibgenauigkeit werfen — beides würde in QGIS
 sonst still ein falsches oder unsichtbares Symbol ergeben.
 
+Jeder Marker sitzt mit der **Mitte seiner Grundfläche** auf dem Punkt. Bei den meisten Zeichen
+ist das die Mitte des SVG, der Versatz bleibt `0,0`. Ein Hinweis „?“ oder „!“ links neben Person
+oder Verband macht die Zeichenfläche 36 statt 32 mm breit; die Bibliothek schreibt dann einen
+`offset`, der das Zeichen um die halbe Randbreite zurückschiebt (bei `sizeMm: 10` −0,556 mm in x).
+Die SVG-Dateien aus `qgisSvgFiles` tragen keinen Versatz; wer sie von Hand in eine Symbolebene
+lädt, setzt ihn dort selbst (`anchorOf` aus `core` nennt den Punkt).
+
 ## Zeichen nach QGIS bringen
 
 1. Bibliothek erzeugen und schreiben:

@@ -326,8 +326,9 @@ function toChoice(option: FreestandingOption, selected: boolean, check: SpecChec
  * fehlt, und „Sammeln“, weil sein Ring auf dem Verlauf der anderen Pfeile aus der Fläche ragt.
  *
  * Bei Listen (Wetter) wird angehängt; gefragt ist, ob sich der Wert **hinzufügen** lässt. Ein
- * Verlauf, den die Zeichnung für einen Kandidaten nicht tragen kann, ist weder Regel noch Lücke
- * (`checkAnySpec` wirft); der Kandidat steht dann gesperrt da, statt die ganze Probe abzubrechen.
+ * Verlauf, den die Zeichnung für einen Kandidaten nicht tragen kann, sperrt ihn seit ESZ-109 mit
+ * einer erklärten Kompositionsregel wie jede andere Regel. Wirft `checkAnySpec` trotzdem, steht der
+ * Kandidat gesperrt da, statt die ganze Probe abzubrechen.
  * Gemessen am 20.10.2026 (Node 22, tsx): alle Felder aller sechs Arten zusammen rund 13 ms, das
  * Piktogramm mit 260 Kandidaten rund 5 ms.
  */
@@ -353,7 +354,7 @@ export function probeFreestanding(spec: FreestandingSpec): Map<string, Choice[]>
           selected,
           ...(option.group === undefined ? {} : { group: option.group }),
           status: 'blocked',
-          why: `Passt nicht auf den Verlauf dieses Zeichens (${error instanceof Error ? error.message : String(error)}).`,
+          why: `Lässt sich nicht zeichnen (${error instanceof Error ? error.message : String(error)}).`,
         });
       }
     }

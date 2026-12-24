@@ -950,6 +950,13 @@ rtk pnpm cli visual-proof --reference-root "$REFERENCE_ROOT" \
   an den geprüften Ausgabepfaden werden abgewiesen. Der lokale Einzelprozess erwartet exklusiven
   Zugriff auf diesen Ausgabebaum. Reproduktionsdaten, Sicherheitsgrenze und Einzelprüfung stehen
   in der [Anhang-G-Visual-QA](./docs/reviews/2026-08-26-anhang-g-visual-qa.md).
+- `provenance:table` — schreibt die verbatim-Tabellen nach
+  `packages/core/src/provenance/verbatim-table.generated.ts` neu.
+
+`provenance:table` und `visual-proof` schreiben in den Quelltext bzw. den Ausgabebaum dieses
+Repositorys und laufen deshalb nur in seiner Wurzel (dort liegen `pnpm-workspace.yaml` und
+`packages/core/package.json` von `@einsatzzeichen/core`). Anderswo brechen sie mit einer Meldung
+ab, ohne etwas anzulegen (ESZ-111).
 
 ## Globale Qualitätsgates vor D.1
 

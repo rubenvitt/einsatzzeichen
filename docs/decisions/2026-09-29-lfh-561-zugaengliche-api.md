@@ -82,6 +82,11 @@ Verband §6). Die wichtigsten, je mit Empfehlung:
 3. **Reihenfolge der Körpermarken:** bedeutsam oder ein Fehler in `compose`? *Empfehlung:* `compose`
    ordnet nach dem Bausteinregister; dann ist die Reihenfolge bedeutungslos und `specKey` stimmt
    auch für das Bild. Ändert `<desc>` in Snapshots.
+   *Umgesetzt am 23.12.2026 (ESZ-103):* `core/src/mark-order.ts` ordnet `bodyMarks` und
+   `capabilities` vor dem Zeichnen nach `BLOCK_ENTRIES` (erst Fähigkeiten, dann technische
+   Marken). Elf Rezepte zeichnen seitdem in anderer Kindreihenfolge und mit anderem `<desc>`, die
+   Fläche bleibt gleich (bei 512 px pixelgleich). Die kanonische Serialisierung behält die Liste,
+   wie der Autor sie schrieb; sortieren muss sie nicht mehr, um gleich zu zeichnen.
 4. **Verband III:** kein Original am Körper. *Empfehlung:* offen lassen, bis eines auftaucht.
 5. **Tendenz am Träger:** kein Original. *Empfehlung:* nicht zeichnen.
 6. **Wetter:** Blitz auf ein Drittel verkleinert wirkt verschwommen (Alternative drei Viertel);

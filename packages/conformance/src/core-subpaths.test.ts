@@ -16,6 +16,7 @@ describe('Einstiege von core (ESZ-151)', () => {
     expect(Object.keys(root).sort()).toEqual(
       [
         // Beschreibung
+        'BODY_MARK_RENDITION_LABELS',
         'COLOR_LABELS',
         'FREESTANDING_KIND_LABELS',
         'HEAD_GROUP_LABELS',
@@ -38,6 +39,7 @@ describe('Einstiege von core (ESZ-151)', () => {
         'fromExact',
         'headGroupOf',
         'kindFamilyOf',
+        'renditionChoices',
         'parse',
         'resolve',
         'serialize',
@@ -50,6 +52,8 @@ describe('Einstiege von core (ESZ-151)', () => {
         'REFERENCE_THEME',
         'RENDER_THEMES',
         'TEXT_FONT_FAMILY_ATTR',
+        'anchorOf',
+        'baseAreaOf',
         'isRenderThemeId',
         'rasterDimensionsForWidth',
         'renderCanvas',

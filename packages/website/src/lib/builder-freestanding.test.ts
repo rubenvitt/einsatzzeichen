@@ -61,7 +61,7 @@ describe('Jeder Wert jedes Feldes', () => {
           } else {
             // Gesperrt heißt hier: eine Regel mit Erklärung, kein Verlaufsabbruch.
             expect(entry?.why, where).toBeTruthy();
-            expect(entry?.why?.startsWith('Passt nicht auf den Verlauf'), where).toBe(false);
+            expect(entry?.why?.startsWith('Lässt sich nicht zeichnen'), where).toBe(false);
             const set = (spec as { values?: string[] }).values ?? [];
             const value =
               definition.shape !== 'list' ? option.id : set.includes(option.id) ? set : [...set, option.id];
@@ -120,8 +120,9 @@ describe('reduceFreestanding()', () => {
     );
   });
 
-  it('meldet einen Wert, den der eigene Verlauf nicht trägt, als Verlaufssperre', () => {
-    // Bis x 30: der Ring von „Sammeln“ ragte bei diesem Verlauf aus der 32-mm-Fläche.
+  it('sperrt einen Wert, den der eigene Verlauf nicht trägt, mit erklärter Regel', () => {
+    // Bis x 30: der Ring von „Sammeln“ ragte bei diesem Verlauf aus der 32-mm-Fläche. Seit ESZ-109
+    // ist das die Kompositionsregel `movement-path-outside-canvas`.
     const own: MovementSpec = {
       kind: 'movement',
       movement: 'directed-movement',
@@ -131,7 +132,7 @@ describe('reduceFreestanding()', () => {
       .get('movement')
       ?.find((candidate) => candidate.value === 'gathering');
     expect(gathering?.status).toBe('blocked');
-    expect(gathering?.why).toMatch(/^Passt nicht auf den Verlauf/);
+    expect(gathering?.why).toMatch(/^Pfeil ragt aus der Zeichenfläche: /);
   });
 
   it('setzt an 2.20 die Stärke der Referenz und nimmt sie beim Wechsel wieder weg', () => {

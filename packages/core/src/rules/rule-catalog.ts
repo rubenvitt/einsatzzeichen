@@ -141,8 +141,8 @@ export type RuleReasonSource = 'core' | 'website';
  * - `'movement'` (5.2), `'lines-and-boundaries'` (Kapitel 2), `'weather'` (5.8.7) und `'animal'`
  *   (5.8.6) haben keine Wertachse und kein Feld in `SymbolSpec`: seit LFH-577 beschreibt sie die
  *   freistehende Spec-Art (`FreestandingSpec`), geprüft von `validateFreestandingSpec`. Ihre
- *   Regeln stehen in `FREESTANDING_RULE_CATALOG`; die Pfeile tragen keine, das steht in
- *   `RULE_DIMENSION_GAPS`.
+ *   Regeln stehen in `FREESTANDING_RULE_CATALOG`; die Pfeile tragen nur die Kompositionsregeln
+ *   über ihren Verlauf (ESZ-109), was fehlt, steht in `RULE_DIMENSION_GAPS`.
  * - `'unit-grouping'` (Verbände 5.5), `'state'` und `'tendency'` (5.8) haben seit LFH-577 je ein
  *   Feld in `SymbolSpec` (`unitGrouping`, `states`, `tendency`). Regeln trägt davon nur `'state'`;
  *   der Verband teilt die Kopfzonenregel `head-zone-conflict`, die Tendenz hat keinen belegten
@@ -252,6 +252,24 @@ function entry(
     reason,
     reasonSource,
     source,
+    sites,
+  });
+}
+
+/**
+ * Eine Kompositionsregel über den Verlauf eines Pfeils oder einer Linie (ESZ-109): ausgelöst erst
+ * beim Zeichnen in `geometry/parametric.ts`, technische Grenze dieses Motors, Begründung im Kern,
+ * ohne Quellenbezug (die Referenz zeigt je Zeichen nur einen geraden Verlauf).
+ */
+function pathEntry(id: string, dimension: RuleDimension, reason: string, sites = 1): RuleCatalogEntry {
+  return Object.freeze({
+    id,
+    kind: 'engine',
+    dimension,
+    phase: 'composition',
+    reason,
+    reasonSource: 'core',
+    source: null,
     sites,
   });
 }
@@ -775,8 +793,15 @@ export const COMPOSITION_RULE_CATALOG: readonly RuleCatalogEntry[] = Object.free
  * `validate.ts`" ist. Hier gilt dieselbe Aussage für `validate-freestanding.ts`, mit eigenem Gate
  * in `rule-catalog.test.ts`. `ruleCatalogEntry` und `explainIssue` fragen alle drei Kataloge.
  *
- * Die Pfeile aus 5.2 tragen keine Regel: ihre einzigen vorgemerkten Regeln sprechen über die
- * Anbindung an einen Körper, und die hat die Spec-Art nicht (`PLANNED_PARAMETRIC_RULES`).
+ * Seit ESZ-109 stehen hier auch die **Kompositionsregeln** der freistehenden Zeichen
+ * (`phase: 'composition'`, wie `COMPOSITION_RULE_CATALOG` für die `SymbolSpec`): ein Verlauf, den
+ * die Zeichnung eines Pfeils oder einer Linie nicht tragen kann — zu kurz, ein Stützpunkt auf
+ * seinem Vorgänger, aus der Zeichenfläche ragend, am Doppelschaft von 5.2.1 zu spitz geknickt.
+ * Sie entstehen erst in `geometry/parametric.ts`, weil sie Geometrie brauchen, die es zur Prüfzeit
+ * nicht gibt; deshalb stehen sie nicht in `FREESTANDING_RULE_IDS`. Das Gate liest ihre
+ * Auslösestellen aus `parametric.ts`. Weitere Regeln tragen die Pfeile nicht: die vorgemerkten
+ * sprechen über die Anbindung an einen Körper, und die hat die Spec-Art nicht
+ * (`PLANNED_PARAMETRIC_RULES`).
  */
 export const FREESTANDING_RULE_CATALOG: readonly RuleCatalogEntry[] = Object.freeze([
   entry(
@@ -786,6 +811,22 @@ export const FREESTANDING_RULE_CATALOG: readonly RuleCatalogEntry[] = Object.fre
     'Eine zweite Darstellung zeigt die Referenz unter den Tierzuständen nur beim kontaminierten Tier, mit dem Buchstaben K statt des Kontaminationszeichens; an den anderen gäbe es nichts, was sie zeichnete.',
     'core',
     babz('5.8.6.2'),
+  ),
+  pathEntry(
+    'line-path-outside-canvas',
+    'lines-and-boundaries',
+    'Die Zeichenfläche ist die Fläche des fertigen Zeichens; was über ihren Rand liefe, schnitte jede Darstellung ab, deshalb ein Befund statt eines stillen Beschnitts oder einer größeren Fläche.',
+  ),
+  pathEntry(
+    'line-path-point-repeated',
+    'lines-and-boundaries',
+    'Ein Abschnitt ohne Länge hat keine Richtung, und ohne Richtung liegen weder die Striche noch die Marken quer zum Verlauf fest.',
+  ),
+  pathEntry(
+    'line-path-too-short',
+    'lines-and-boundaries',
+    'Strich, Lücke und Markenteilung sind an der Referenz vermessen; ein kürzerer Verlauf trüge nicht einmal zwei Striche mit einer Lücke oder eine Marke, und sie zu stauchen zeichnete ein anderes Zeichen.',
+    2,
   ),
   entry(
     'line-strength-mismatch',
@@ -803,6 +844,26 @@ export const FREESTANDING_RULE_CATALOG: readonly RuleCatalogEntry[] = Object.fre
     'Eine zweite Darstellung zeigt die Referenz unter den Linien nur bei 2.14 Escape Route (Punkte und Pfeilköpfe im Wechsel); jede andere Linie hat genau eine.',
     'core',
     babz('2.14'),
+  ),
+  pathEntry(
+    'movement-path-bend-too-sharp',
+    'movement',
+    'Unter 45° liefe der innere Schaft des Doppelschafts von 5.2.1 bei kurzen Abschnitten über sich selbst; die Grenze ist eine Bauregel, denn die Referenz zeigt 5.2.1 nur gerade.',
+  ),
+  pathEntry(
+    'movement-path-outside-canvas',
+    'movement',
+    'Die Zeichenfläche ist die Fläche des fertigen Zeichens; was über ihren Rand liefe, schnitte jede Darstellung ab, deshalb ein Befund statt eines stillen Beschnitts oder einer größeren Fläche.',
+  ),
+  pathEntry(
+    'movement-path-point-repeated',
+    'movement',
+    'Ein Abschnitt ohne Länge hat keine Richtung, und ohne Richtung zeigen weder Pfeilkopf noch Querstrich irgendwohin.',
+  ),
+  pathEntry(
+    'movement-path-too-short',
+    'movement',
+    'Pfeilkopf, Querstrich und Ring haben die vermessene Größe der Referenz; ein Verlauf, der kürzer ist als seine Köpfe tief sind, ließe keinen Schaft übrig, und ein kleinerer Kopf wäre ein anderes Zeichen.',
   ),
   entry(
     'pictogram-not-canonical',
@@ -942,15 +1003,15 @@ export const RULE_DIMENSION_GAPS: readonly RuleDimensionGap[] = Object.freeze([
   } satisfies RuleDimensionGap),
   Object.freeze({
     dimension: 'movement',
-    coverage: 'none',
+    coverage: 'partial',
     chapter: '5.2',
-    note: 'Keine Regel in Kraft. Seit LFH-577 beschreibt die freistehende Spec-Art einen Pfeil (`kind: "movement"`, Verlauf als Parameter), ohne Anbindung an einen Körper: der Anbindungspunkt, die Zone `movement-anchor`, ist nur an der Personenraute unten belegt (5.8.8.12 bis 5.8.8.14, `anchoredMovementPath`) und dort Teil des Personenzustands. Die beiden Regeln über die Anbindung bleiben vorgemerkt (`PLANNED_PARAMETRIC_RULES`); ein zu kurzer oder aus der Fläche ragender Verlauf ist ein gewöhnlicher Fehler der Zeichnung, keine Regel.',
+    note: 'Nur Kompositionsregeln über den Verlauf (ESZ-109): zu kurz für die Köpfe, ein Stützpunkt auf seinem Vorgänger, aus der Fläche ragend, ein zu spitzer Knick am Doppelschaft von 5.2.1. Seit LFH-577 beschreibt die freistehende Spec-Art einen Pfeil (`kind: "movement"`, Verlauf als Parameter), ohne Anbindung an einen Körper: der Anbindungspunkt, die Zone `movement-anchor`, ist nur an der Personenraute unten belegt (5.8.8.12 bis 5.8.8.14, `anchoredMovementPath`) und dort Teil des Personenzustands. Die beiden Regeln über die Anbindung bleiben vorgemerkt (`PLANNED_PARAMETRIC_RULES`).',
   } satisfies RuleDimensionGap),
   Object.freeze({
     dimension: 'lines-and-boundaries',
     coverage: 'partial',
     chapter: 'Kapitel 2',
-    note: 'Seit LFH-577 prüft `validateFreestandingSpec` die Stärke (nur an 2.20) und die zweite Darstellung (nur an 2.14). Keine Regel ist der Verlauf selbst: ein zu kurzer oder aus der Fläche ragender Verlauf ist ein gewöhnlicher Fehler der Zeichnung, und eine Stärke außer dem Zug an 2.20 meldet sie als nicht vermessen. Die Anbindung an ein Grundzeichen erzwingt die Form (`RETIRED_PARAMETRIC_RULES`).',
+    note: 'Seit LFH-577 prüft `validateFreestandingSpec` die Stärke (nur an 2.20) und die zweite Darstellung (nur an 2.14). Den Verlauf prüft erst die Zeichnung, mit Kompositionsregeln (ESZ-109): zu kurz für zwei Striche und eine Lücke oder für die Marken, ein Stützpunkt auf seinem Vorgänger, aus der Fläche ragend. Eine Stärke außer dem Zug an 2.20 zeichnet sie abgeleitet. Die Anbindung an ein Grundzeichen erzwingt die Form (`RETIRED_PARAMETRIC_RULES`).',
   } satisfies RuleDimensionGap),
   Object.freeze({
     dimension: 'weather',

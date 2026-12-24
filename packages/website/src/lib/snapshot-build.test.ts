@@ -8,6 +8,7 @@ import {
   TYPICAL_SYMBOLS,
   checkCoverage,
   generativeReach,
+  isRuleAxisComplete,
   referenceInventory,
   releaseBlockers,
   ruleCoverage,
@@ -147,9 +148,12 @@ describe('buildSnapshot', () => {
     expect(reference?.value).toBe(inventory.claimed);
     expect(reference?.of).toBe(inventory.total);
     const axes = ruleCoverage();
-    expect(rules?.value).toBe(axes.filter((axis) => axis.missing.length === 0).length);
+    expect(rules?.value).toBe(axes.filter(isRuleAxisComplete).length);
     expect(rules?.of).toBe(axes.length);
-    expect(rules?.detail).toContain(`${validationRuleCoverage().total} Validierungsregeln`);
+    expect(rules?.detail).toContain(
+      `${validationRuleCoverage().total} Validierungsregeln der SymbolSpec und ` +
+        `${validationRuleCoverage().freestanding} der freistehenden Zeichen`,
+    );
     const generated = generativeReach();
     expect(reach?.value).toBe(generated.valid);
     expect(reach?.of).toBe(generated.enumerated);

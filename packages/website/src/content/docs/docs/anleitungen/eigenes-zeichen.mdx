@@ -143,6 +143,14 @@ Bearbeiten, die auch einen Bauplan annimmt, darunter der aufgelöste Bauplan, wi
 gezeichnet hat. Technische Körpermarken, Fassungen und Messwerte stehen in der Beschreibung unter
 `exact`.
 
+Manche Fachaufgaben zeichnet die Referenz am Landfahrzeug in einer zweiten Fassung, etwa die
+Drehleiter weiter rechts, damit ein langer Text oben links Platz hat. Steht eine solche Fachaufgabe
+randbündig im Zeichen, bietet **Bauplan (Experte)** über dem JSON die **Fassung der Fachaufgaben**
+an: „Grundfassung“ und die weiteren Fassungen, jede mit Vorschau. Die Wahl steht unter
+`exact.bodyMarkRenditions`; `renditionChoices(sign, task)` liefert dieselbe Auswahl für eigene
+Oberflächen. An anderen Körperformen überträgt die Bibliothek die Fassung (abgeleitet). Ist eine
+Fassung gewählt, nennt die Kopfzeile des Abschnitts das auch im eingeklappten Zustand.
+
 Der Zustand steht als `?spec=` in der Adresse, als Hülle `{"v":2,"sign":{…}}` in base64url
 (`encodeSignParam`). `decodeSignParam` liest auch die Hülle v1 und die rohen Links von vor LFH-577;
 alte Links bleiben gültig. Geschrieben wird entprellt über `history.replaceState`, weil Safari bei

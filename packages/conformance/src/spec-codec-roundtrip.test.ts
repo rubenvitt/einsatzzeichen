@@ -72,10 +72,12 @@ describe('kanonische Serialisierung über den Rezeptbestand', () => {
 
 describe('Reihenfolge der Körpermarken', () => {
   /*
-   * Befund aus LFH-577, Schritt 0: `compose` zeichnet die Körpermarken in Listenreihenfolge und
-   * beschreibt sie in dieser Reihenfolge im `<desc>`. Die kanonische Form darf `bodyMarks` deshalb
-   * nicht sortieren (anders als `specKey`). Wird `compose` eines Tages reihenfolgefrei, schlägt
-   * dieser Test fehl — dann darf die Serialisierung neu entscheiden, muss es aber nicht.
+   * Befund aus LFH-577, Schritt 0: `compose` zeichnete die Körpermarken in Listenreihenfolge und
+   * beschrieb sie so im `<desc>`. Seit ESZ-103 (Entscheidung des Eigentümers vom 29.09.2026,
+   * `docs/decisions/2026-09-29-lfh-561-zugaengliche-api.md` §5 Punkt 3) ordnet `compose` sie nach
+   * dem Bausteinregister: die Reihenfolge ist bedeutungslos, `specKey` stimmt auch für das Bild.
+   * Die kanonische Form behält die Liste, wie der Autor sie schrieb; sortieren müsste sie nicht
+   * mehr, um gleich zu zeichnen.
    */
   const multiMark = recipeEntries.filter(([, recipe]) => (recipe.spec.bodyMarks?.length ?? 0) >= 2);
 
@@ -84,10 +86,9 @@ describe('Reihenfolge der Körpermarken', () => {
     expect(multiMark.map(([id]) => id)).toHaveLength(29);
   });
 
-  it.each(multiMark)('%s: umgekehrte Reihenfolge zeichnet anders und serialisiert anders', (_id, recipe) => {
+  it.each(multiMark)('%s: umgekehrte Reihenfolge zeichnet byte-gleich und bleibt in der Serialisierung stehen', (_id, recipe) => {
     const reversed: SymbolSpec = { ...recipe.spec, bodyMarks: [...recipe.spec.bodyMarks!].reverse() };
-    expect(svg(reversed, recipe.title)).not.toBe(svg(recipe.spec, recipe.title));
-    expect(serializeSpec(reversed)).not.toBe(serializeSpec(recipe.spec));
+    expect(svg(reversed, recipe.title)).toBe(svg(recipe.spec, recipe.title));
     expect(parseSpec(serializeSpec(reversed)).bodyMarks).toEqual(reversed.bodyMarks);
   });
 });

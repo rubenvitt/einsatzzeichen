@@ -1,4 +1,4 @@
-import { renderSvg, type RenderTheme } from '@einsatzzeichen/core';
+import { anchorOf, renderSvg, type RenderTheme } from '@einsatzzeichen/core';
 import type { Drawing } from '@einsatzzeichen/schema';
 import { encodeBase64Utf8 } from './base64.js';
 
@@ -68,6 +68,24 @@ function formatSizeMm(sizeMm: number): string {
 }
 
 /**
+ * Versatz des Markers, damit die Mitte der Grundfläche auf dem Punkt sitzt (ESZ-106). QGIS setzt
+ * die Mitte des SVG auf den Punkt (`horizontal_anchor_point`/`vertical_anchor_point` 1) und
+ * verschiebt dann um `offset` in Millimetern auf der Karte, x nach rechts, y nach unten. Die
+ * Markergröße `size` ist die Breite des SVG; daraus der Maßstab mm Zeichnung → mm Karte. Ohne
+ * abweichende Grundfläche bleibt es bei `0,0`.
+ */
+function formatOffset(entry: QgisSymbolEntry, sizeMm: number): string {
+  const { width, height } = entry.drawing.viewBox;
+  const anchor = anchorOf(entry.drawing);
+  const scale = sizeMm / width;
+  const axis = (value: number) => {
+    const rounded = Number(value.toFixed(6));
+    return rounded === 0 ? '0' : formatSizeMm(rounded);
+  };
+  return `${axis((width / 2 - anchor.x) * scale)},${axis((height / 2 - anchor.y) * scale)}`;
+}
+
+/**
  * Erzeugt eine QGIS-Stilbibliothek (`<!DOCTYPE qgis_style>`, Version 2) mit einem SVG-Marker je
  * Eintrag. Die SVG-Quelle liegt inline als `base64:` im `name`-Option des Layers, sodass die
  * Datei ohne Begleitdateien importierbar bleibt. Das `<Option type="Map">`-Format lesen erst
@@ -104,7 +122,7 @@ export function qgisSymbolLibrary(
       `          <Option type="QString" name="size" value="${formatSizeMm(sizeMm)}"/>`,
       '          <Option type="QString" name="size_unit" value="MM"/>',
       '          <Option type="QString" name="angle" value="0"/>',
-      '          <Option type="QString" name="offset" value="0,0"/>',
+      `          <Option type="QString" name="offset" value="${formatOffset(entry, sizeMm)}"/>`,
       '          <Option type="QString" name="offset_unit" value="MM"/>',
       '          <Option type="QString" name="vertical_anchor_point" value="1"/>',
       '          <Option type="QString" name="horizontal_anchor_point" value="1"/>',

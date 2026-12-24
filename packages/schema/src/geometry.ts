@@ -274,4 +274,20 @@ export interface Drawing {
    * Referenz vermessen; Renderer geben es nicht aus.
    */
   derivations?: readonly DerivationNote[];
+  /**
+   * Die Grundfläche des Zeichens in ViewBox-Einheiten (mm), wenn sie nicht die ganze Fläche ist
+   * (ESZ-106). Ein Hinweis „?“/„!“ links neben Person oder Verband etwa verbreitert die Fläche auf
+   * 36 × 32 mm, die Grundfläche bleibt x 4…36. Ihre Mitte ist der Punkt, der auf einer Karte auf
+   * dem Ort sitzt (`anchorOf` in core). Fehlt das Feld, ist die Grundfläche die ganze ViewBox;
+   * Renderer geben es nicht aus.
+   */
+  baseArea?: DrawingArea;
+}
+
+/** Rechteck in ViewBox-Einheiten (mm), etwa die Grundfläche einer Zeichnung. */
+export interface DrawingArea {
+  readonly minX: Length;
+  readonly minY: Length;
+  readonly maxX: Length;
+  readonly maxY: Length;
 }

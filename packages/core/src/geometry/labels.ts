@@ -71,6 +71,7 @@ export const STRENGTH_LABELS: Record<StrengthId, string> = {
   zug: 'Zug',
 };
 
+/** @deprecated Seit ESZ-112 (7.4) mit den technischen Kopfmarken: `UNIT_GROUPING_LABELS`. */
 export const TECHNICAL_HEAD_MARK_LABELS = Object.freeze({
   'single-vertical-bar': 'Einzelner Vertikalbalken',
   'double-vertical-bar': 'Zwei Vertikalbalken',

@@ -117,7 +117,7 @@ den Subpfad.
 | `profileFor(id)`, `placeHead(...)` (`core/blocks`) | Layoutprofile und Kopfzonensetzung |
 | `BASE_SYMBOLS`, `baseDrawing(kind)`, `innerField(...)` (`core/blocks`) | die Grundzeichen und ihre Zeichnung |
 | `ORGANIZATION_COLORS`, `organizationColor(id)` (`core/blocks`) | Organisationsfarben |
-| `strengthHead`, `technicalHeadMark`, `administrativeHead`, `functionRole` (`core/blocks`) | die Kopfzonen |
+| `strengthHead`, `unitGroupingHead`, `administrativeHead`, `functionRole` (`core/blocks`) | die Kopfzonen; `technicalHeadMark` ist seit 7.4 veraltet, `unitGroupingHead` zeichnet dasselbe |
 | `vehicleChassis`, `bodyMark`, `bodyMarkRun` (`core/blocks`) | Fahrwerk, Körpermarken und der Lauf, den eine Marke selbst mitbringt („P“/„G“ der Dekontamination) |
 | `ALL_PICTOGRAMS`, `pictogram(...)`, `buildPictogramRegistry()` (`core/blocks`) | die Piktogramme |
 | `RENDER_THEMES`, `renderTheme(id)`, `isRenderThemeId(value)`, `ACCESSIBLE_LIGHT_THEME`, `PRINT_MONOCHROME_THEME` | die drei konkreten Themes |
@@ -303,8 +303,12 @@ Die Grenzen dieser Zeichen sind Regeln mit eigener Kennung: eine Stärke gehört
 mit taktischer Stärke, eine zweite Darstellung gibt es nur bei der Escape Route (Fluchtweg) und
 beim kontaminierten Tier, ein Wetterzeichen trägt höchstens die Wolke und einen Niederschlag. Ein
 Pfeil hängt nicht an einem Grundzeichen; die Vorlage zeigt das nur beim Transport einer Person,
-und dort gehört der Pfeil zum Personenzustand. Ein Verlauf, der zu kurz ist oder über die
-Zeichenfläche hinausragt, ist keine Regel, sondern ein gewöhnlicher Fehler der Zeichnung.
+und dort gehört der Pfeil zum Personenzustand. Auch ein Verlauf, den die Zeichnung nicht tragen
+kann, kommt mit Kennung und Erklärung zurück: zu kurz für Pfeilkopf oder Striche
+(`movement-path-too-short`, `line-path-too-short`), ein Stützpunkt doppelt
+(`…-path-point-repeated`), über die Zeichenfläche hinaus (`…-path-outside-canvas`) oder am
+Doppelschaft der Einsatzrichtung zu spitz geknickt (`movement-path-bend-too-sharp`). Diese Regeln
+entstehen erst beim Zeichnen und tragen deshalb `phase: 'composition'`.
 
 ### Eine Spec je Bild
 

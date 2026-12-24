@@ -31,20 +31,9 @@ import {
 } from './derive/function-roles.js';
 import { TEXT_CAP_HEIGHT_FRACTION, verticalTextBoxMm } from './render/text-policy.js';
 
-export interface ValidationIssue {
-  /** Stabile Regel-ID. Wird später in der Dokumentation verlinkt. */
-  rule: string;
-  message: string;
-}
+import { CompositionError, type ValidationIssue } from './composition-error.js';
 
-export class CompositionError extends Error {
-  constructor(readonly issues: ValidationIssue[]) {
-    super(
-      `Unzulässige Kombination:\n${issues.map((i) => `  [${i.rule}] ${i.message}`).join('\n')}`,
-    );
-    this.name = 'CompositionError';
-  }
-}
+export { CompositionError, type ValidationIssue };
 
 /** Grundzeichenarten, die eine taktische Einheit darstellen und eine Stärke tragen dürfen. */
 const UNIT_KINDS = new Set<SymbolKind>(['formation', 'person']);

@@ -136,11 +136,17 @@ export type StrengthId = 'trupp' | 'staffel' | 'gruppe' | 'zug';
  * Rein geometrisch benannte Kopfmarken, deren fachliche Deutung nicht als globaler Stärkegrad
  * belegt ist. Die geschlossene Menge verhindert, dass ähnlich aussehende Balken stillschweigend
  * zwischen Anhängen wiederverwendet werden.
+ *
+ * @deprecated Seit ESZ-112 (7.4). Beide Marken zeichnen dasselbe wie Verband I und II
+ * (`UNIT_GROUPING_IDS`, LFH-577), und seit dem Umzug der sechs Balken-Rezepte trägt kein Zeichen
+ * sie mehr. Bleibt bis zum nächsten Major und fällt dann weg
+ * (`docs/decisions/2026-12-24-esz-112-technische-kopfmarke-veraltet.md`).
  */
 export const TECHNICAL_HEAD_MARK_IDS = Object.freeze([
   'single-vertical-bar',
   'double-vertical-bar',
 ] as const);
+/** @deprecated Seit ESZ-112 (7.4): `UnitGroupingId` (`verband-i`, `verband-ii`) zeichnet dasselbe. */
 export type TechnicalHeadMarkId = (typeof TECHNICAL_HEAD_MARK_IDS)[number];
 
 /** Verwaltungsstufen nach Kapitel 5.7. */
@@ -823,7 +829,13 @@ export interface SymbolSpec {
    */
   whiteInnerContour?: true;
   strength?: StrengthId;
-  /** Vermessene technische Kopfmarke ohne erfundene Stärke- oder Organisationssemantik. */
+  /**
+   * Vermessene technische Kopfmarke ohne erfundene Stärke- oder Organisationssemantik.
+   *
+   * @deprecated Seit ESZ-112 (7.4) `unitGrouping` nehmen: `single-vertical-bar` ist
+   * `verband-i`, `double-vertical-bar` ist `verband-ii`, Strich für Strich dieselbe Zeichnung.
+   * Das Feld zeichnet weiter wie bisher und fällt im nächsten Major weg.
+   */
   technicalHeadMark?: TechnicalHeadMarkId;
   administrativeLevel?: AdminLevelId;
   /**
@@ -856,7 +868,8 @@ export interface SymbolSpec {
    * vermessene Körperfassung, zeichnet `compose()` die Fähigkeit in ihr wie unter `bodyMarks`;
    * sonst steht die Einzeldarstellung unverändert, wo sie nachweislich im Körper bleibt, und
    * wird andernfalls gleichmäßig ins Innenfeld eingepasst (Strich 0,5 mm, als Ableitung in
-   * `Drawing.derivations` vermerkt). Mehrere Boxfähigkeiten stehen nebeneinander.
+   * `Drawing.derivations` vermerkt). Mehrere Boxfähigkeiten stehen nebeneinander, in der
+   * Reihenfolge des Bausteinregisters, nicht in Listenreihenfolge (ESZ-103).
    */
   capabilities?: readonly CapabilityId[];
   /**
@@ -879,6 +892,9 @@ export interface SymbolSpec {
    * der Motor die nächstliegende vermessene Fassung derselben Marke hüllenrelativ; eine Fähigkeit
    * ganz ohne randbündige Fassung zeichnet er als eingepasste Einzeldarstellung. Beides steht als
    * Ableitung in `Drawing.derivations`.
+   *
+   * Die Reihenfolge der Liste ist bedeutungslos: `compose()` zeichnet und beschreibt die Marken in
+   * der Reihenfolge des Bausteinregisters, erst Fähigkeiten, dann technische Marken (ESZ-103).
    */
   bodyMarks?: readonly BodyMarkId[];
   /**
