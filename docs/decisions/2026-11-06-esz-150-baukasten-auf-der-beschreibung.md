@@ -73,3 +73,11 @@ Zeichens schreibt v2 über `fromExact`.
   Eingeklappt mit Grund beantwortet sie, ohne die Liste zu füllen.
 - **Fachaufgaben mit Wahl zwischen Box und randbündig.** Die Fassung ist Bauplan, nicht Absicht;
   wer sie erzwingen will, setzt `exact.bodyMarks` im Expertenteil.
+
+## Nachtrag 23.12.2026 (ESZ-113)
+
+Die Fassungen der Fachaufgaben (`exact.bodyMarkRenditions`) sind im Expertenteil doch als kleines
+Formular wählbar: „Fassung der Fachaufgaben“ über dem JSON, je randbündig gezeichnete Fachaufgabe
+mit Zweitfassung eine Knopfreihe mit Vorschau. Punkt 7 gilt weiter, die Fassung bleibt Bauplan und
+steht nur im Expertenteil; die Kopfzeile nennt eine gewählte Fassung auch eingeklappt. Wer eine
+Fachaufgabe entfernt, entfernt ihre Fassung mit. Die Auswahl liefert `renditionChoices` in `core`.

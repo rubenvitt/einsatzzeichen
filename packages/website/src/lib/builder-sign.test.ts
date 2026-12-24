@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { encodeSpecParam } from '@einsatzzeichen/core/exact';
-import type { Choice } from '@einsatzzeichen/core';
+import { draw, type Choice } from '@einsatzzeichen/core';
+import type { BodySign } from '@einsatzzeichen/schema';
 import {
   CHOICE_SEARCH_THRESHOLD,
   DEFAULT_SIGN,
@@ -78,6 +79,36 @@ describe('toggleList()', () => {
   it('ersetzt eine gesetzte Tendenz statt eine zweite daneben zu stellen', () => {
     const sign = { kind: 'person', states: ['person-injured', 'tendency-rising'] } as const;
     expect(toggleList(sign, 'states', 'tendency-falling').states).toEqual(['person-injured', 'tendency-falling']);
+  });
+
+  it('nimmt beim Entfernen einer Fachaufgabe ihre Fassung mit (ESZ-113)', () => {
+    const sign: BodySign = {
+      kind: 'vehicle-land',
+      tasks: ['rescue-aerial-ladder', 'cbrn-protection'],
+      text: { topLeft: 'DLAK 12/9' },
+      exact: {
+        labels: { inBodyInk: 'koerperlauf-kontrast' },
+        bodyMarkRenditions: { 'rescue-aerial-ladder': 'shifted-right-6.5mm', 'cbrn-protection': 'centered-large-tongs' },
+      },
+    };
+    const without = toggleList(sign, 'tasks', 'rescue-aerial-ladder');
+    expect(without.exact).toEqual({
+      labels: { inBodyInk: 'koerperlauf-kontrast' },
+      bodyMarkRenditions: { 'cbrn-protection': 'centered-large-tongs' },
+    });
+    expect(draw(sign).fidelity).not.toBe('simplified');
+    expect(draw(without).omitted).toEqual([]);
+    const bare = toggleList(without, 'tasks', 'cbrn-protection');
+    expect(bare.exact).toEqual({ labels: { inBodyInk: 'koerperlauf-kontrast' } });
+  });
+
+  it('lässt ein leeres `exact` ganz wegfallen, wenn nur die Fassung darin stand', () => {
+    const sign: BodySign = {
+      kind: 'vehicle-land',
+      tasks: ['crane-lifting'],
+      exact: { bodyMarkRenditions: { 'crane-lifting': 'shifted-left-7mm-jib-5mm' } },
+    };
+    expect(toggleList(sign, 'tasks', 'crane-lifting')).toEqual({ kind: 'vehicle-land' });
   });
 });
 

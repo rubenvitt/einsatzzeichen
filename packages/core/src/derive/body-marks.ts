@@ -574,7 +574,7 @@ export function hasFlushRendition(id: BodyMarkId): boolean {
 /**
  * Eine Fähigkeit ohne jede randbündige Fassung: die Einzeldarstellung eingepasst. Stehen in
  * derselben Komposition weitere solche Fähigkeiten, teilen sie sich das Innenfeld; diese Marke
- * bekommt ihren Platz in der Reihe (`context.bodyMarks`, Spec-Reihenfolge).
+ * bekommt ihren Platz in der Reihe (`context.bodyMarks`, Registerreihenfolge seit ESZ-103).
  */
 function fittedStandalone(
   id: CapabilityId,

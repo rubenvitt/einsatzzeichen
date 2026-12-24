@@ -866,7 +866,8 @@ export interface SymbolSpec {
    * vermessene Körperfassung, zeichnet `compose()` die Fähigkeit in ihr wie unter `bodyMarks`;
    * sonst steht die Einzeldarstellung unverändert, wo sie nachweislich im Körper bleibt, und
    * wird andernfalls gleichmäßig ins Innenfeld eingepasst (Strich 0,5 mm, als Ableitung in
-   * `Drawing.derivations` vermerkt). Mehrere Boxfähigkeiten stehen nebeneinander.
+   * `Drawing.derivations` vermerkt). Mehrere Boxfähigkeiten stehen nebeneinander, in der
+   * Reihenfolge des Bausteinregisters, nicht in Listenreihenfolge (ESZ-103).
    */
   capabilities?: readonly CapabilityId[];
   /**
@@ -889,6 +890,9 @@ export interface SymbolSpec {
    * der Motor die nächstliegende vermessene Fassung derselben Marke hüllenrelativ; eine Fähigkeit
    * ganz ohne randbündige Fassung zeichnet er als eingepasste Einzeldarstellung. Beides steht als
    * Ableitung in `Drawing.derivations`.
+   *
+   * Die Reihenfolge der Liste ist bedeutungslos: `compose()` zeichnet und beschreibt die Marken in
+   * der Reihenfolge des Bausteinregisters, erst Fähigkeiten, dann technische Marken (ESZ-103).
    */
   bodyMarks?: readonly BodyMarkId[];
   /**

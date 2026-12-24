@@ -72,6 +72,7 @@ import { assertTwoWheelerRoom } from './derive/two-wheeler-room.js';
 import { openBodyTint } from './derive/open-body-tint.js';
 import { noteInsetHullOrganization } from './derive/inset-hull-organization.js';
 import { capabilityPictograms, composedBodyMarks } from './derive/capabilities.js';
+import { withRegisterMarkOrder } from './mark-order.js';
 import {
   circleCenterBaselineFromBodyBottomMm,
   measuredCircleCenterBaselineFromBodyBottomMm,
@@ -797,7 +798,7 @@ export interface BodyMarkContext {
   readonly strength?: StrengthId;
   readonly occupiedLabelZones?: readonly ('bottomCenter' | 'bottomRight' | 'belowRight')[];
   /**
-   * Alle Körpermarken derselben Komposition, in Spec-Reihenfolge (einschließlich der gerade
+   * Alle Körpermarken derselben Komposition, in Registerreihenfolge (ESZ-103, einschließlich der gerade
    * aufgelösten). Manche Fachzeichen stehen in Kombination an anderer, eigens vermessener Stelle
    * als allein — etwa die Arztleiste in F.1.12#alternative (y 24 statt 22 neben Ring und
    * Intensivbalken). Mit diesem Kontext wählt der Katalog die vermessene Lage, ohne dass das
@@ -1174,7 +1175,9 @@ function composeMeasuredOrDerived(
   const analysis = analyzeSymbolSpec(sourceSpec, { functionRole: roleDefinition, administrativeHead });
   if (analysis.issues.length > 0) throw new CompositionError(analysis.issues);
 
-  const spec = analysis.spec;
+  // Körpermarken und Fähigkeiten in Registerreihenfolge (ESZ-103): die Reihenfolge in der Spec
+  // ändert weder Übermalung noch `<desc>`.
+  const spec = withRegisterMarkOrder(analysis.spec);
   assertTwoWheelerRoom(spec);
   const effectiveLabels = spec.labels;
   const description = options.descriptionFromSpec?.(spec) ?? options.description;

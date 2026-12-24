@@ -204,9 +204,13 @@ export const CAPABILITY_COMBINATION_RULES: readonly CapabilityCombinationRule[] 
         'Kein Original zeigt zwei Kapitel-4-Piktogramme in der Boxfassung. Bis zum 2. Oktober 2026 legte der Motor sie deckungsgleich in dieselbe Box 4/8/24/16 mm; seitdem stellt er sie mit gemeinsamem Faktor nebeneinander ins Innenfeld (`fitPictograms`, als Ableitung vermerkt). Teilt die Systematik die Box so, verkleinert sie die Piktogramme anders, oder gibt es in der Boxfassung nur eine Fähigkeit?',
     },
     order: {
-      status: 'open',
-      question:
-        'Sobald die Anordnung entschieden ist: hängt an der Reihenfolge eine Lage, etwa links/rechts oder oben/unten?',
+      status: 'decided',
+      value: 'irrelevant',
+      decision:
+        '`compose` ordnet die Boxfähigkeiten nach dem Bausteinregister (ESZ-103): Die Reihenfolge in der Spec ändert das Bild nicht, die Lage nebeneinander folgt dem Register.',
+      decidedOn: '2026-09-29',
+      by: 'owner',
+      ref: 'docs/decisions/2026-09-29-lfh-561-zugaengliche-api.md §5',
     },
     maxObserved: {
       status: 'evidenced',
