@@ -4,6 +4,7 @@ import {
   SOURCE_REGISTRY,
   checkCoverage,
   generativeReach,
+  isRuleAxisComplete,
   profileFor,
   referenceInventory,
   releaseBlockers,
@@ -169,7 +170,7 @@ export function coverage(): void {
   }
 
   const axes = ruleCoverage();
-  const complete = axes.filter((axis) => axis.missing.length === 0);
+  const complete = axes.filter(isRuleAxisComplete);
   // Die Regeln der freistehenden Zeichen getrennt von denen der `SymbolSpec` (ESZ-110): zwei
   // Prüfstellen, zwei Gates in `core`. Eine Summe sähe aus wie eine Liste, die es nicht gibt.
   const rules = validationRuleCoverage();
@@ -183,6 +184,19 @@ export function coverage(): void {
     console.log(
       `  Achsen mit Lücke:  ${gaps
         .map((axis) => `${axis.id} ${axis.exercised.length}/${axis.values.length} (${axis.missing.join(', ')})`)
+        .join('; ')}`,
+    );
+  }
+  // ESZ-112: veraltete Werte stehen nicht als Lücke da, aber sichtbar, solange es sie gibt.
+  const unused = axes.filter((axis) => axis.unused.length > 0);
+  if (unused.length > 0) {
+    console.log(
+      `  Bewusst ungenutzt: ${unused
+        .map(
+          (axis) =>
+            `${axis.id} ${axis.exercised.length}/${axis.values.length} ` +
+            `(${axis.unused.join(', ')}; ${axis.unusedReason})`,
+        )
         .join('; ')}`,
     );
   }

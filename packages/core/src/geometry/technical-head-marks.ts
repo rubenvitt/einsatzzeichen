@@ -37,7 +37,12 @@ const DOUBLE_VERTICAL_BAR: DeepReadonly<PrimitiveHeadShape> = deepFreeze({
   })),
 });
 
-/** Totaler Resolver der separat vermessenen technischen Kopfmarken. */
+/**
+ * Totaler Resolver der separat vermessenen technischen Kopfmarken.
+ *
+ * @deprecated Seit ESZ-112 (7.4) `unitGroupingHead()` mit `verband-i` bzw. `verband-ii`:
+ * dieselbe Zeichnung mit der Bedeutung des Verbands. Fällt im nächsten Major weg.
+ */
 export function technicalHeadMark(id: TechnicalHeadMarkId): PrimitiveHeadShape {
   switch (id) {
     case 'single-vertical-bar':

@@ -3,6 +3,7 @@ import { FREESTANDING_RULE_IDS, VALIDATION_RULE_IDS } from '@einsatzzeichen/core
 import type { ElementDescriptor } from './elements.js';
 import {
   generativeReach,
+  isRuleAxisComplete,
   reachSignature,
   ruleCoverage,
   ruleEvidenceCoverage,
@@ -57,6 +58,31 @@ describe('ruleCoverage (Fixtures)', () => {
     expect(axes.find((axis) => axis.id === 'kind')?.exercised).toEqual(['post']);
   });
 
+  it('führt die veralteten technischen Kopfmarken als bewusst ungenutzt, nicht als Lücke (ESZ-112)', () => {
+    const none = ruleCoverage([], [], [], []).find((axis) => axis.id === 'technicalHeadMark');
+    expect(none?.missing).toEqual([]);
+    expect(none?.unused).toEqual(['single-vertical-bar', 'double-vertical-bar']);
+    expect(none?.unusedReason).toBe('veraltet seit ESZ-112, ersetzt durch unitGrouping');
+    expect(none && isRuleAxisComplete(none)).toBe(false);
+
+    // Trägt ein Rezept die Marke doch, ist sie belegt und nicht mehr ungenutzt.
+    const one = ruleCoverage(
+      [recipe({ kind: 'formation', technicalHeadMark: 'single-vertical-bar' })],
+      [],
+      [],
+      [],
+    ).find((axis) => axis.id === 'technicalHeadMark');
+    expect(one?.exercised).toEqual(['single-vertical-bar']);
+    expect(one?.unused).toEqual(['double-vertical-bar']);
+    expect(one?.missing).toEqual([]);
+  });
+
+  it('meldet bei Achsen ohne veraltete Werte nichts als ungenutzt', () => {
+    const strength = ruleCoverage([], [], [], []).find((axis) => axis.id === 'strength');
+    expect(strength?.unused).toEqual([]);
+    expect(strength?.unusedReason).toBeUndefined();
+  });
+
   it('kennt bodyMarks als Fähigkeit oder technische Marke', () => {
     const axes = ruleCoverage([recipe({ kind: 'formation', bodyMarks: ['fire-fighting'] })], [], [], []);
     expect(axes.find((axis) => axis.id === 'capabilities')?.exercised).toEqual(['fire-fighting']);
@@ -67,7 +93,7 @@ describe('ruleCoverage (Fixtures)', () => {
 describe('ruleCoverage (echter Bestand)', () => {
   // Die Zahlen wachsen mit dem Katalog; sie stehen hier, damit eine Erweiterung sichtbar
   // hier ankommt und damit die Ausgabe von `pnpm cli coverage` an einer Stelle belegt ist.
-  it('führt 18 Achsen, davon 12 vollständig; Lücken bei Kopfmarke, Verband, Verwaltungsstufe, Funktionsrolle, Fahrwerk und Körpermarke', () => {
+  it('führt 18 Achsen, davon 12 vollständig; Kopfmarke bewusst ungenutzt, Lücken bei Verband, Verwaltungsstufe, Funktionsrolle, Fahrwerk und Körpermarke', () => {
     const axes = ruleCoverage();
     expect(axes.map((axis) => axis.id)).toEqual([
       'kind', 'bodyVariant', 'organization', 'strength', 'technicalHeadMark', 'unitGrouping', 'administrativeLevel',
@@ -75,11 +101,12 @@ describe('ruleCoverage (echter Bestand)', () => {
       'state', 'comms', 'damage', 'wildfire', 'leadership', 'water-rescue-personnel', 'special-form',
     ]);
     const gaps = axes.filter((axis) => axis.missing.length > 0).map((axis) => [axis.id, axis.missing]);
+    // Seit LFH-577 tragen die sechs Rezepte mit Kopfbalken den Verband im eigenen Feld; die
+    // gleich gezeichneten technischen Kopfmarken nutzt kein Rezept mehr. Seit ESZ-112 sind sie
+    // veraltet und stehen als bewusst ungenutzt da, nicht als Lücke.
+    const unused = axes.filter((axis) => axis.unused.length > 0).map((axis) => [axis.id, axis.unused]);
+    expect(unused).toEqual([['technicalHeadMark', ['single-vertical-bar', 'double-vertical-bar']]]);
     expect(gaps).toEqual([
-      // Seit LFH-577 tragen die sechs Rezepte mit Kopfbalken den Verband im eigenen Feld; die
-      // gleich gezeichneten technischen Kopfmarken nutzt kein Rezept mehr (Entscheidung 8 vom
-      // 29.09.2026). Sie bleiben für Balken ohne belegten Verbandsbegriff.
-      ['technicalHeadMark', ['single-vertical-bar', 'double-vertical-bar']],
       // Verband III zeigt kein Original am Körper (docs/decisions/2026-09-29-lfh-577-verband-5-5.md).
       ['unitGrouping', ['verband-iii']],
       // Drei der sechs Verwaltungsstufen haben in Kopfform keine Referenz
@@ -94,7 +121,7 @@ describe('ruleCoverage (echter Bestand)', () => {
       // Original geprüft (`leitstelle-d25.test.ts`), aber noch in keinem Rezept verwendet.
       ['bodyMarks', ['circle-solid-cap-4mm']],
     ]);
-    expect(axes.filter((axis) => axis.missing.length === 0)).toHaveLength(12);
+    expect(axes.filter(isRuleAxisComplete)).toHaveLength(12);
   });
 
   it('zählt die Validierungsregeln aus core, ohne sie zu wiederholen', () => {

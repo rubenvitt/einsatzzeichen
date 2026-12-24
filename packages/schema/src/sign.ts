@@ -34,6 +34,10 @@ export type Sign = BodySign | FreestandingSpec;
  * `verband-i` …, `gemeinde` …, `single-vertical-bar` …), deshalb reicht ein Feld ohne Präfix.
  * Die Funktionsfassung belegt die Kopfzone auch, steht aber als `role` eigens, weil sie eine
  * eigene Bedeutung hat.
+ *
+ * Die technischen Kopfmarken (`single-vertical-bar`, `double-vertical-bar`) sind seit ESZ-112
+ * (7.4) veraltet: `verband-i` und `verband-ii` zeichnen dasselbe. Sie gelten weiter und fallen
+ * im nächsten Major aus dieser Liste.
  */
 export type SignHead = StrengthId | UnitGroupingId | AdminLevelId | TechnicalHeadMarkId;
 
