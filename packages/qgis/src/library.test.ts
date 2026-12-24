@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderSvg, type RenderTheme } from '@einsatzzeichen/core';
+import { draw, renderSvg, type RenderTheme } from '@einsatzzeichen/core';
 import { DEFAULT_VIEWBOX_MM, PALETTE, type Drawing } from '@einsatzzeichen/schema';
 import { decodeBase64Utf8 } from './base64.test-helper.js';
 import { qgisSvgFiles, qgisSymbolLibrary, type QgisSymbolEntry } from './library.js';
@@ -142,6 +142,34 @@ describe('qgisSymbolLibrary', () => {
     const xml = qgisSymbolLibrary([]);
     expect(xml).toContain('<symbols/>');
     expect(xml).not.toContain('<symbol ');
+  });
+});
+
+describe('Versatz aus der Grundfläche (ESZ-106)', () => {
+  const offsets = (xml: string): string[] =>
+    [...xml.matchAll(/name="offset" value="([^"]*)"/gu)].map((match) => match[1] ?? '');
+
+  it('lässt Zeichen ohne abweichende Grundfläche bei 0,0', () => {
+    expect(offsets(qgisSymbolLibrary(entries))).toEqual(['0,0', '0,0']);
+  });
+
+  it('schiebt den Hinweis an der Person so, dass die Grundfläche auf dem Punkt sitzt', () => {
+    const hint = draw({ kind: 'person', states: ['suspected-situation'] }).drawing;
+    expect(hint.viewBox).toEqual({ width: 36, height: 32 });
+    // Grundfläche x 4…36: Mitte 20 statt 18, also 2 mm der Zeichnung nach links. Bei 10 mm
+    // Markerbreite auf 36 mm Zeichnung: −2 × 10 / 36 = −0,555556 mm.
+    expect(offsets(qgisSymbolLibrary([{ name: 'Hinweis', drawing: hint }]))).toEqual(['-0.555556,0']);
+    expect(offsets(qgisSymbolLibrary([{ name: 'Hinweis', drawing: hint }], { sizeMm: 36 }))).toEqual(['-2,0']);
+  });
+
+  it('rechnet auch eine Grundfläche links (Tendenz rechts) und in y um', () => {
+    const drawing: Drawing = {
+      ...formation,
+      viewBox: { width: 40, height: 32 },
+      baseArea: { minX: 0, minY: 0, maxX: 32, maxY: 28 },
+    };
+    // Mitte (16, 14) statt (20, 16): 4 mm nach rechts, 2 mm nach unten; Maßstab 20 / 40.
+    expect(offsets(qgisSymbolLibrary([{ name: 'Tendenz', drawing }], { sizeMm: 20 }))).toEqual(['2,1']);
   });
 });
 

@@ -41,6 +41,7 @@ import {
   placeHeadZone,
   requireAdministrativeHead,
 } from './derive/head-zone.js';
+import { baseAreaField } from './anchor.js';
 import { measuredStatePlacement, type StatePlacement } from './layout/state-placement.js';
 import { carriesStates, composeDerivedStates, withoutStates } from './derive/states.js';
 import { NotMeasuredError } from './not-measured.js';
@@ -1138,8 +1139,9 @@ function stateDrawing(
   if (placement.carrier === null) throw new Error('Zustandsplatzierung ohne Träger.');
   const [carrierBody, ...carrierRest] = placement.carrier.primitives;
   if (carrierBody === undefined) throw new Error('Zustandsträger ohne Primitiv.');
+  const viewBox = { width: placement.canvasMm.width, height: placement.canvasMm.height };
   return {
-    viewBox: { width: placement.canvasMm.width, height: placement.canvasMm.height },
+    viewBox,
     children: [
       { ...carrierBody, role: 'body' },
       ...carrierRest,
@@ -1147,6 +1149,7 @@ function stateDrawing(
     ],
     ...(options.title !== undefined ? { title: options.title } : {}),
     ...(description !== undefined ? { description } : {}),
+    ...baseAreaField(viewBox, placement.baseAreaMm),
   };
 }
 

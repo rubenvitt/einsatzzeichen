@@ -39,7 +39,7 @@ still übergehen, und der Aufrufer sähe unter dem neuen Namen das alte Bild.
 |---|---|
 | `addSymbolImage(map, id, drawing, options)` | rastert und registriert das Bild; wirft, wenn `id` belegt ist |
 | `createStyleImage(drawing, options)` | nur rastern: `{ width, height, data }` |
-| `SymbolImageOptions` | `size` (CSS-Pixel), `pixelRatio`, `theme`, `minStrokeWidthPx` (Vorgabe 1 Gerätepixel, `null` schaltet ab), `createCanvas` |
+| `SymbolImageOptions` | `size` (CSS-Pixel), `pixelRatio`, `theme`, `minStrokeWidthPx` (Vorgabe 1 Gerätepixel, `null` schaltet ab), `anchor` (Vorgabe `'base-area'`, sonst `'canvas'`), `createCanvas` |
 | `MapLike`, `CanvasLike`, `StyleImageData` | die strukturellen Typen |
 
 `size × pixelRatio` muss ganzzahlig sein — ein Bildpuffer kennt keine Bruchteile von Pixeln, und
@@ -71,6 +71,26 @@ addSymbolImage(map, 'ez-e-1-1', drawing, { size: 24 });
 // abgeschaltet: genau die Rasterung ohne Untergrenze
 addSymbolImage(map, 'ez-e-1-1-fein', drawing, { size: 24, minStrokeWidthPx: null });
 ```
+
+## Die Grundfläche auf den Ort setzen
+
+MapLibre setzt die **Mitte des Bildes** auf den Ort. Bei den meisten Zeichen ist das die Mitte des
+Zeichens. Ein Hinweis „?“ oder „!“ links neben Person oder Verband macht die Zeichenfläche aber
+36 statt 32 mm breit; die Grundfläche liegt dann bei x 4…36, ihre Mitte 2 mm rechts der Bildmitte.
+Seit 7.5 bekommt das Bild deshalb auf der kürzeren Seite einen durchsichtigen Rand, sodass die
+Mitte der Grundfläche in der Bildmitte liegt (`anchor: 'base-area'`, die Vorgabe). Das wirkt mit
+jeder `icon-anchor`-Einstellung und braucht keinen Ausdruck je Feature.
+
+```ts
+addSymbolImage(map, 'ez-person-vermutet', { kind: 'person', states: ['suspected-situation'] }, {
+  size: 36, // Bild 40 px breit, Grundfläche mittig
+});
+```
+
+`size` bleibt die Breite der Zeichnung ohne Rand; der Rand kommt hinzu und wird auf ganze
+Gerätepixel gerundet. Zeichen, deren Grundfläche die ganze Fläche ist, bleiben unverändert. Wer
+das Bild wie bis 7.4 ohne Rand braucht (Mitte der ganzen Fläche), setzt `anchor: 'canvas'`. Wo die
+Grundfläche liegt, sagen `drawing.baseArea` und `anchorOf(drawing)` aus `core`.
 
 ## Beispiel
 

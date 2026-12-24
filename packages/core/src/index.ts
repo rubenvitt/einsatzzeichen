@@ -15,7 +15,7 @@
 
 // ── Beschreibung (ESZ-149) ──
 export * from './sign/index.js';
-export type { Drawing } from '@einsatzzeichen/schema';
+export type { Drawing, DrawingArea } from '@einsatzzeichen/schema';
 
 // ── Ausgabe ──
 export { renderSvg, ID_PREFIX_PATTERN, type SvgOptions } from './render/svg.js';
@@ -33,5 +33,7 @@ export {
 // Rasterkanäle (Karte, Canvas) brauchen Pixelmaß und Mindeststrich.
 export { rasterDimensionsForWidth, type RasterDimensions } from './render/raster-dimensions.js';
 export { RASTER_MIN_STROKE_WIDTH_PX } from './render/min-stroke-width.js';
+// Wo ein Zeichen auf der Karte sitzt: die Mitte seiner Grundfläche (ESZ-106).
+export { anchorOf, baseAreaOf } from './anchor.js';
 // Die Schriftfamilie der Kürzel, um `@einsatzzeichen/core/fonts/*` zu laden (Browser, resvg).
 export { TEXT_FONT_FAMILY_ATTR } from './render/text-policy.js';

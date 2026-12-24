@@ -1,5 +1,6 @@
 import {
   RASTER_MIN_STROKE_WIDTH_PX,
+  baseAreaOf,
   drawingOf,
   rasterDimensionsForWidth,
   renderCanvas,
@@ -64,6 +65,18 @@ export interface SymbolImageOptions {
    * Tests). Ohne Angabe wird `OffscreenCanvas`, dann `document.createElement('canvas')` versucht.
    */
   readonly createCanvas?: (width: number, height: number) => CanvasLike;
+  /**
+   * Welcher Punkt des Zeichens in der Bildmitte liegt (ESZ-106). MapLibre setzt die Bildmitte
+   * auf den Ort (`icon-anchor: center`), bei `bottom`/`top` die Mitte der Unter- bzw. Oberkante.
+   *
+   * - `'base-area'` (Vorgabe seit 7.5): die Mitte der Grundfläche (`anchorOf` in core). Das Bild
+   *   bekommt dazu auf der kürzeren Seite einen durchsichtigen Rand. Zeichen, deren Grundfläche die ganze Fläche ist,
+   *   bleiben unverändert; ein Hinweis „?“/„!“ an Person oder Verband (36 × 32 mm, Grundfläche
+   *   x 4…36) wird um 4 mm rechts breiter. `size` bleibt die Breite der Zeichnung ohne Rand; der
+   *   Rand wird auf ganze Gerätepixel gerundet (Abweichung höchstens ½ Gerätepixel).
+   * - `'canvas'` (wie bis 7.4): die Mitte der ganzen Zeichenfläche, ohne Rand.
+   */
+  readonly anchor?: 'canvas' | 'base-area';
 }
 
 /**
@@ -189,8 +202,38 @@ export function createStyleImage(input: Drawing | Sign, options: SymbolImageOpti
       : (options.minStrokeWidthPx ?? RASTER_MIN_STROKE_WIDTH_PX);
   renderCanvas(drawing, ctx, { size: raster.widthPx, theme: options.theme, minStrokeWidthPx });
   const imageData = ctx.getImageData(0, 0, raster.widthPx, raster.heightPx);
+  const image = { width: raster.widthPx, height: raster.heightPx, data: imageData.data };
 
-  return { width: raster.widthPx, height: raster.heightPx, data: imageData.data };
+  return options.anchor === 'canvas' ? image : centeredOnBaseArea(image, drawing);
+}
+
+/**
+ * Legt einen durchsichtigen Rand um das Raster, sodass die Mitte der Grundfläche in der
+ * Bildmitte liegt. Gerechnet in ganzen Gerätepixeln: Der Ankerpunkt wird einmal auf das
+ * Pixelraster gerundet, danach liegt er exakt in der Mitte des neuen Bildes. Eine Achse, auf der
+ * die Grundfläche die ganze Fläche einnimmt, bleibt unberührt; so ändert die Vorgabe kein Bild
+ * ohne abweichende Grundfläche, auch nicht bei ungerader Pixelzahl.
+ */
+function centeredOnBaseArea(image: StyleImageData, drawing: Drawing): StyleImageData {
+  if (drawing.baseArea === undefined) return image;
+  const area = baseAreaOf(drawing);
+  const pad = (min: number, max: number, extentMm: number, extentPx: number) => {
+    if (min <= 0 && max >= extentMm) return { size: extentPx, offset: 0 };
+    const before = Math.round(((min + max) / 2 / extentMm) * extentPx);
+    const half = Math.max(before, extentPx - before);
+    return { size: 2 * half, offset: half - before };
+  };
+  const x = pad(area.minX, area.maxX, drawing.viewBox.width, image.width);
+  const y = pad(area.minY, area.maxY, drawing.viewBox.height, image.height);
+  if (x.size === image.width && y.size === image.height) return image;
+
+  const data = new Uint8ClampedArray(x.size * y.size * 4);
+  const rowBytes = image.width * 4;
+  for (let row = 0; row < image.height; row += 1) {
+    const from = row * rowBytes;
+    data.set(image.data.subarray(from, from + rowBytes), ((row + y.offset) * x.size + x.offset) * 4);
+  }
+  return { width: x.size, height: y.size, data };
 }
 
 /**

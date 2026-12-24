@@ -75,6 +75,10 @@ describe('Tabelle des Codemods für 7.0 (ESZ-151)', () => {
     // ESZ-113 (7.4): Fassungen der Fachaufgaben
     'BODY_MARK_RENDITION_LABELS',
     'renditionChoices',
+    // ESZ-106 (7.5): Grundfläche als Kartenanker
+    'anchorOf',
+    'baseAreaOf',
+    'DrawingArea',
   ];
 
   it('die neue Wurzel hat nur einen Namen, den 6.x nicht an der Wurzel hatte: den Typ Drawing', () => {
