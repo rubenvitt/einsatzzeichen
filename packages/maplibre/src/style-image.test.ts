@@ -362,9 +362,15 @@ const HINT_DRAWING: Drawing = {
 };
 
 describe('Anker an der Grundfläche (ESZ-106)', () => {
-  it('lässt das Bild ohne Option wie bisher', () => {
+  it('setzt ohne Option die Grundfläche in die Bildmitte (Vorgabe seit 7.4)', () => {
     const image = createStyleImage(HINT_DRAWING, { size: 36, createCanvas: columnCanvas });
+    expect([image.width, image.height]).toEqual([40, 32]);
+  });
+
+  it("lässt das Bild mit anchor: 'canvas' wie bis 7.3", () => {
+    const image = createStyleImage(HINT_DRAWING, { size: 36, anchor: 'canvas', createCanvas: columnCanvas });
     expect([image.width, image.height]).toEqual([36, 32]);
+    expect(columns(image, 16)).toEqual(Array.from({ length: 36 }, (_, x) => x + 1));
   });
 
   it('legt beim Hinweis links rechts 4 mm Rand an, sodass die Grundfläche mittig sitzt', () => {
@@ -398,9 +404,18 @@ describe('Anker an der Grundfläche (ESZ-106)', () => {
   });
 
   it('gibt ein Zeichen ohne abweichende Grundfläche unverändert zurück', () => {
-    const plain = createStyleImage(DRAWING, { size: 32, createCanvas: columnCanvas });
-    const anchored = createStyleImage(DRAWING, { size: 32, anchor: 'base-area', createCanvas: columnCanvas });
+    const plain = createStyleImage(DRAWING, { size: 32, anchor: 'canvas', createCanvas: columnCanvas });
+    const anchored = createStyleImage(DRAWING, { size: 32, createCanvas: columnCanvas });
     expect(anchored).toEqual(plain);
+  });
+
+  it('lässt die Höhe bei ungerader Pixelzahl, wenn die Grundfläche sie ganz einnimmt', () => {
+    // 36 × 32 mm bei size 34 → ungerade Höhe; die Grundfläche reicht über die ganze Höhe.
+    const plain = createStyleImage(HINT_DRAWING, { size: 34, anchor: 'canvas', createCanvas: columnCanvas });
+    const image = createStyleImage(HINT_DRAWING, { size: 34, createCanvas: columnCanvas });
+    expect(plain.height % 2).toBe(1);
+    expect(image.height).toBe(plain.height);
+    expect(image.width).toBeGreaterThan(plain.width);
   });
 
   it('setzt eine Beschreibung mit Hinweis an der Person auf die Grundfläche', () => {
@@ -424,7 +439,7 @@ describe('Anker an der Grundfläche (ESZ-106)', () => {
         added.push(image);
       },
     };
-    addSymbolImage(map, 'hinweis', HINT_DRAWING, { size: 36, anchor: 'base-area', createCanvas: columnCanvas });
+    addSymbolImage(map, 'hinweis', HINT_DRAWING, { size: 36, createCanvas: columnCanvas });
     expect(added[0]?.width).toBe(40);
   });
 });

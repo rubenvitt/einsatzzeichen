@@ -1,8 +1,8 @@
 # Grundfläche als Kartenanker (`Drawing.baseArea`)
 
 Stand: 23.12.2026 (ESZ-106, Folgeaufgabe aus LFH-577, siehe
-`2026-09-29-lfh-561-zugaengliche-api.md` §6). Entwurf zur Freigabe bei Ruben; umgesetzt nach der
-Empfehlung.
+`2026-09-29-lfh-561-zugaengliche-api.md` §6). Entwurf von Ruben am 24.12.2026 freigegeben: Rand
+ins Raster (A), und zwar als Vorgabe.
 
 ## Anlass
 
@@ -22,8 +22,11 @@ Grundfläche.
   `placement.baseAreaMm`; `draw` reicht es durch. Neu in der Wurzel: `baseAreaOf(drawing)` und
   `anchorOf(drawing)` (Mitte der Grundfläche). Eine Grundfläche außerhalb der ViewBox wirft.
 - **maplibre:** Option `anchor: 'canvas' | 'base-area'` an `createStyleImage`/`addSymbolImage`,
-  Vorgabe `'canvas'` (nicht brechend). `'base-area'` legt einen durchsichtigen Rand an die kürzere
-  Seite, sodass die Grundflächenmitte in der Bildmitte liegt. Gerechnet in Gerätepixeln: der Anker
+  Vorgabe `'base-area'` (Rubens Wahl: sofort richtig für alle). `'canvas'` behält das Bild wie bis
+  7.3. Folge der Vorgabe: Zeichen mit abweichender Grundfläche liefern ein breiteres Bild (Hinweis
+  an Person/Verband 40 statt 36 bei `size: 36`); alle übrigen bleiben gleich. `'base-area'` legt
+  einen durchsichtigen Rand an die kürzere Seite, sodass die Grundflächenmitte in der Bildmitte
+  liegt. Gerechnet in Gerätepixeln: der Anker
   wird einmal gerundet (≤ ½ Gerätepixel), danach exakt mittig. Gewählt statt einer Hilfe für
   `icon-offset`, weil der Rand mit jeder `icon-anchor`-Einstellung und auch in DOM-Markern wirkt
   und keinen Ausdruck je Feature braucht.
@@ -33,7 +36,7 @@ Grundfläche.
 
 ## Offen
 
-- Lifeline Hub nutzt `@einsatzzeichen/maplibre`; umstellen auf `anchor: 'base-area'` ist eine
-  eigene Aufgabe im Hub.
+- Lifeline Hub nutzt `@einsatzzeichen/maplibre`; mit der Vorgabe genügt dort das Update auf 7.4,
+  ein Umbau ist nicht nötig. Wer im Hub die Bildbreite fest annimmt, muss sie aus dem Bild lesen.
 - Die Befehlsstelle (D.1.1, 32 × 46 mm) und Zeichen mit Fuß tragen kein `baseArea`; ob ihr
   Kartenpunkt anders liegt (Fußpunkt), ist nicht Teil dieser Entscheidung.
