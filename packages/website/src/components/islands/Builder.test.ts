@@ -189,7 +189,8 @@ function chipsField(container: HTMLElement, label: string): HTMLElement {
 /** Ein wählbarer Knopf einer Gruppe — nicht einer aus der eingeklappten Liste darunter. */
 function chip(container: HTMLElement, field: string, label: string): HTMLElement | undefined {
   return [...chipsField(container, field).querySelectorAll('[role="group"] .ez-builder__chip-option')].find(
-    (button) => button.querySelector('span:not(.ez-builder__missing):not(.ez-builder__swatch)')?.textContent === label,
+    (button) =>
+      button.querySelector(':scope > span:not(.ez-builder__missing):not(.ez-builder__swatch):not(.ez-canvas)')?.textContent === label,
   ) as HTMLElement | undefined;
 }
 
@@ -405,6 +406,41 @@ describe('Der Baukasten auf der Beschreibung (ESZ-150)', () => {
     await settle(2);
     expect(container.querySelector('#ez-builder-expert-error')?.textContent).toMatch(/organisation/);
     expect(familyButton(container, 'Fahrzeug').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('bietet im Expertenteil die Fassungen einer Fachaufgabe an und räumt sie mit ihr ab (ESZ-113)', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      rawLink({ kind: 'vehicle-land', organization: 'feuerwehr', bodyMarks: ['rescue-aerial-ladder'], labels: { topLeft: 'DLAK 23/12' } }),
+    );
+    const container = await mountBuilder();
+    const summary = () => container.querySelector('.ez-builder__expert > summary')?.textContent ?? '';
+    expect(summary()).toBe('Bauplan (Experte)');
+    const field = 'Retten aus Höhen und Tiefen mit Drehleiter';
+    expect(chip(container, field, 'Grundfassung')?.getAttribute('aria-pressed')).toBe('true');
+
+    chip(container, field, 'Nach rechts gerückt, Leiter höher')?.click();
+    await settle();
+    expect((expertSign(container) as { exact?: unknown }).exact).toEqual({
+      bodyMarkRenditions: { 'rescue-aerial-ladder': 'shifted-right-6.5mm-ladder-raised-1mm' },
+    });
+    expect(chip(container, field, 'Nach rechts gerückt, Leiter höher')?.getAttribute('aria-pressed')).toBe('true');
+    expect(summary()).toBe('Bauplan (Experte) · 1 Fassung gewählt');
+    expect(fidelity(container)).toBe('Vermessen');
+
+    chip(container, field, 'Grundfassung')?.click();
+    await settle();
+    expect((expertSign(container) as { exact?: unknown }).exact).toBeUndefined();
+
+    chip(container, field, 'Nach rechts gerückt')?.click();
+    await settle();
+    const remove = [...container.querySelectorAll('[aria-label="Gewählte Fachaufgaben"] button')][0] as HTMLElement | undefined;
+    remove?.click();
+    await settle();
+    expect(expertSign(container)).toEqual({ kind: 'vehicle-land', organization: 'feuerwehr', text: { topLeft: 'DLAK 23/12' } });
+    expect(fidelity(container)).toBe('Vermessen');
+    expect(container.textContent).not.toContain('Fassung der Fachaufgaben');
   });
 
   it('zeigt im Code die Kurzform mit draw(sign)', async () => {

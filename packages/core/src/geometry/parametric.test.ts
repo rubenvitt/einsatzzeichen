@@ -16,6 +16,7 @@ import { TEXT_FONT_METRICS } from './text-metrics.js';
 import {
   LINE_GEOMETRY,
   MOVEMENT_GEOMETRY,
+  anchoredMovementDrawing,
   anchoredMovementPath,
   layoutDashes,
   lineDrawing,
@@ -226,6 +227,29 @@ describe('Anbindung eines Pfeils an die Personenraute (5.8.8.12 bis 5.8.8.14)', 
     expect(arrow.maxX).toBeCloseTo(30.354, 3);
     expect(arrow.maxY).toBeCloseTo(31.177, 3);
     expect(arrow.minX).toBeCloseTo(3, 9);
+  });
+
+  it('zeichnet den angebundenen Pfeil wie den freistehenden, nur 5.8.8.14 mit 0,1 mm Rücksprung', () => {
+    const tipOf = (drawing: Drawing): Point => {
+      const chevron = drawing.children.find((child) => child.type === 'polyline' && child.points.length === 3);
+      if (chevron?.type !== 'polyline') throw new Error('kein Pfeilkopf');
+      return chevron.points[1] as Point;
+    };
+    for (const id of ['start-of-action', 'directed-movement'] as const) {
+      const path = anchoredMovementPath(id, 'person', RAISED_DIAMOND, 'body-bottom');
+      expect(anchoredMovementDrawing(id, 'person', RAISED_DIAMOND, 'body-bottom', CANVAS_32), id).toEqual(
+        movementDrawing(id, { path }, CANVAS_32),
+      );
+    }
+    const anchored = anchoredMovementDrawing('end-of-movement', 'person', RAISED_DIAMOND, 'body-bottom', CANVAS_32);
+    // Kennzahlenartefakt 5.8.8.14: Außenkontur bis x 30,254 (Spitze 29,9 + Gehrung 0,354).
+    expect(tipOf(anchored)[0]).toBeCloseTo(29.9, 9);
+    expect(hull(anchored).maxX).toBeCloseTo(30.254, 3);
+    const freestanding = movementDrawing('end-of-movement', { path: { points: [[3, 27], [30, 27]] } }, CANVAS_32);
+    expect(tipOf(freestanding)[0]).toBeCloseTo(29.8, 9);
+    // Außerhalb der vermessenen Lage gilt der Querschnitt des freistehenden Pfeils.
+    const derived = anchoredMovementDrawing('end-of-movement', 'formation', RAISED_DIAMOND, 'body-bottom', CANVAS_32);
+    expect(tipOf(derived)[0]).toBeCloseTo(29.8, 9);
   });
 
   // Seit dem 02.10.2026 übertragen statt Lücke: dieselbe Regel (parallel zur Kante, vom

@@ -148,7 +148,7 @@ describe('Regen, Hagel und Gewitter an der Wolke: wie Schnee gebaut (übertragen
     }
   });
 
-  it('Gewitter: je Stufe ein Blitz aus 5.8.7.7, auf die Bandhöhe 6 mm verkleinert (1/3), mittig auf der Teilung', () => {
+  it('Gewitter: je Stufe ein Blitz aus 5.8.7.7, auf 9 mm verkleinert (1/2, y 22 bis 31), mittig auf der Teilung (ESZ-104)', () => {
     const catalogBolt = WEATHER_STATES.find((definition) => definition.id === 'state.weather-thunderstorm')?.primitives.slice(0, 2);
     if (catalogBolt === undefined) throw new Error('Blitz fehlt');
     for (const [intensity, centers] of Object.entries(CENTERS)) {
@@ -162,10 +162,10 @@ describe('Regen, Hagel und Gewitter an der Wolke: wie Schnee gebaut (übertragen
         const maxY = Math.max(...bolt.map((part) => (part.type === 'polyline' ? Math.max(...part.points.map((p) => p[1])) : 0)));
         const minX = Math.min(...bolt.map((part) => (part.type === 'polyline' ? Math.min(...part.points.map((p) => p[0])) : 0)));
         const maxX = Math.max(...bolt.map((part) => (part.type === 'polyline' ? Math.max(...part.points.map((p) => p[0])) : 0)));
-        expect(minY).toBeCloseTo(23, 2);
-        expect(maxY).toBeCloseTo(29, 2);
+        expect(minY).toBeCloseTo(22, 2);
+        expect(maxY).toBeCloseTo(31, 2);
         expect((minX + maxX) / 2).toBeCloseTo(x, 2);
-        expect(maxX - minX).toBeCloseTo(5.6 / 3, 2);
+        expect(maxX - minX).toBeCloseTo(5.6 / 2, 2);
         // Dieselbe Form wie im Katalog: gleiche Punktzahl je Linienzug, Strich 0,5 mm.
         bolt.forEach((part, k) => {
           const original = catalogBolt[k];
@@ -202,11 +202,15 @@ describe('Gültige Kombinationen als Daten (WEATHER_CLOUD_PRECIPITATION)', () =>
         '5.8.7_Beispiel_Schneiend_extrem.svg',
       ]);
     }
-    for (const transferred of ['weather-rainy', 'weather-hailing', 'weather-thunderstorm'] as const) {
+    for (const transferred of ['weather-rainy', 'weather-hailing'] as const) {
       const finding = WEATHER_CLOUD_PRECIPITATION.precipitations[transferred];
       expect(finding, transferred).toMatchObject({ status: 'decided', by: 'owner', decidedOn: '2026-09-29' });
       if (finding.status === 'decided') expect(finding.ref).toMatch(/2026-09-28-lfh-565-kapitel-5-8-bausteine\.md §10/);
     }
+    // Die Größe des Blitzes ist eigens entschieden (ESZ-104, 24.12.2026).
+    const thunderstorm = WEATHER_CLOUD_PRECIPITATION.precipitations['weather-thunderstorm'];
+    expect(thunderstorm).toMatchObject({ status: 'decided', by: 'owner', decidedOn: '2026-12-24' });
+    if (thunderstorm.status === 'decided') expect(thunderstorm.ref).toMatch(/2026-12-24-esz-104-blitz-an-der-wolke\.md/);
     for (const rule of [WEATHER_CLOUD_PRECIPITATION.limit, WEATHER_CLOUD_PRECIPITATION.intensity]) {
       expect(rule).toMatchObject({ status: 'decided', by: 'owner' });
     }

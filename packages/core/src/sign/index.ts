@@ -5,6 +5,7 @@ export { draw, drawingOf, type DrawOptions, type Drawn, type Fidelity, type Omis
 export { check, type SignCheck, type SignIssue } from './check.js';
 export { choices, SIGN_CHOICE_FIELDS, type Choice, type ChoicesOptions, type SignDraft } from './choices.js';
 export { describe, type SignDescription } from './describe.js';
+export { BODY_MARK_RENDITION_LABELS, renditionChoices } from './renditions.js';
 export {
   SIGN_FORMAT_VERSION,
   canonicalSign,

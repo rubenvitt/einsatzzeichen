@@ -13,11 +13,10 @@ import type { SymbolSpec } from '@einsatzzeichen/schema';
  *   ebenfalls als Menge (LFH-587, LFH-787); `compose` hängt die Piktogramme je Fähigkeit
  *   aneinander.
  *
- * **Was die Reihenfolge trotzdem ändert:** `compose` legt die Primitive in Listenreihenfolge ab,
- * zwei Specs mit gleichem Schlüssel können also Zeichnungen mit anderer Kindreihenfolge (und damit
- * anderer Übermalung) ergeben. Die Körperhülle — das Einzige, was `matchFingerprint` heute
- * vergleicht — hängt davon nicht ab. Wer den Schlüssel später für mehr als die Körperhülle nutzt,
- * muss diese Entscheidung neu prüfen.
+ * **Auch für das Bild:** Bis ESZ-103 legte `compose` die Primitive in Listenreihenfolge ab, zwei
+ * Specs mit gleichem Schlüssel konnten also Zeichnungen mit anderer Kindreihenfolge (und damit
+ * anderer Übermalung und anderem `<desc>`) ergeben. Seitdem ordnet `compose` beide Listen nach dem
+ * Bausteinregister (`mark-order.ts`); gleicher Schlüssel heißt byte-gleiche Zeichnung.
  *
  * Doppelte Einträge bleiben erhalten (sortierte Multimenge, keine Menge): ob `['a', 'a']` dasselbe
  * Zeichen ist wie `['a']`, entscheidet kein Code des Motors ausdrücklich, und ein Schlüssel darf
