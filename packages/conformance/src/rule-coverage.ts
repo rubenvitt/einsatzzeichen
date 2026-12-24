@@ -1,4 +1,4 @@
-import { VALIDATION_RULE_IDS, validateSpec } from '@einsatzzeichen/core/exact';
+import { FREESTANDING_RULE_IDS, VALIDATION_RULE_IDS, validateSpec } from '@einsatzzeichen/core/exact';
 import {
   COMPOSITION_RULE_CATALOG,
   FREESTANDING_RULE_CATALOG,
@@ -170,9 +170,15 @@ export function ruleCoverage(
  * nicht hier, sondern in `ruleEvidenceCoverage()`: dort wird jeder Fall aus `RULE_EVIDENCE` zur
  * Laufzeit ausgeführt. Dieses Feld bleibt die reine Zahl, damit die bisherigen Leser (CLI,
  * Website) unverändert weiterlaufen.
+ *
+ * - `total` — die Regeln der `SymbolSpec` (`VALIDATION_RULE_IDS`, Prüfstelle `validate.ts`).
+ * - `freestanding` — die Regeln der freistehenden Zeichen (`FREESTANDING_RULE_IDS`, Prüfstelle
+ *   `validate-freestanding.ts`, ESZ-110). Getrennt und nicht in `total` addiert: beide Listen
+ *   haben je ein eigenes Gate in `core` (Mengengleichheit mit ihrer Prüfstelle, Testfall je
+ *   Kennung), und `total` behält seine Bedeutung für bestehende Leser.
  */
-export function validationRuleCoverage(): { total: number } {
-  return { total: VALIDATION_RULE_IDS.length };
+export function validationRuleCoverage(): { total: number; freestanding: number } {
+  return { total: VALIDATION_RULE_IDS.length, freestanding: FREESTANDING_RULE_IDS.length };
 }
 
 /**

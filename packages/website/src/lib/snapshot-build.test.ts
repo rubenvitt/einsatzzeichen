@@ -149,7 +149,10 @@ describe('buildSnapshot', () => {
     const axes = ruleCoverage();
     expect(rules?.value).toBe(axes.filter((axis) => axis.missing.length === 0).length);
     expect(rules?.of).toBe(axes.length);
-    expect(rules?.detail).toContain(`${validationRuleCoverage().total} Validierungsregeln`);
+    expect(rules?.detail).toContain(
+      `${validationRuleCoverage().total} Validierungsregeln der SymbolSpec und ` +
+        `${validationRuleCoverage().freestanding} der freistehenden Zeichen`,
+    );
     const generated = generativeReach();
     expect(reach?.value).toBe(generated.valid);
     expect(reach?.of).toBe(generated.enumerated);
