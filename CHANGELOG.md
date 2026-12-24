@@ -1,3 +1,13 @@
+## [7.7.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.6.0...v7.7.0) (2026-12-24)
+
+### Konformität
+
+- **Anhang C vollständig abgedeckt:** Das Paket `@einsatzzeichen/conformance` enthält jetzt acht neue Rezepte für die Führungs- und Wechselladerfahrzeuge aus Anhang C. Sie betreffen Kommandowagen (C.2.1), ELW 1 und ELW 2 (C.2.2 und C.2.3), Wechsellader (C.2.19) sowie GW-L1 und GW-L2 (C.2.21 und C.2.22). Jedes Fahrzeug hat eine Alternative.
+- **Hohe Genauigkeit:** Die Rezepte wurden am Original vermessen. Der Rasterabgleich weicht um höchstens 0,8 % ab.
+- **Neue technische Körpermarke:** `land-solid-cap-4.25mm` bildet die Kappe der Führungsfahrzeuge ab.
+- **Katalog benannter Zeichen erweitert:** Der Katalog enthält sechs neue Einträge.
+- **Umfang:** Der Umfang nennt Anhang C jetzt als ganzes `C`.
+
 ## [7.6.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.5.0...v7.6.0) (2026-12-24)
 
 ### Katalog
