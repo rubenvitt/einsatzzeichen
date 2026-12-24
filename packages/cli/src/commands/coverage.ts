@@ -171,10 +171,13 @@ export function coverage(): void {
 
   const axes = ruleCoverage();
   const complete = axes.filter(isRuleAxisComplete);
+  // Die Regeln der freistehenden Zeichen getrennt von denen der `SymbolSpec` (ESZ-110): zwei
+  // Prüfstellen, zwei Gates in `core`. Eine Summe sähe aus wie eine Liste, die es nicht gibt.
   const rules = validationRuleCoverage();
   console.log(
     `Regelabdeckung:      ${complete.length}/${axes.length} Achsen vollständig belegt; ` +
-      `${rules.total} Validierungsregeln (Testfall je Regel durch core-Test erzwungen)`,
+      `${rules.total} Validierungsregeln der SymbolSpec und ${rules.freestanding} der ` +
+      'freistehenden Zeichen (Testfall je Regel durch core-Test erzwungen)',
   );
   const gaps = axes.filter((axis) => axis.missing.length > 0);
   if (gaps.length > 0) {

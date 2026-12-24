@@ -403,7 +403,7 @@ export const STATE_GROUPS: readonly StateGroup[] = Object.freeze([
       value: 'carrier-included',
       evidence: [
         source(
-          'core/src/geometry/pictograms/states/08-persons.ts:10–17',
+          'core/src/geometry/pictograms/states/08-persons.ts:11–18',
           'Grundform jeder Darstellung ist die Personenraute mit weißer Fläche.',
         ),
       ],
@@ -413,7 +413,7 @@ export const STATE_GROUPS: readonly StateGroup[] = Object.freeze([
       value: 'body',
       evidence: [
         source(
-          'core/src/geometry/pictograms/states/08-persons.ts:10–17',
+          'core/src/geometry/pictograms/states/08-persons.ts:11–18',
           'Die Zustandsmarken liegen auf der Raute, der Verletzungsstrich etwa ist ihre senkrechte Diagonale.',
         ),
       ],

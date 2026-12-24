@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VALIDATION_RULE_IDS } from '@einsatzzeichen/core/exact';
+import { FREESTANDING_RULE_IDS, VALIDATION_RULE_IDS } from '@einsatzzeichen/core/exact';
 import type { ElementDescriptor } from './elements.js';
 import {
   generativeReach,
@@ -125,12 +125,18 @@ describe('ruleCoverage (echter Bestand)', () => {
   });
 
   it('zählt die Validierungsregeln aus core, ohne sie zu wiederholen', () => {
-    expect(validationRuleCoverage()).toEqual({ total: VALIDATION_RULE_IDS.length });
+    expect(validationRuleCoverage()).toEqual({
+      total: VALIDATION_RULE_IDS.length,
+      freestanding: FREESTANDING_RULE_IDS.length,
+    });
     // Am 2. Oktober 2026 von 79 auf 50: die Messsperren sind dem Ableiten gewichen
     // (docs/decisions/2026-10-02-ableiten-statt-messsperre.md). Am 9. Oktober 2026 auf 54: vier
     // Systematikregeln aus dem Fachreview vom 5. Oktober 2026 (LFH-1064). Am 18. Dezember 2026 auf
     // 55: `state-value-unknown` (ESZ-157).
     expect(validationRuleCoverage().total).toBe(55);
+    // Seit ESZ-110 getrennt ausgewiesen: die elf Regeln der freistehenden Zeichen (Linien, Wetter,
+    // Tierzustand, Zustand, Piktogramm), die `ruleEvidenceCoverage` seit LFH-577 schon mitzählt.
+    expect(validationRuleCoverage().freestanding).toBe(11);
   });
 });
 
