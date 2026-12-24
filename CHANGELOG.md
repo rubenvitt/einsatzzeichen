@@ -1,3 +1,38 @@
+## [7.5.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.4.1...v7.5.0) (2026-12-24)
+
+### ⚠️ Breaking Changes
+
+- **`@einsatzzeichen/maplibre`: neuer Standard für `anchor` bei `createStyleImage` und `addSymbolImage`.** Ohne Option liegt jetzt die Mitte der Grundfläche in der Bildmitte (`anchor: 'base-area'`). Bisher war das die Bildmitte des gesamten Zeichens. Bei Zeichen mit Grundfläche, die nicht die ganze Fläche einnimmt, ändern sich dadurch Bildgröße und Position auf der Karte. Das betrifft z. B. Zeichen mit Hinweis „?“/„!“ an Person oder Verband, Randmarken oder Tendenz. Zeichen ohne `baseArea` bleiben unverändert.
+  **Migration:** Wer das bisherige Bild bis Version 7.3 braucht, setzt ausdrücklich `anchor: 'canvas'`.
+- **`@einsatzzeichen/core`: Verlaufsfehler bei Pfeilen und Linien sind jetzt `CompositionError`.** Ein Verlauf, den die Zeichnung nicht tragen kann, wirft nicht mehr einen gewöhnlichen `Error`. Er wirft einen `CompositionError` mit einer der Regeln `movement-path-too-short`, `line-path-too-short`, `movement-path-point-repeated`, `line-path-point-repeated`, `movement-path-outside-canvas`, `line-path-outside-canvas` oder `movement-path-bend-too-sharp`. `checkAnySpec` liefert diese Fälle jetzt mit `reason: 'rule'` zurück. Ungültige Verläufe wurden auch zuvor abgelehnt, geändert haben sich Fehlertyp und Rückgabe.
+  **Migration:** Code, der die rohe Fehlermeldung auswertet oder in diesen Fällen den bisherigen `reason` erwartet, sollte `CompositionError` bzw. `reason: 'rule'` behandeln. Titel und Erklärung liefert `explainIssue`. `resolvePathPoints` wirft weiterhin einen gewöhnlichen Fehler.
+
+### Core
+
+- **Grundfläche als Kartenanker:** `Drawing.baseArea` führt die Grundfläche, wenn sie nicht die ganze Fläche ist. Neu an der Wurzel von `@einsatzzeichen/core` sind `anchorOf` und `baseAreaOf`.
+- **Verlaufsfehler bei Pfeilen und Linien als erklärbare Regeln:** Die sieben oben genannten Regeln stehen im Regelkatalog (Phase `composition`) und haben Erklärungen und Belege.
+  - zu kurzer Verlauf (Platz für Kopf, Striche und Marken fehlt)
+  - doppelt gesetzter Punkt, z. B. durch Doppelklick
+  - Verlauf außerhalb der Zeichenfläche
+  - zu spitzer Knick beim Doppelschaft (5.2.1) unter 45°
+- **Baukasten:** Bei diesen Fällen zeigt er Titel und Erklärung der Regel statt der rohen Fehlermeldung.
+
+### MapLibre
+
+- Neue Option `anchor` für `createStyleImage` und `addSymbolImage` (siehe Breaking Changes). Mit `'base-area'` entsteht ein durchsichtiger Rand, damit die Grundflächenmitte in der Bildmitte liegt. Der Rand entsteht nur auf Achsen, auf denen die Grundfläche nicht die ganze Ausdehnung einnimmt. Bei Zeichen ohne `baseArea` bleibt das Bild unverändert, auch bei ungerader Pixelzahl.
+
+### QGIS
+
+- Der Export berechnet jetzt für jedes Symbol einen `offset` aus der Grundfläche.
+
+### Schema und Katalog
+
+- **Veraltet:** Die technischen Kopfmarken `technicalHeadMark` (`single-vertical-bar`, `double-vertical-bar`) sind als `@deprecated` markiert, in Schema, Core und Sign-API. Sie zeichnen dasselbe wie Verband I und II, und kein Rezept nutzt sie mehr. Das Verhalten bleibt unverändert. Stattdessen `unitGrouping` verwenden. Die Entfernung ist für das nächste Major-Release vorgesehen.
+
+### CLI und Prüfseite
+
+- Die Regelabdeckung führt die Achse der technischen Kopfmarken als bewusst ungenutzt (`RuleAxis.unused`, `isRuleAxisComplete`) statt als Lücke. CLI und Prüfseite zeigen sie in einer eigenen Zeile.
+
 ## [7.4.1](https://github.com/rubenvitt/einsatzzeichen/compare/v7.4.0...v7.4.1) (2026-12-24)
 
 ### Rendering
