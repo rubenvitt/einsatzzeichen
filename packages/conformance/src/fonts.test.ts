@@ -706,7 +706,8 @@ describe('Rasterevidenz für Text (resvgFontOptions())', () => {
     // C.1.7, C.2.18, C.2.20#alternative, C.2.26#alternative, C.2.28#alternative, C.2.29 und
     // C.2.31.
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(labelRecipes).toHaveLength(168);
+    // ESZ-18 ergänzt drei mit Lauf: C.1.5 (FZ-), C.1.6 (FD) und C.1.12 (ATF).
+    expect(labelRecipes).toHaveLength(171);
   });
 
   it('behandelt die ULP-äquivalente linke I.5.3-Boxkante als innerhalb', () => {

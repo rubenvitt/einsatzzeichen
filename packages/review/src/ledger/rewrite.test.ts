@@ -208,7 +208,8 @@ describe('rewriteLedgerSource', () => {
       ...Object.entries(PROFILE_DOMAIN_REVIEWS),
     ];
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(eintraege).toHaveLength(610);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(eintraege).toHaveLength(616);
 
     const abweichend = eintraege
       .filter(

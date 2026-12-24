@@ -285,6 +285,15 @@ const formationProfile: LayoutProfile = {
   // wie bei den Landfahrzeugen im Rezept und wird nicht zum neuen Profilstandard.
   allowsCenterBaselineOverride: true,
   allowsCenterBoxMarginOverride: true,
+  /**
+   * **Ein vermessener Anker des mittigen Laufs (ESZ-18, C.1.5).** „FZ-“ steht links in der
+   * Formation: Tintenkanten x 2,6137…11,6804 (Mitte 7,147), Grundlinie y 18,0 (8 mm über der
+   * Unterkante), Versalhöhe 4,8694 wie der Normlauf. Der Anker 7,0 (6 mm ab der linken
+   * Körperkante) ist aus dem Rasterabgleich gewählt (0,38 % Fläche; 5,95 und 6,05 gleich gut),
+   * die Tintenmitte liegt wegen der Laufweite der Katalogschrift nicht genau auf ihm.
+   */
+  allowsCenterAnchorOverride: true,
+  measuredCenterAnchorsFromBodyLeftMm: [6] as const,
   measuredBodyBoundsMm: { minX: 1, minY: 6, maxX: 31, maxY: 26 },
   topLeftBaselineFromBodyTopMm: 5,
   bottomCenterBaselineFromBodyBottomMm: 2,

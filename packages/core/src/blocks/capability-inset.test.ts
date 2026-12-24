@@ -78,9 +78,10 @@ describe('CAPABILITY_INSET_FORMS', () => {
   it('führt jedes Paar aus Fähigkeit und Körperfassung genau einmal', () => {
     const keys = CAPABILITY_INSET_FORMS.map(key);
     expect(new Set(keys).size).toBe(keys.length);
-    // 52 aus LFH-587, dazu 24 aus Anhang C (LFH-786), davon 8 zweite Fassungen, und C.1.4 (LFH-787).
-    expect(keys).toHaveLength(77);
-    expect(CAPABILITY_INSET_FORMS.filter((form) => form.rendition !== undefined)).toHaveLength(8);
+    // 52 aus LFH-587, dazu 24 aus Anhang C (LFH-786), davon 8 zweite Fassungen, C.1.4 (LFH-787)
+    // und die beiden Zangen der Formation aus C.1.11 und C.1.12 (ESZ-18).
+    expect(keys).toHaveLength(79);
+    expect(CAPABILITY_INSET_FORMS.filter((form) => form.rendition !== undefined)).toHaveLength(10);
   });
 
   it('nennt nur Fähigkeiten aus Kapitel 4', () => {
@@ -108,7 +109,7 @@ describe('CAPABILITY_INSET_FORMS', () => {
   it('zählt die drei Behandlungen', () => {
     const count = (treatment: string): number =>
       CAPABILITY_INSET_FORMS.filter((form) => form.treatment === treatment).length;
-    expect([count('flush'), count('reduced'), count('reshaped')]).toEqual([28, 44, 5]);
+    expect([count('flush'), count('reduced'), count('reshaped')]).toEqual([29, 45, 5]);
   });
 
   it('findet eine Fassung über Fähigkeit, Körperform und Variante, und keine ohne Messung', () => {

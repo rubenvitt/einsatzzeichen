@@ -295,6 +295,8 @@ describe('semantische Zeichenbeschreibungen', () => {
       // ESZ-143: die Drohnenwinkel aus C.1.13 und C.1.14.
       'formation-chevron-18mm-over-notched-line',
       'formation-chevron-18mm',
+      // ESZ-18: Wellen über der Raute aus C.1.15.
+      'formation-two-high-waves-diamond',
     ]);
     expect(TECHNICAL_BODY_MARK_LABELS as Record<string, string>).toMatchObject({
       'formation-solid-cap-3mm': 'Schwarze Formationskappe, 3 mm hoch',
@@ -321,6 +323,7 @@ describe('semantische Zeichenbeschreibungen', () => {
       'formation-chevron-18mm-over-notched-line':
         'Gefüllter Winkel, 18 mm breit, über einer Linie mit Kerbe',
       'formation-chevron-18mm': 'Gefüllter Winkel, 18 mm breit, mittig in der Formation',
+      'formation-two-high-waves-diamond': 'Zwei hohe Wellen über einer Raute in der Formation',
     });
   });
 

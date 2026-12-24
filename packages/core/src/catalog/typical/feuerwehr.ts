@@ -10,9 +10,9 @@ import type { TypicalSymbol } from './types.js';
  * Kreisbrandmeister (D.4.2), Einsatzleiter (D.3.2, Farbe Führung). Ebenso nicht die Beispiele
  * aus Anhang C, die noch ohne Rezept sind, aber eine Referenzdatei haben und damit später in
  * RECIPES gehören: Kommandowagen (C.2.1), ELW 1 und 2 (C.2.2, C.2.3), Wechselladerfahrzeug
- * (C.2.19), GW-L1 und GW-L2 (C.2.21, C.2.22), Fachzug (C.1.5), Fachdienst Brandschutz (C.1.6),
+ * (C.2.19), GW-L1 und GW-L2 (C.2.21, C.2.22). Fachzug (C.1.5), Fachdienst Brandschutz (C.1.6),
  * ABC-Erkundungsgruppe (C.1.9), Gefahrstoffzug (C.1.11), Analytische Task Force (C.1.12) und
- * Tauchergruppe (C.1.15).
+ * Tauchergruppe (C.1.15) sind seit ESZ-18 Rezepte und stehen im DV-102-Teil des Katalogs.
  */
 
 /** Landfahrzeug der Feuerwehr nach dem Muster C.2.4 bis C.2.13: Marke randbündig, Kürzel oben links. */

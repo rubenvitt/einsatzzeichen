@@ -25,7 +25,7 @@ const fingerprintCases = recipeEntries.filter(([, recipe]) =>
   !referenceLacksComparableShape(recipe.referenceAsset));
 
 describe('specKey() über den Rezeptbestand', () => {
-  it('trägt für 291 Rezepte 291 verschiedene Schlüssel — keine Kollision', () => {
+  it('trägt für 297 Rezepte 297 verschiedene Schlüssel — keine Kollision', () => {
     // 242 bis LFH-786, dazu die 37 Anhang-C-Fixtures, C.1.4, die acht aus Kapitel 5.1 und
     // C.1.13/C.1.14 (ESZ-143). C.2.24#alternative ist nicht darunter: sie
     // ergäbe dieselbe Spec und damit denselben Schlüssel wie C.2.20#alternative.
@@ -37,20 +37,22 @@ describe('specKey() über den Rezeptbestand', () => {
     const collisions = [...byKey.values()].filter((sections) => sections.length > 1);
 
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(recipeEntries).toHaveLength(291);
-    expect(byKey.size).toBe(291);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(recipeEntries).toHaveLength(297);
+    expect(byKey.size).toBe(297);
     expect(collisions).toEqual([]);
   });
 });
 
 describe('combinationProvenance()', () => {
-  it('führt genau 291 verbatim-Fixtures: alle Rezepte mit vergleichbarer Form und die Leitstelle', () => {
+  it('führt genau 297 verbatim-Fixtures: alle Rezepte mit vergleichbarer Form und die Leitstelle', () => {
     // 241 bis LFH-786; alle 37 Anhang-C-Referenzen führen eine vergleichbare Körperform, einzig
     // G.1.5 bleibt weiterhin ohne. Die acht aus Kapitel 5.1 (ESZ-117) und C.1.13/C.1.14
     // (ESZ-143) führen alle eine. Dazu der vermessene Ort D.2.5 (ESZ-136).
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(fingerprintCases).toHaveLength(290);
-    expect(verbatimFixtures()).toHaveLength(291);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(fingerprintCases).toHaveLength(296);
+    expect(verbatimFixtures()).toHaveLength(297);
     expect(verbatimFixtures()).toEqual([...fingerprintCases.map(([section]) => section), 'D.2.5']);
   });
 
@@ -152,7 +154,8 @@ describe('verbatimTableSource() — Generator der core-Tabellen (LFH-581, ESZ-13
         return [specKey(recipe.spec), fixture, recipe.referenceAsset];
       });
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(rowsOf(bodyHullPart)).toHaveLength(291);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(rowsOf(bodyHullPart)).toHaveLength(297);
     expect(rowsOf(bodyHullPart)).toEqual(expected);
   });
 

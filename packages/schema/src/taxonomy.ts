@@ -389,6 +389,8 @@ export const TECHNICAL_BODY_MARK_IDS = Object.freeze([
   // ESZ-143: die Drohnenwinkel aus C.1.13 und C.1.14, je an ihrem Original vermessen.
   'formation-chevron-18mm-over-notched-line',
   'formation-chevron-18mm',
+  // ESZ-18: Wellen und Raute der Tauchergruppe C.1.15, am Original vermessen.
+  'formation-two-high-waves-diamond',
 ] as const);
 
 export type TechnicalBodyMarkId = (typeof TECHNICAL_BODY_MARK_IDS)[number];

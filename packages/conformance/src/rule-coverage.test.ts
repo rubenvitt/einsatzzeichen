@@ -276,9 +276,10 @@ describe('generativeReach (echter Bestand)', () => {
     // inverted-hull-track (C.2.31). C.1.8 teilt seine Signatur mit C.1.1. Keine der sechs liegt
     // außerhalb der Reichweite; sie bleiben auch mit acht Organisationen (LFH-586) gültig.
     // Seit dem 2. Oktober 2026 85 statt 77: die acht Signaturen, die bis dahin außerhalb lagen,
-    // sind jetzt für sich allein gültig. ESZ-117 bringt acht eigene Signaturen (93).
-    expect(reach.referenced).toBe(93);
-    expect(reach.reachOnly).toBe(11052 - 93);
+    // sind jetzt für sich allein gültig. ESZ-117 bringt acht eigene Signaturen (93). ESZ-18 bringt
+    // mit den sechs C.1-Rezepten eine neue Signatur (94).
+    expect(reach.referenced).toBe(94);
+    expect(reach.reachOnly).toBe(11052 - 94);
     // Bis zum 2. Oktober 2026 waren acht Rezeptsignaturen für sich allein nicht gültig: die
     // farbigen Kreisverträge brauchten ihre Körpermarke, die Personen mit Verwaltungsstufe ihre
     // Funktionsrolle, das eingesenkte Wasserfahrzeug seine Beschriftung. Seit dem Ableiten zeichnet
@@ -287,11 +288,12 @@ describe('generativeReach (echter Bestand)', () => {
     // `bodyMarks` = 88 Fähigkeiten + technische Marken; LFH-786 ergänzt mit `track-chevron-top`
     // (Drohnenwinkel der Löschdrohne C.2.31) genau eine technische Marke, die Leitstelle D.2.5
     // (2. Oktober 2026) mit `circle-solid-cap-4mm` eine weitere, daher 134. ESZ-143 ergänzt die
-    // Drohnenwinkel aus C.1.13 und C.1.14: 136. `functionRole` = 25
+    // Drohnenwinkel aus C.1.13 und C.1.14: 136. ESZ-18 ergänzt die Wellen über der Raute aus
+    // C.1.15: 137. `functionRole` = 25
     // Rollen aus Anhang D und die Führungskraft ohne Kürzel (ESZ-116).
     expect(reach.notEnumerated.map((axis) => [axis.id, axis.size])).toEqual([
       ['capabilities', 88],
-      ['bodyMarks', 136],
+      ['bodyMarks', 137],
       ['functionRole', 26],
       ['designation', Number.POSITIVE_INFINITY],
     ]);

@@ -31,9 +31,10 @@ describe('drawingForManifestEntry', () => {
     result: drawingForManifestEntry(entry),
   }));
 
-  it('zeichnet alle 596 Manifestzeilen, jede mit viewBox und Inhalt', () => {
+  it('zeichnet alle 602 Manifestzeilen, jede mit viewBox und Inhalt', () => {
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(results).toHaveLength(596);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(results).toHaveLength(602);
     for (const { key, result } of results) {
       expect(result.drawing.viewBox, `ohne viewBox: ${key}`).toBeDefined();
       expect(result.drawing.children.length, `leere Zeichnung: ${key}`).toBeGreaterThan(0);

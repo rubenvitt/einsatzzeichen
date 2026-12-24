@@ -957,6 +957,13 @@ export const BODY_MARK_BLOCKS: readonly BlockEntry[] = Object.freeze([
     ['C.1.14'],
     `${ANHANG_C_BODY_MARKS_DIR}/formation.ts`,
   ),
+  bodyMark(
+    'formation-two-high-waves-diamond',
+    '156–157',
+    'C.1.15: zwei Wellen, 1,5 mm hoch, von 4 mm links bis 4 mm rechts der Mitte, Täler 3 und 5,5 mm über der Körpermitte, darunter eine Raute mit halber Diagonale 4 mm, 2,5 mm unter der Körpermitte. Maße an der Referenz abgelesen.',
+    ['C.1.15'],
+    `${ANHANG_C_BODY_MARKS_DIR}/formation.ts`,
+  ),
 ]);
 
 const FUNCTION_ROLES_FILE = 'core/src/geometry/function-roles.ts';
