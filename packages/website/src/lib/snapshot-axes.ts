@@ -49,7 +49,8 @@ export function coverageAxes(): CoverageAxis[] {
       value: complete.length,
       of: axes.length,
       detail:
-        `${rules.total} Validierungsregeln (Testfall je Regel durch core-Test erzwungen)` +
+        `${rules.total} Validierungsregeln der SymbolSpec und ${rules.freestanding} der ` +
+        'freistehenden Zeichen (Testfall je Regel durch core-Test erzwungen)' +
         (gaps.length === 0
           ? ''
           : `; Achsen mit Lücke: ${gaps
