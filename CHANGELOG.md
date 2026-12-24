@@ -1,3 +1,24 @@
+## [7.4.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.3.0...v7.4.0) (2026-12-24)
+
+### Core
+
+- **Reihenfolge von Körpermarken und Fähigkeiten:** `compose()` ordnet `bodyMarks` und `capabilities` jetzt vor dem Zeichnen nach dem Bausteinregister (erst Fähigkeiten, dann technische Marken). Die Reihenfolge in der Spec spielt damit keine Rolle mehr. Zwei Specs mit gleichem `specKey` erzeugen byte-gleiche SVGs, einschließlich Kindreihenfolge und `<desc>`.
+- **Elf Rezepte mit geänderter Ausgabe:** D.3.10, F.1.4, F.1.12#alternative, F.1.15#alternative, F.2.3#alternative, F.2.5#alternative, F.3.2 sowie I.1.5 bis I.1.8 zeichnen ihre Kinder in anderer Reihenfolge und beschreiben ihre Marken in anderer Reihenfolge. Die gezeichnete Fläche bleibt gleich. Wer SVG-Ausgaben dieser Rezepte als Snapshot oder per Hash vergleicht, muss die Referenzen aktualisieren.
+- **Mehrere Boxfähigkeiten:** Sie stehen nebeneinander, in Registerreihenfolge.
+- **Fassungen der Fachaufgaben:** Neu ist `renditionChoices(sign, task)`. Es nennt die Zweitfassungen einer gewählten Fachaufgabe mit Namen (`BODY_MARK_RENDITION_LABELS`) und Befund.
+- **Transportpfeile in 5.8.8.12–14:** Sie werden jetzt aus der allgemeinen Pfeilgeometrie 5.2 gezeichnet und nicht mehr als eigene Einzelgeometrie. Das Bild ist bis auf die Kantenglättung gleich (höchstens 3/255 an höchstens zwei Pixeln je Größe). Maße und Rücksprünge bleiben wie vermessen.
+
+### Website
+
+- **Baukasten:** Im Expertenteil gibt es den neuen Abschnitt „Fassung der Fachaufgaben“. Jede Fassung hat eine Vorschau, und die Kopfzeile nennt eine gewählte Fassung.
+- **Fix:** Entfernte man eine Fachaufgabe mit gewählter Fassung, blieb die Fassung stehen. Die Regel `body-mark-rendition-not-measured` lehnte die Spec dann ab, und das Zeichen fiel auf „Vereinfacht“ zurück. Die Fassung wird jetzt mit entfernt.
+- **Regelabdeckung:** Die Achse „Regelabdeckung“ nennt jetzt zusätzlich die 11 Regeln der freistehenden Zeichen. Bisher zeigte sie nur die 55 Validierungsregeln der SymbolSpec.
+
+### CLI
+
+- **`coverage`:** Der Befehl weist die 11 Regeln der freistehenden Zeichen getrennt von den 55 SymbolSpec-Regeln aus. `validationRuleCoverage()` liefert dafür zusätzlich `freestanding`, und `total` behält seine Bedeutung.
+- **`provenance:table` und `visual-proof`:** Beide Befehle laufen nur noch in der Repository-Wurzel. Die CLI prüft vorab `pnpm-workspace.yaml` und `packages/core/package.json` (Paketname `@einsatzzeichen/core`). Andernfalls bricht sie mit Exit-Code 1 und einer Meldung ab, ohne Dateien anzulegen. Zuvor entstand bei Aufruf des veröffentlichten Programms `einsatzzeichen` außerhalb des Repositorys ein fremder Ordnerbaum.
+
 ## [7.3.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.2.0...v7.3.0) (2026-12-23)
 
 ### Katalog
