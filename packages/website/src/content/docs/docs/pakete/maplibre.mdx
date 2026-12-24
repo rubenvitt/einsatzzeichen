@@ -77,7 +77,7 @@ addSymbolImage(map, 'ez-e-1-1-fein', drawing, { size: 24, minStrokeWidthPx: null
 MapLibre setzt die **Mitte des Bildes** auf den Ort. Bei den meisten Zeichen ist das die Mitte des
 Zeichens. Ein Hinweis „?“ oder „!“ links neben Person oder Verband macht die Zeichenfläche aber
 36 statt 32 mm breit; die Grundfläche liegt dann bei x 4…36, ihre Mitte 2 mm rechts der Bildmitte.
-Seit 7.4 bekommt das Bild deshalb auf der kürzeren Seite einen durchsichtigen Rand, sodass die
+Seit 7.5 bekommt das Bild deshalb auf der kürzeren Seite einen durchsichtigen Rand, sodass die
 Mitte der Grundfläche in der Bildmitte liegt (`anchor: 'base-area'`, die Vorgabe). Das wirkt mit
 jeder `icon-anchor`-Einstellung und braucht keinen Ausdruck je Feature.
 
@@ -89,7 +89,7 @@ addSymbolImage(map, 'ez-person-vermutet', { kind: 'person', states: ['suspected-
 
 `size` bleibt die Breite der Zeichnung ohne Rand; der Rand kommt hinzu und wird auf ganze
 Gerätepixel gerundet. Zeichen, deren Grundfläche die ganze Fläche ist, bleiben unverändert. Wer
-das Bild wie bis 7.3 ohne Rand braucht (Mitte der ganzen Fläche), setzt `anchor: 'canvas'`. Wo die
+das Bild wie bis 7.4 ohne Rand braucht (Mitte der ganzen Fläche), setzt `anchor: 'canvas'`. Wo die
 Grundfläche liegt, sagen `drawing.baseArea` und `anchorOf(drawing)` aus `core`.
 
 ## Beispiel

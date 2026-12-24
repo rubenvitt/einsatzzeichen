@@ -362,12 +362,12 @@ const HINT_DRAWING: Drawing = {
 };
 
 describe('Anker an der Grundfläche (ESZ-106)', () => {
-  it('setzt ohne Option die Grundfläche in die Bildmitte (Vorgabe seit 7.4)', () => {
+  it('setzt ohne Option die Grundfläche in die Bildmitte (Vorgabe seit 7.5)', () => {
     const image = createStyleImage(HINT_DRAWING, { size: 36, createCanvas: columnCanvas });
     expect([image.width, image.height]).toEqual([40, 32]);
   });
 
-  it("lässt das Bild mit anchor: 'canvas' wie bis 7.3", () => {
+  it("lässt das Bild mit anchor: 'canvas' wie bis 7.4", () => {
     const image = createStyleImage(HINT_DRAWING, { size: 36, anchor: 'canvas', createCanvas: columnCanvas });
     expect([image.width, image.height]).toEqual([36, 32]);
     expect(columns(image, 16)).toEqual(Array.from({ length: 36 }, (_, x) => x + 1));

@@ -69,12 +69,12 @@ export interface SymbolImageOptions {
    * Welcher Punkt des Zeichens in der Bildmitte liegt (ESZ-106). MapLibre setzt die Bildmitte
    * auf den Ort (`icon-anchor: center`), bei `bottom`/`top` die Mitte der Unter- bzw. Oberkante.
    *
-   * - `'base-area'` (Vorgabe seit 7.4): die Mitte der Grundfläche (`anchorOf` in core). Das Bild
+   * - `'base-area'` (Vorgabe seit 7.5): die Mitte der Grundfläche (`anchorOf` in core). Das Bild
    *   bekommt dazu auf der kürzeren Seite einen durchsichtigen Rand. Zeichen, deren Grundfläche die ganze Fläche ist,
    *   bleiben unverändert; ein Hinweis „?“/„!“ an Person oder Verband (36 × 32 mm, Grundfläche
    *   x 4…36) wird um 4 mm rechts breiter. `size` bleibt die Breite der Zeichnung ohne Rand; der
    *   Rand wird auf ganze Gerätepixel gerundet (Abweichung höchstens ½ Gerätepixel).
-   * - `'canvas'` (wie bis 7.3): die Mitte der ganzen Zeichenfläche, ohne Rand.
+   * - `'canvas'` (wie bis 7.4): die Mitte der ganzen Zeichenfläche, ohne Rand.
    */
   readonly anchor?: 'canvas' | 'base-area';
 }

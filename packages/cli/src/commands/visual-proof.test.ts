@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   linkSync,
   mkdtempSync,
@@ -123,6 +124,19 @@ function fixtureDirectory(): string {
 function temporaryDirectory(prefix: string): string {
   const directory = mkdtempSync(join(tmpdir(), prefix));
   temporaryDirectories.push(directory);
+  return directory;
+}
+
+/** Arbeitsverzeichnis mit den Merkmalen der Repository-Wurzel, sonst bricht die CLI ab (ESZ-111). */
+function repositoryRootDirectory(prefix: string): string {
+  const directory = temporaryDirectory(prefix);
+  writeFileSync(join(directory, 'pnpm-workspace.yaml'), 'packages:\n  - "packages/*"\n', 'utf8');
+  mkdirSync(join(directory, 'packages', 'core'), { recursive: true });
+  writeFileSync(
+    join(directory, 'packages', 'core', 'package.json'),
+    JSON.stringify({ name: '@einsatzzeichen/core' }),
+    'utf8',
+  );
   return directory;
 }
 
@@ -428,7 +442,7 @@ describe('Anhang-G-Visual-Proof', () => {
 
   it('gibt den deterministischen Quellen-Set-Digest im echten CLI-Lauf aus', () => {
     const referenceRoot = fixtureDirectory();
-    const workingDirectory = temporaryDirectory('anhang-g-proof-cli-');
+    const workingDirectory = repositoryRootDirectory('anhang-g-proof-cli-');
     const result = runVisualProofCli(
       workingDirectory,
       referenceRoot,
@@ -443,7 +457,7 @@ describe('Anhang-G-Visual-Proof', () => {
     'folgt keinem %s-Symlink aus dem erlaubten Outputbaum',
     (position) => {
       const referenceRoot = fixtureDirectory();
-      const workingDirectory = temporaryDirectory(`anhang-g-proof-${position}-`);
+      const workingDirectory = repositoryRootDirectory(`anhang-g-proof-${position}-`);
       const externalDirectory = temporaryDirectory(`anhang-g-proof-external-${position}-`);
       const outDirectory = join(workingDirectory, 'out');
       mkdirSync(outDirectory);
@@ -463,13 +477,14 @@ describe('Anhang-G-Visual-Proof', () => {
       const result = runVisualProofCli(workingDirectory, referenceRoot, outputFile);
 
       expect(result.status, result.stderr).not.toBe(0);
+      expect(result.stderr).not.toContain('läuft nur in der Wurzel');
       expect(readFileSync(externalTarget, 'utf8')).toBe('unverändert');
     },
   );
 
   it('folgt keinem finalen Target-Symlink auf ein externes Sentinel', () => {
     const referenceRoot = fixtureDirectory();
-    const workingDirectory = temporaryDirectory('anhang-g-proof-target-symlink-');
+    const workingDirectory = repositoryRootDirectory('anhang-g-proof-target-symlink-');
     const externalDirectory = temporaryDirectory('anhang-g-proof-target-external-');
     const proofDirectory = join(workingDirectory, 'out', 'lfh-421');
     mkdirSync(proofDirectory, { recursive: true });
@@ -484,12 +499,13 @@ describe('Anhang-G-Visual-Proof', () => {
     );
 
     expect(result.status, result.stderr).not.toBe(0);
+    expect(result.stderr).not.toContain('läuft nur in der Wurzel');
     expect(readFileSync(externalTarget, 'utf8')).toBe('unverändert');
   });
 
   it('überschreibt keinen extern mehrfach verlinkten Ziel-Inode', () => {
     const referenceRoot = fixtureDirectory();
-    const workingDirectory = temporaryDirectory('anhang-g-proof-target-hardlink-');
+    const workingDirectory = repositoryRootDirectory('anhang-g-proof-target-hardlink-');
     const externalDirectory = temporaryDirectory('anhang-g-proof-hardlink-external-');
     const proofDirectory = join(workingDirectory, 'out', 'lfh-421');
     mkdirSync(proofDirectory, { recursive: true });
@@ -504,7 +520,20 @@ describe('Anhang-G-Visual-Proof', () => {
     );
 
     expect(result.status, result.stderr).not.toBe(0);
+    expect(result.stderr).not.toContain('läuft nur in der Wurzel');
     expect(readFileSync(externalTarget, 'utf8')).toBe('unverändert');
+  });
+
+  it('bricht außerhalb der Repository-Wurzel ab und legt nichts an (ESZ-111)', () => {
+    const referenceRoot = fixtureDirectory();
+    const workingDirectory = temporaryDirectory('anhang-g-proof-fremd-');
+
+    const result = runVisualProofCli(workingDirectory, referenceRoot, 'out/lfh-421/proof.png');
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('visual-proof läuft nur in der Wurzel des Repositorys');
+    expect(result.stderr).toContain('pnpm-workspace.yaml');
+    expect(existsSync(join(workingDirectory, 'out'))).toBe(false);
   });
 
   it('verweigert Ausgaben außerhalb des ignorierten Proofverzeichnisses', () => {

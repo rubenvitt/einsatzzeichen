@@ -7,6 +7,7 @@ import type {
 } from '@einsatzzeichen/schema';
 import type { BoundsMm } from '../bounds.js';
 import { CAPABILITY_UNSCALED_FIT, capabilityInsetForm } from '../blocks/capability-inset.js';
+import { inRegisterOrder } from '../mark-order.js';
 import { bodyRegion } from './body-region.js';
 import { fitPictograms } from './fit-pictogram.js';
 import { noteDerivation } from './record.js';
@@ -34,15 +35,15 @@ function inBodyCapabilities(spec: SymbolSpec): CapabilityId[] {
 }
 
 /**
- * Die Körpermarken, die `compose()` zeichnet: `bodyMarks` und dahinter die Fähigkeiten mit
- * vermessener Körperfassung, ohne Dublette. `undefined`, wenn es keine gibt — so bleibt der
- * Kontext jeder vermessenen Komposition unverändert.
+ * Die Körpermarken, die `compose()` zeichnet: `bodyMarks` und die Fähigkeiten mit vermessener
+ * Körperfassung, ohne Dublette, zusammen in Registerreihenfolge (ESZ-103). `undefined`, wenn es
+ * keine gibt — so bleibt der Kontext jeder vermessenen Komposition unverändert.
  */
 export function composedBodyMarks(spec: SymbolSpec): readonly BodyMarkId[] | undefined {
   const own = spec.bodyMarks ?? [];
   const moved = inBodyCapabilities(spec).filter((id) => !own.includes(id));
   if (moved.length === 0) return spec.bodyMarks;
-  return [...own, ...moved];
+  return inRegisterOrder([...own, ...moved]);
 }
 
 /**

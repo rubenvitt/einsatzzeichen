@@ -5,6 +5,7 @@ import {
   type CatalogPictogramDefinition,
   type PictogramContrastPair,
 } from '../catalog-definition.js';
+import { anchoredMovementDrawing } from '../../parametric.js';
 import { CATALOG_TEXT_FONT_WEIGHT, textSizeForCapHeightMm } from '../../../render/text-policy.js';
 
 /**
@@ -51,10 +52,6 @@ function round(value: number): number {
 
 function personLine(x1: number, y1: number, x2: number, y2: number): Primitive {
   return { type: 'line', role: 'pictogram', x1, y1, x2, y2, style: { ...PERSON_STROKE } };
-}
-
-function personPolyline(points: readonly Point[]): Primitive {
-  return { type: 'polyline', role: 'pictogram', points, closed: false, style: { ...PERSON_STROKE } };
 }
 
 /** Raute um den Mittelpunkt (16 | cy) mit halber Diagonale `half`. */
@@ -165,23 +162,20 @@ function wave(valleyY: number): Primitive {
   return { type: 'path', role: 'pictogram', d: wavePath(valleyY), style: { ...PERSON_STROKE } };
 }
 
-/**
- * Transportpfeil unter der hochgerückten Raute: Schaft y = 27 mm ab x = 3, Spitze (tipX | 27),
- * Kopfarme 4 mm zurück und 4 mm seitlich.
- */
-function transportArrow(tipX: number): readonly Primitive[] {
-  return [
-    personLine(3, 27, 30, 27),
-    personPolyline([
-      [round(tipX - 4), 23],
-      [tipX, 27],
-      [round(tipX - 4), 31],
-    ]),
-  ];
-}
+/** Hochgerückte Raute der Transportzeichen: Mittelpunkt (16 | 14), Hülle 3…29 × 1…27. */
+const TRANSPORT_DIAMOND_CENTER_Y = 14;
+const transportDiamond = (): Primitive => diamond(TRANSPORT_DIAMOND_CENTER_Y, 13);
 
-/** Hochgerückte Raute der Transportzeichen: Mittelpunkt (16 | 14). */
-const transportDiamond = (): Primitive => diamond(14, 13);
+/**
+ * Transportpfeil unter der hochgerückten Raute: 5.8.8.12 zeigt 5.2.2 (Beginn einer Maßnahme),
+ * 5.8.8.13 5.2.3 (gerichtete Bewegung) und 5.8.8.14 5.2.5 (Ende einer Bewegung). Gezeichnet mit
+ * der Pfeilgeometrie aus 5.2 auf dem Verlauf, den die Raute vorgibt (`anchoredMovementPath`:
+ * Waagerechte y 27 durch die untere Ecke, von x 3 bis 30), statt mit eigenen Maßen.
+ */
+function transportArrow(movement: 'start-of-action' | 'directed-movement' | 'end-of-movement'): readonly Primitive[] {
+  const hull = { minX: 3, minY: TRANSPORT_DIAMOND_CENTER_Y - 13, maxX: 29, maxY: TRANSPORT_DIAMOND_CENTER_Y + 13 };
+  return anchoredMovementDrawing(movement, 'person', hull, 'body-bottom', { width: 32, height: 32 }).children;
+}
 
 export const PERSON_STATES = deepFreeze([
   defineState({
@@ -309,8 +303,8 @@ export const PERSON_STATES = deepFreeze([
     referenceAsset: '5.8.8.12_Person zu transportieren.svg',
     box: { xMm: 3, yMm: 1, widthMm: 27, heightMm: 30 },
     contrastPairs: PERSON_CONTRAST,
-    // Transportpfeil mit Startbalken bei x = 3 (y = 23 … 31 mm).
-    primitives: [transportDiamond(), ...transportArrow(30), personLine(3, 23, 3, 31)],
+    // 5.2.2: Querstrich bei x = 3 (y = 23 … 31 mm), Spitze bei x = 30.
+    primitives: [transportDiamond(), ...transportArrow('start-of-action')],
   }),
   defineState({
     section: '5.8.8.13',
@@ -319,7 +313,7 @@ export const PERSON_STATES = deepFreeze([
     referenceAsset: '5.8.8.13_Transport einer Person.svg',
     box: { xMm: 3, yMm: 1, widthMm: 27, heightMm: 30 },
     contrastPairs: PERSON_CONTRAST,
-    primitives: [transportDiamond(), ...transportArrow(30)],
+    primitives: [transportDiamond(), ...transportArrow('directed-movement')],
   }),
   defineState({
     section: '5.8.8.14',
@@ -328,8 +322,8 @@ export const PERSON_STATES = deepFreeze([
     referenceAsset: '5.8.8.14_Person transportiert.svg',
     box: { xMm: 3, yMm: 1, widthMm: 27, heightMm: 30 },
     contrastPairs: PERSON_CONTRAST,
-    // Pfeilspitze 0,1 mm vor dem Zielbalken bei x = 30 (y = 23 … 31 mm).
-    primitives: [transportDiamond(), ...transportArrow(29.9), personLine(30, 23, 30, 31)],
+    // 5.2.5: Querstrich bei x = 30 (y = 23 … 31 mm), Spitze 0,1 mm davor.
+    primitives: [transportDiamond(), ...transportArrow('end-of-movement')],
   }),
   defineState({
     section: '5.8.8.15',

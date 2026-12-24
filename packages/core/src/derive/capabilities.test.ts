@@ -12,6 +12,7 @@ import {
   capabilityInsetForm,
 } from '../blocks/capability-inset.js';
 import { drawSymbol } from '../default-ports.js';
+import { renderSvg } from '../render/svg.js';
 import { pictogram } from '../geometry/pictograms/index.js';
 import { unionBounds } from './affine.js';
 import { CAPABILITY_FIT_MAX_SCALE } from './fit-pictogram.js';
@@ -182,10 +183,11 @@ describe('Mehrere Boxfähigkeiten', () => {
     const spec: SymbolSpec = { kind: 'formation', organization: 'feuerwehr', strength: 'staffel', capabilities: ['foam-agent', 'service-water'] };
     const drawing = drawSymbol(spec);
     const group = groupOf(spec);
-    // Zwei Primitive wie die Einzeldarstellungen: ein Polyzug (Schaummittel) und ein Pfad.
-    expect(group.children.map((child) => child.type).sort()).toEqual(['path', 'polyline']);
-    const [foam, water] = group.children.map((child) => boundsOfMm(child));
-    expect(foam!.maxX).toBeLessThan(water!.minX);
+    // Zwei Primitive wie die Einzeldarstellungen: ein Pfad (Löschwasser) und ein Polyzug
+    // (Schaummittel), in Registerreihenfolge (ESZ-103): Löschwasser steht im Register vorn.
+    expect(group.children.map((child) => child.type)).toEqual(['path', 'polyline']);
+    const [water, foam] = group.children.map((child) => boundsOfMm(child));
+    expect(water!.maxX).toBeLessThan(foam!.minX);
     const kFoam = (foam!.maxX - foam!.minX) / 16;
     const kWater = (water!.maxX - water!.minX) / 30;
     expect(kFoam).toBeCloseTo(kWater, 3);
@@ -195,5 +197,12 @@ describe('Mehrere Boxfähigkeiten', () => {
       basis: 'constructed',
       from: 'Teilung des Innenfelds',
     });
+  });
+
+  it('stellt sie in Registerreihenfolge, gleich in welcher Reihenfolge die Spec sie nennt (ESZ-103)', () => {
+    const base: SymbolSpec = { kind: 'formation', organization: 'feuerwehr', strength: 'staffel' };
+    const forward = renderSvg(drawSymbol({ ...base, capabilities: ['foam-agent', 'service-water'] }), { size: 64 });
+    const reversed = renderSvg(drawSymbol({ ...base, capabilities: ['service-water', 'foam-agent'] }), { size: 64 });
+    expect(reversed).toBe(forward);
   });
 });

@@ -23,7 +23,7 @@ Grundfläche.
   `anchorOf(drawing)` (Mitte der Grundfläche). Eine Grundfläche außerhalb der ViewBox wirft.
 - **maplibre:** Option `anchor: 'canvas' | 'base-area'` an `createStyleImage`/`addSymbolImage`,
   Vorgabe `'base-area'` (Rubens Wahl: sofort richtig für alle). `'canvas'` behält das Bild wie bis
-  7.3. Folge der Vorgabe: Zeichen mit abweichender Grundfläche liefern ein breiteres Bild (Hinweis
+  7.4. Folge der Vorgabe: Zeichen mit abweichender Grundfläche liefern ein breiteres Bild (Hinweis
   an Person/Verband 40 statt 36 bei `size: 36`); alle übrigen bleiben gleich. `'base-area'` legt
   einen durchsichtigen Rand an die kürzere Seite, sodass die Grundflächenmitte in der Bildmitte
   liegt. Gerechnet in Gerätepixeln: der Anker
@@ -36,7 +36,7 @@ Grundfläche.
 
 ## Offen
 
-- Lifeline Hub nutzt `@einsatzzeichen/maplibre`; mit der Vorgabe genügt dort das Update auf 7.4,
+- Lifeline Hub nutzt `@einsatzzeichen/maplibre`; mit der Vorgabe genügt dort das Update auf 7.5,
   ein Umbau ist nicht nötig. Wer im Hub die Bildbreite fest annimmt, muss sie aus dem Bild lesen.
 - Die Befehlsstelle (D.1.1, 32 × 46 mm) und Zeichen mit Fuß tragen kein `baseArea`; ob ihr
   Kartenpunkt anders liegt (Fußpunkt), ist nicht Teil dieser Entscheidung.

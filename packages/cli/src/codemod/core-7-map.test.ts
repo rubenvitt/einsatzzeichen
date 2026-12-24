@@ -72,7 +72,10 @@ describe('Tabelle des Codemods für 7.0 (ESZ-151)', () => {
     'CommonName',
     'CommonNameField',
     'Naming',
-    // ESZ-106 (7.4): Grundfläche als Kartenanker
+    // ESZ-113 (7.4): Fassungen der Fachaufgaben
+    'BODY_MARK_RENDITION_LABELS',
+    'renditionChoices',
+    // ESZ-106 (7.5): Grundfläche als Kartenanker
     'anchorOf',
     'baseAreaOf',
     'DrawingArea',

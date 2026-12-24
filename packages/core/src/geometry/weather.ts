@@ -45,9 +45,10 @@ import {
  * - Regen: ein Strich der Regenspur aus 5.8.7.5, 15° geneigt, über die volle Bandhöhe.
  * - Hagel: das Korn aus 5.8.7.6 mit r 2 → 1,5 mm, die Spur darunter und darüber bis an die
  *   Bandkanten.
- * - Gewitter: der ganze Blitz aus 5.8.7.7, von 18 mm auf die Bandhöhe 6 mm verkleinert, also auf
- *   1/3. Die Kopfarme werden dabei rund 1 mm kurz. Ob das so bleiben soll, muss der Eigentümer
- *   bestätigen.
+ * - Gewitter: der ganze Blitz aus 5.8.7.7, von 18 mm auf 9 mm verkleinert, also auf 1/2, über
+ *   y 22 bis 31. Er ist die einzige Marke, die das Band verlässt: Auf Bandhöhe (1/3) wurden die
+ *   Kopfarme rund 1 mm kurz und der Pfeilkopf verlief auf der Karte. Mit 1/2 nutzt er den Raum
+ *   unter der Wolke (Unterkante y 21) bis 1 mm an den Rand. Entschieden am 24.12.2026 (ESZ-104).
  *
  * Welche Kombinationen gelten, steht als Datum in `WEATHER_CLOUD_PRECIPITATION`. `classifyWeather`
  * liest es, und `weatherDrawing` zeichnet nur, was es zulässt.
@@ -56,6 +57,9 @@ import {
 /** Die Vorlage, in der Entscheidung und Übertragung festgehalten sind. */
 const DECISION_REF = 'docs/decisions/2026-09-28-lfh-565-kapitel-5-8-bausteine.md §10';
 const DECIDED_ON = '2026-09-29';
+/** Die Größe des Blitzes an der Wolke ist eigens entschieden (ESZ-104). */
+const LIGHTNING_DECISION_REF = 'docs/decisions/2026-12-24-esz-104-blitz-an-der-wolke.md';
+const LIGHTNING_DECIDED_ON = '2026-12-24';
 
 /** Anhebung der Wolke über dem Niederschlag: Fläche oben 25,512 statt 34,016 pt. */
 const CLOUD_RAISE_MM = 3;
@@ -66,6 +70,12 @@ const CLOUD_MARK_CENTER_Y_MM = 26;
 const CLOUD_MARK_HEIGHT_MM = 2 * CLOUD_FLAKE_RADIUS_MM;
 /** Hagelkorn an der Wolke: r 2 mm aus 5.8.7.6, verkleinert wie die Flocke (4 → 3 mm). */
 const CLOUD_HAIL_RADIUS_MM = 2 * (CLOUD_FLAKE_RADIUS_MM / 4);
+/**
+ * Blitz an der Wolke: halbe Höhe des Blitzes aus 5.8.7.7 (18 → 9 mm), von y 22 bis 31. Oben 1 mm
+ * Luft zur Wolke (Unterkante y 21), unten 1 mm zum Rand des 32-mm-Felds.
+ */
+const CLOUD_LIGHTNING_HEIGHT_MM = 9;
+const CLOUD_LIGHTNING_CENTER_Y_MM = 26.5;
 /** Teilung der Marken an der Wolke, mittig auf der senkrechten Zeichenmitte. */
 const CLOUD_MARK_PITCH_MM = 8;
 const CENTER_X_MM = 16;
@@ -137,7 +147,15 @@ export const WEATHER_CLOUD_PRECIPITATION: WeatherCloudPrecipitationRules = Objec
     },
     'weather-rainy': decided('with-intensity', `Regen (5.8.7.5) ${TRANSFERRED_LIKE_SNOW}`),
     'weather-hailing': decided('with-intensity', `Hagel (5.8.7.6) ${TRANSFERRED_LIKE_SNOW}`),
-    'weather-thunderstorm': decided('with-intensity', `Gewitter (5.8.7.7) ${TRANSFERRED_LIKE_SNOW}`),
+    'weather-thunderstorm': {
+      status: 'decided',
+      value: 'with-intensity',
+      decision:
+        'Gewitter (5.8.7.7) wird an der Wolke wie der Schnee gebaut (Wolke 3 mm angehoben, eine bis vier Marken in 8-mm-Teilung), der Blitz aber auf 1/2 (9 mm, y 22 bis 31) statt auf Bandhöhe, damit der Pfeilkopf lesbar bleibt. Übertragen, nicht abgelesen.',
+      decidedOn: LIGHTNING_DECIDED_ON,
+      by: 'owner',
+      ref: LIGHTNING_DECISION_REF,
+    },
   } satisfies Record<WeatherPrecipitationId, GrammarFinding<'with-intensity'>>),
   limit: decided(2, 'Ein Wetterzeichen trägt höchstens die Wolke und einen Niederschlag.'),
   intensity: decided(
@@ -223,12 +241,12 @@ function singleValue(value: WeatherStateId): Drawing {
   return drawingOf(definition.title, definition.primitives);
 }
 
-/** Eine Marke je Stufe, Mitte auf (x | 26). Regen, Hagel und Gewitter sind übertragen. */
+/** Eine Marke je Stufe, Mitte auf (x | 26), der Blitz auf (x | 26,5). Regen, Hagel und Gewitter sind übertragen. */
 const MARK_AT_CLOUD: Readonly<Record<WeatherPrecipitationId, (x: number) => readonly Primitive[]>> = {
   'weather-snowing': (x) => snowflake(x, CLOUD_MARK_CENTER_Y_MM, CLOUD_FLAKE_RADIUS_MM),
   'weather-rainy': (x) => rainMark(x, CLOUD_MARK_CENTER_Y_MM, CLOUD_MARK_HEIGHT_MM),
   'weather-hailing': (x) => hailMark(x, CLOUD_MARK_CENTER_Y_MM, CLOUD_MARK_HEIGHT_MM, CLOUD_HAIL_RADIUS_MM),
-  'weather-thunderstorm': (x) => lightningMark(x, CLOUD_MARK_CENTER_Y_MM, CLOUD_MARK_HEIGHT_MM),
+  'weather-thunderstorm': (x) => lightningMark(x, CLOUD_LIGHTNING_CENTER_Y_MM, CLOUD_LIGHTNING_HEIGHT_MM),
 };
 
 function precipitationAtCloudDrawing(precipitation: WeatherPrecipitationId, intensity: WeatherIntensity): Drawing {
