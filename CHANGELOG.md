@@ -1,3 +1,10 @@
+## [7.4.1](https://github.com/rubenvitt/einsatzzeichen/compare/v7.4.0...v7.4.1) (2026-12-24)
+
+### Rendering
+
+- **Blitz an der Wetterwolke korrigiert:** Der Blitz aus Zeichen 5.8.7.7 war an der Wetterwolke zu stark verkleinert, nämlich auf das Band der kleinen Flocke (6 mm, ein Drittel der Höhe). Dadurch verlief der Pfeilkopf auf der Karte. Der Blitz hat jetzt die halbe Höhe (9 mm, von y 22 bis 31). Teilung und Strich bleiben unverändert.
+- Die Änderung betrifft das Paket `@einsatzzeichen/core`. Das Zeichen sieht dort etwas anders aus als in Version 7.4.0, weil der Blitz größer dargestellt wird.
+
 ## [7.4.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.3.0...v7.4.0) (2026-12-24)
 
 ### Core
