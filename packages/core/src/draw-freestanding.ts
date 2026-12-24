@@ -185,8 +185,10 @@ function drawingOf(spec: FreestandingSpec): Drawing {
  * - **Abgeleitet** → die Zeichnung trägt `derivations`: ein Wetterpaar ohne belegte Anordnung, eine
  *   Stärke außer dem Zug an 2.20, Regen, Hagel oder Gewitter an der Wolke (Eigentümerentscheide vom
  *   29.09. und 02.10.2026).
- * - **Verlauf, der nicht passt** (zu kurz, aus der Fläche ragend, zu spitzer Knick) → ein
- *   gewöhnliches `Error` aus der Zeichenfunktion.
+ * - **Verlauf, der nicht passt** (zu kurz, ein Stützpunkt auf seinem Vorgänger, aus der Fläche
+ *   ragend, zu spitzer Knick) → `CompositionError` aus der Zeichenfunktion, mit einer
+ *   Kompositionsregel `movement-path-…` oder `line-path-…` (ESZ-109), ebenso über `explainIssue`
+ *   erklärbar.
  *
  * Ohne `title` bleibt der Titel unbesetzt; die Beschreibung kommt aus `describeFreestandingSpec`,
  * wenn der Aufrufer keine setzt. Die Titel, die die Zeichenfunktionen selbst tragen (bei Pfeilen

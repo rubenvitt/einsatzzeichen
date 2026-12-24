@@ -91,12 +91,30 @@ describe('checkAnySpec', () => {
     }
   });
 
-  it('lässt einen Verlauf, der nicht passt, als gewöhnlichen Fehler fliegen', () => {
-    // Zu kurz für den Pfeilkopf: keine Regel und keine Lücke, sondern eine Eingabe, die die
-    // Zeichnung nicht tragen kann.
-    expect(() => checkAnySpec({ kind: 'movement', movement: 'directed-movement', path: { points: [[2, 16], [4, 16]] } })).toThrow(
-      /Verlauf ist 2\.000 mm lang/,
-    );
+  it('erklärt einen Verlauf, den die Zeichnung nicht trägt, als Kompositionsregel (ESZ-109)', () => {
+    // Bis ESZ-109 flog das als gewöhnlicher Fehler durch; eine Oberfläche mit freier
+    // Verlaufseingabe konnte es nicht erklären.
+    const cases: readonly (readonly [FreestandingSpec, string, RegExp])[] = [
+      [{ kind: 'movement', movement: 'directed-movement', path: { points: [[2, 16], [4, 16]] } }, 'movement-path-too-short', /2\.000 mm lang/],
+      [{ kind: 'movement', movement: 'directed-movement', path: { points: [[2, 16], [2, 16], [30, 16]] } }, 'movement-path-point-repeated', /Stützpunkt 1/],
+      [{ kind: 'movement', movement: 'directed-movement', path: { points: [[2, 16], [32, 16]] } }, 'movement-path-outside-canvas', /32 × 32 mm/],
+      [{ kind: 'movement', movement: 'direction-of-action', path: { points: [[2, 10], [28, 16], [2, 22]] } }, 'movement-path-bend-too-sharp', /spitzer als 45°/],
+      [{ kind: 'line', line: 'boundary-section', path: { points: [[1, 16], [5, 16]] } }, 'line-path-too-short', /zwei Striche und eine Lücke/],
+      [{ kind: 'line', line: 'fire-spread', path: { points: [[1, 16], [5, 16]] } }, 'line-path-too-short', /zu kurz/],
+      [{ kind: 'line', line: 'boundary-section', path: { points: [[1, 16], [24, 16], [24, 16], [47, 16]] } }, 'line-path-point-repeated', /Stützpunkt 2/],
+      [{ kind: 'line', line: 'boundary-section', path: { points: [[1, 16], [60, 16]] } }, 'line-path-outside-canvas', /48 × 32 mm/],
+    ];
+    for (const [spec, rule, message] of cases) {
+      const check = checkAnySpec(spec);
+      expect(check.ok, rule).toBe(false);
+      if (check.ok || check.reason !== 'rule') throw new Error(`${rule}: keine Regel`);
+      expect(check.issues.map((issue) => issue.rule), rule).toEqual([rule]);
+      const [issue] = check.issues;
+      expect(issue?.message, rule).toMatch(message);
+      expect(issue?.phase, rule).toBe('composition');
+      expect(issue?.field, rule).toBe('path');
+      expect(issue?.title.trim(), rule).not.toBe('');
+    }
   });
 });
 

@@ -254,27 +254,33 @@ describe('COMPOSITION_RULE_CATALOG gegen den Quelltext von compose.ts', () => {
 describe('FREESTANDING_RULE_CATALOG gegen FREESTANDING_RULE_IDS und validate-freestanding.ts', () => {
   /**
    * Dasselbe Gate wie für `RULE_CATALOG`, auf der Prüfstelle der freistehenden Zeichen
-   * (LFH-577): Katalog und Liste mengengleich, Auslösestellen je Kennung gegen `sites`.
+   * (LFH-577): die Prüfregeln des Katalogs und die Liste mengengleich, Auslösestellen je Kennung
+   * gegen `sites`. Die Kompositionsregeln über den Verlauf (ESZ-109) prüft der nächste Block.
    */
   const listed = new Set(FREESTANDING_RULE_IDS);
-  const cataloged = new Set(FREESTANDING_RULE_CATALOG.map((rule) => rule.id));
+  const specRules = FREESTANDING_RULE_CATALOG.filter((rule) => rule.phase === 'spec');
+  const cataloged = new Set(specRules.map((rule) => rule.id));
   const pushedIds = [...source('../validate-freestanding.ts').matchAll(/rule: '([a-z0-9-]+)'/g)]
     .map((match) => match[1] as string);
 
-  it('ist mengengleich mit FREESTANDING_RULE_IDS, alphabetisch', () => {
+  it('ist alphabetisch und frei von Dubletten', () => {
+    const ids = FREESTANDING_RULE_CATALOG.map((rule) => rule.id);
+    expect(ids).toEqual([...new Set(ids)].sort());
+  });
+
+  it('führt in der Prüfphase genau FREESTANDING_RULE_IDS', () => {
     expect([...cataloged].filter((id) => !listed.has(id)).sort()).toEqual([]);
     expect([...listed].filter((id) => !cataloged.has(id)).sort()).toEqual([]);
-    expect(FREESTANDING_RULE_CATALOG.map((rule) => rule.id)).toEqual([...cataloged].sort());
   });
 
   it('zählt die Auslösestellen je Kennung gegen das Feld sites', () => {
     const perId = new Map<string, number>();
     for (const id of pushedIds) perId.set(id, (perId.get(id) ?? 0) + 1);
     expect(Object.fromEntries([...perId].sort())).toEqual(
-      Object.fromEntries(FREESTANDING_RULE_CATALOG.map((rule) => [rule.id, rule.sites]).sort()),
+      Object.fromEntries(specRules.map((rule) => [rule.id, rule.sites]).sort()),
     );
     // Die Stärkenregel greift in beide Richtungen: fehlt an 2.20, steht an einer anderen Linie.
-    expect(FREESTANDING_RULE_CATALOG.filter((rule) => rule.sites > 1).map((rule) => rule.id)).toEqual([
+    expect(specRules.filter((rule) => rule.sites > 1).map((rule) => rule.id)).toEqual([
       'line-strength-mismatch',
     ]);
   });
@@ -283,37 +289,112 @@ describe('FREESTANDING_RULE_CATALOG gegen FREESTANDING_RULE_IDS und validate-fre
     const others = new Set([...RULE_CATALOG, ...COMPOSITION_RULE_CATALOG].map((rule) => rule.id));
     // Der doppelte Wetterwert und ein Zustand außerhalb von `STATE_IDS` (ESZ-157) sind
     // Datenhygiene; die Referenz sagt darüber nichts.
-    expect(FREESTANDING_RULE_CATALOG.filter((rule) => rule.source === null).map((rule) => rule.id)).toEqual([
+    expect(specRules.filter((rule) => rule.source === null).map((rule) => rule.id)).toEqual([
       'state-unknown',
       'weather-value-duplicate',
     ]);
     for (const rule of FREESTANDING_RULE_CATALOG) {
-      expect(rule.phase, rule.id).toBe('spec');
       expect(rule.reasonSource, rule.id).toBe('core');
+      expect(RULE_DIMENSIONS, rule.id).toContain(rule.dimension);
+      expect(others.has(rule.id), rule.id).toBe(false);
+      expect(ruleCatalogEntry(rule.id), rule.id).toBe(rule);
       if (rule.source === null) continue;
       expect(rule.source.source, rule.id).toBe('babz-svg-2025');
       expect(rule.source.status, rule.id).toBe('derived');
       expect(rule.source.section?.trim(), rule.id).not.toBe('');
-      expect(RULE_DIMENSIONS, rule.id).toContain(rule.dimension);
-      expect(others.has(rule.id), rule.id).toBe(false);
-      expect(ruleCatalogEntry(rule.id), rule.id).toBe(rule);
     }
   });
 
   it('ordnet die Regeln den Dimensionen der freistehenden Zeichen zu', () => {
-    expect(FREESTANDING_RULE_CATALOG.map((rule) => [rule.id, rule.kind, rule.dimension])).toEqual([
-      ['animal-state-variant-not-available', 'systematik', 'animal'],
-      ['line-strength-mismatch', 'systematik', 'lines-and-boundaries'],
-      ['line-variant-not-available', 'systematik', 'lines-and-boundaries'],
-      ['pictogram-not-canonical', 'systematik', 'pictogram'],
-      ['pictogram-variant-not-available', 'systematik', 'pictogram'],
-      ['state-not-canonical', 'systematik', 'state'],
-      ['state-unknown', 'engine', 'state'],
-      ['state-variant-not-available', 'systematik', 'state'],
-      ['weather-intensity-without-precipitation', 'systematik', 'weather'],
-      ['weather-value-duplicate', 'engine', 'weather'],
-      ['weather-values-exceed-limit', 'systematik', 'weather'],
+    expect(FREESTANDING_RULE_CATALOG.map((rule) => [rule.id, rule.kind, rule.dimension, rule.phase])).toEqual([
+      ['animal-state-variant-not-available', 'systematik', 'animal', 'spec'],
+      ['line-path-outside-canvas', 'engine', 'lines-and-boundaries', 'composition'],
+      ['line-path-point-repeated', 'engine', 'lines-and-boundaries', 'composition'],
+      ['line-path-too-short', 'engine', 'lines-and-boundaries', 'composition'],
+      ['line-strength-mismatch', 'systematik', 'lines-and-boundaries', 'spec'],
+      ['line-variant-not-available', 'systematik', 'lines-and-boundaries', 'spec'],
+      ['movement-path-bend-too-sharp', 'engine', 'movement', 'composition'],
+      ['movement-path-outside-canvas', 'engine', 'movement', 'composition'],
+      ['movement-path-point-repeated', 'engine', 'movement', 'composition'],
+      ['movement-path-too-short', 'engine', 'movement', 'composition'],
+      ['pictogram-not-canonical', 'systematik', 'pictogram', 'spec'],
+      ['pictogram-variant-not-available', 'systematik', 'pictogram', 'spec'],
+      ['state-not-canonical', 'systematik', 'state', 'spec'],
+      ['state-unknown', 'engine', 'state', 'spec'],
+      ['state-variant-not-available', 'systematik', 'state', 'spec'],
+      ['weather-intensity-without-precipitation', 'systematik', 'weather', 'spec'],
+      ['weather-value-duplicate', 'engine', 'weather', 'spec'],
+      ['weather-values-exceed-limit', 'systematik', 'weather', 'spec'],
     ]);
+  });
+});
+
+describe('Kompositionsregeln der freistehenden Zeichen gegen den Quelltext von parametric.ts', () => {
+  /**
+   * Das Scan-Gate aus ESZ-109, nach dem Muster von `compose.ts` oben: Ein Verlauf, den die
+   * Zeichnung nicht tragen kann, wirft in `geometry/parametric.ts` einen `CompositionError`. Was
+   * Pfeile und Linien gleich trifft, steht dort als Template-Literal `${family}-path-…` mit den
+   * Familien aus `type PathFamily`; was nur eine Familie trifft, als Literal. Das Kreuzprodukt
+   * und die Literale müssen genau die Kompositionsregeln des Katalogs sein, und die Literale
+   * zählen ihre Stellen gegen `sites`. Eine neue Auslösestelle, ein umbenanntes Präfix oder eine
+   * vergessene Regel fällt hier auf.
+   */
+  const parametricSource = source('../geometry/parametric.ts');
+  const compositionRules = FREESTANDING_RULE_CATALOG.filter((rule) => rule.phase === 'composition');
+
+  const familyDeclaration = /type PathFamily = ((?:'[a-z]+' \| )*'[a-z]+');/.exec(parametricSource);
+  const families = [...(familyDeclaration?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map((match) => match[1] as string);
+  const templateSuffixes = [...parametricSource.matchAll(/rule: `\$\{family\}(-[a-z-]+)`/g)]
+    .map((match) => match[1] as string);
+  const literalIds = [...parametricSource.matchAll(/rule: '([a-z0-9-]+)'/g)].map((match) => match[1] as string);
+
+  it('liest zwei Familien, zwei gemeinsame Endungen und drei eigene Kennungen', () => {
+    expect(families).toEqual(['movement', 'line']);
+    expect(templateSuffixes.sort()).toEqual(['-path-outside-canvas', '-path-point-repeated']);
+    expect([...new Set(literalIds)].sort()).toEqual([
+      'line-path-too-short',
+      'movement-path-bend-too-sharp',
+      'movement-path-too-short',
+    ]);
+  });
+
+  it('führt genau das Kreuzprodukt und die eigenen Kennungen als Kompositionsregeln', () => {
+    const expected = [
+      ...families.flatMap((family) => templateSuffixes.map((suffix) => `${family}${suffix}`)),
+      ...new Set(literalIds),
+    ];
+    expect(compositionRules.map((rule) => rule.id)).toEqual(expected.sort());
+    for (const rule of compositionRules) {
+      expect(rule.kind, rule.id).toBe('engine');
+      expect(rule.reason, rule.id).not.toBeNull();
+      expect(rule.source, rule.id).toBeNull();
+      expect(rule.dimension, rule.id).toBe(rule.id.startsWith('movement-') ? 'movement' : 'lines-and-boundaries');
+      expect(FREESTANDING_RULE_IDS.includes(rule.id), rule.id).toBe(false);
+    }
+  });
+
+  it('zählt die Auslösestellen je Kennung gegen das Feld sites', () => {
+    // Eine Template-Stelle löst je Familie eine Kennung aus, also je Kennung eine Stelle.
+    const perId = new Map<string, number>();
+    for (const id of literalIds) perId.set(id, (perId.get(id) ?? 0) + 1);
+    for (const family of families) for (const suffix of templateSuffixes) perId.set(`${family}${suffix}`, 1);
+    expect(Object.fromEntries([...perId].sort())).toEqual(
+      Object.fromEntries(compositionRules.map((rule) => [rule.id, rule.sites]).sort()),
+    );
+    // Strich und Lücke (`layoutDashes`) und die Marken (`markedLine`) zählen getrennt.
+    expect(compositionRules.filter((rule) => rule.sites > 1).map((rule) => rule.id)).toEqual(['line-path-too-short']);
+  });
+
+  /**
+   * Die gewöhnlichen Fehler, die `parametric.ts` weiter wirft, sind keine Eingabe einer
+   * freistehenden Spec: weniger als zwei Stützpunkte und eine nicht endliche Zahl lehnt schon
+   * `parseAnySpec` ab, `resolvePathPoints` ist der öffentliche Baustein ohne Familie, `pointAt`
+   * ist eine innere Invariante, die Anbindung kann die Spec-Art nicht beschreiben, und Stärke und
+   * zweite Darstellung prüft `validateFreestandingSpec` vorher mit Regel. Wächst die Zahl, ist eine
+   * neue Auslösestelle ohne Regel entstanden.
+   */
+  it('lässt nur die benannten gewöhnlichen Fehler stehen', () => {
+    expect([...parametricSource.matchAll(/throw new Error\(/g)]).toHaveLength(8);
   });
 });
 
@@ -344,9 +425,10 @@ describe('Lücken je Dimension', () => {
    * Festgenagelt, damit die Aussage „Lücken je Dimension benannt" zählbar bleibt und nicht
    * unbemerkt schrumpft, wenn jemand eine Dimension aus der Union nimmt.
    */
-  it('zählt zwölf Lücken, davon vier ohne Abdeckung', () => {
+  it('zählt zwölf Lücken, davon drei ohne Abdeckung', () => {
     // Seit LFH-577 trägt `state` vier Regeln und ist nur noch teilweise offen. Mit der
-    // freistehenden Spec-Art tragen auch Linien, Wetter und Tierzustand Regeln; die Pfeile nicht.
+    // freistehenden Spec-Art tragen auch Linien, Wetter und Tierzustand Regeln, seit ESZ-109 auch
+    // die Pfeile (Kompositionsregeln über den Verlauf).
     // Seit dem 2. Oktober 2026 (Ableiten statt Messsperre) haben `organization` und
     // `administrative-level` keine eigene Regel mehr: die Sperren am 12-mm-Kreis, an der
     // reduzierten Hauskontur und an der Verwaltungsstufe sind entfallen. Auch `capabilities`
@@ -356,9 +438,9 @@ describe('Lücken je Dimension', () => {
     // Regel (`administrative-level-requires-carrier`) und ist nur noch teilweise offen.
     expect(RULE_DIMENSION_GAPS).toHaveLength(12);
     expect(RULE_DIMENSION_GAPS.filter((gap) => gap.coverage === 'none').map((g) => g.dimension))
-      .toEqual(['organization', 'unit-grouping', 'tendency', 'movement']);
+      .toEqual(['organization', 'unit-grouping', 'tendency']);
     expect(RULE_DIMENSION_GAPS.filter((gap) => gap.coverage === 'partial').map((g) => g.dimension))
-      .toEqual(['base-symbol', 'administrative-level', 'body-marks', 'capabilities', 'state', 'lines-and-boundaries', 'weather', 'animal']);
+      .toEqual(['base-symbol', 'administrative-level', 'body-marks', 'capabilities', 'state', 'movement', 'lines-and-boundaries', 'weather', 'animal']);
   });
 
   /**

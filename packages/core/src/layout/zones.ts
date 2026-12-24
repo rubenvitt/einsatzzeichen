@@ -673,7 +673,7 @@ function stateMarginZone(kind: SymbolKind, variant: BodyVariantId | undefined): 
  */
 const MOVEMENT_ANCHOR_GAP = notMeasured(
   'value',
-  'core/src/geometry/parametric.ts:560–586',
+  'core/src/geometry/parametric.ts:622–648',
   'Die Pfeile aus 5.2 sind in der Referenz freistehend gezeichnet, jeder in seiner eigenen ' +
     '32-mm-Fläche. An einem Körper zeigt sie nur der Personenzustand 5.8.8.12 bis 5.8.8.14: ' +
     'der Pfeil liegt auf der Waagerechten durch die untere Ecke einer 26-mm-Raute, die um 2 mm ' +

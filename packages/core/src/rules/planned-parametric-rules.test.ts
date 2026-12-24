@@ -3,7 +3,7 @@ import { FREESTANDING_RULE_IDS } from '../freestanding-rules.js';
 import { VALIDATION_RULE_IDS } from '../validation-rules.js';
 import { PLANNED_PARAMETRIC_RULES, RETIRED_PARAMETRIC_RULES } from './planned-parametric-rules.js';
 import { PLANNED_STATE_RULES } from './planned-state-rules.js';
-import { RULE_DIMENSION_GAPS, RULE_DIMENSIONS, ruleCatalogEntry } from './rule-catalog.js';
+import { FREESTANDING_RULE_CATALOG, RULE_DIMENSION_GAPS, RULE_DIMENSIONS, ruleCatalogEntry } from './rule-catalog.js';
 
 /**
  * Die vorgemerkten Regeln für Pfeile und Linien (LFH-566). Sie sind **nicht in Kraft**; dieser Test
@@ -47,11 +47,15 @@ describe('Vorgemerkte Regeln für 5.2 und Kapitel 2', () => {
     for (const rule of RETIRED_PARAMETRIC_RULES) expect(rule.reason.length, rule.id).toBeGreaterThan(40);
   });
 
-  it('gilt nur für Dimensionen, die der Katalog weiter als regellos führt', () => {
+  it('gilt nur für Dimensionen, die der Katalog ohne Prüfregel führt', () => {
+    // Seit ESZ-109 tragen die Pfeile Kompositionsregeln über ihren Verlauf und sind deshalb nur
+    // noch teilweise offen; eine Regel, die die Beschreibung prüft, haben sie weiter nicht.
     for (const rule of PLANNED_PARAMETRIC_RULES) {
       const gap = RULE_DIMENSION_GAPS.find((candidate) => candidate.dimension === rule.dimension);
-      expect(gap?.coverage, rule.id).toBe('none');
+      expect(gap?.coverage, rule.id).toBe('partial');
       expect(gap?.note, rule.id).toContain('PLANNED_PARAMETRIC_RULES');
+      const inForce = FREESTANDING_RULE_CATALOG.filter((entry) => entry.dimension === rule.dimension);
+      expect(inForce.filter((entry) => entry.phase !== 'composition').map((entry) => entry.id), rule.id).toEqual([]);
     }
   });
 });

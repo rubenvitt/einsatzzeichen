@@ -17,6 +17,7 @@ import type {
 import { boundsOfMm, strokeBoundsOfMm, type BoundsMm } from '../bounds.js';
 import { derivedAnchoredMovementPath, derivedBoundaryStrengthMarks } from '../derive/freestanding.js';
 import { NotMeasuredError } from '../not-measured.js';
+import { CompositionError } from '../composition-error.js';
 import {
   TEXT_CAP_HEIGHT_FRACTION,
   MINIMUM_TEXT_RENDER_PX,
@@ -289,8 +290,20 @@ const STRENGTH_MARK_RADIUS_MM = 1;
 const STRENGTH_MARK_PITCH_MM = 3;
 const STRENGTH_MARK_OFFSETS: Partial<Record<StrengthId, readonly number[]>> = { zug: [-1, 0, 1] };
 
-/** Löst einen Verlauf zu Stützpunkten auf. Wirft bei einem Verlauf ohne Länge. */
-export function resolvePathPoints(path: PathParameters): readonly Point[] {
+/**
+ * Die beiden Familien parametrischer Bausteine, nach denen die Verlaufsregeln heißen (ESZ-109):
+ * `movement` für die Pfeile aus 5.2, `line` für Linien und Grenzen aus Kapitel 2. Eine Regel, die
+ * beide trifft, steht als Template-Literal `${family}-path-…` da, wie `${rulePrefix}-too-wide` in
+ * `compose.ts`; `rule-catalog.test.ts` liest Familien und Endungen aus dieser Datei.
+ */
+type PathFamily = 'movement' | 'line';
+
+/**
+ * Stützpunkte ohne Prüfung auf doppelte Punkte. Wirft gewöhnlich bei weniger als zwei
+ * Stützpunkten und bei einer Zahl, die nicht endlich ist: beides ist ein Formfehler, den
+ * `parseAnySpec` schon beim Lesen ablehnt und den der Typ `PathParameters` nicht zulässt.
+ */
+function pathPointsOf(path: PathParameters): readonly Point[] {
   const points: readonly Point[] =
     'points' in path
       ? path.points
@@ -309,12 +322,45 @@ export function resolvePathPoints(path: PathParameters): readonly Point[] {
       throw new Error(`Stützpunkt ${point.join('/')} ist keine endliche Zahl.`);
     }
   }
+  return points;
+}
+
+/** Der erste Stützpunkt, der auf seinen Vorgänger fällt, oder `-1`. */
+function repeatedPointIndex(points: readonly Point[]): number {
   for (let i = 1; i < points.length; i++) {
     const [ax, ay] = points[i - 1] as Point;
     const [bx, by] = points[i] as Point;
-    if (Math.hypot(bx - ax, by - ay) === 0) {
-      throw new Error(`Stützpunkt ${i} fällt auf seinen Vorgänger; ein Abschnitt ohne Länge hat keine Richtung.`);
-    }
+    if (Math.hypot(bx - ax, by - ay) === 0) return i;
+  }
+  return -1;
+}
+
+function repeatedPointMessage(index: number): string {
+  return `Stützpunkt ${index} fällt auf seinen Vorgänger; ein Abschnitt ohne Länge hat keine Richtung.`;
+}
+
+/**
+ * Löst einen Verlauf zu Stützpunkten auf. Wirft ein gewöhnliches `Error` bei einem Verlauf ohne
+ * Länge; `movementDrawing` und `lineDrawing` melden denselben Fall als Regel
+ * (`movement-path-point-repeated`, `line-path-point-repeated`).
+ */
+export function resolvePathPoints(path: PathParameters): readonly Point[] {
+  const points = pathPointsOf(path);
+  const repeated = repeatedPointIndex(points);
+  if (repeated !== -1) throw new Error(repeatedPointMessage(repeated));
+  return points;
+}
+
+/**
+ * `resolvePathPoints` für die Zeichnung eines Pfeils oder einer Linie: ein Stützpunkt, der auf
+ * seinen Vorgänger fällt, ist hier eine Kompositionsregel (ESZ-109). Eine Oberfläche mit freier
+ * Verlaufseingabe trifft das bei jedem Doppelklick.
+ */
+function drawnPathPoints(family: PathFamily, path: PathParameters): readonly Point[] {
+  const points = pathPointsOf(path);
+  const repeated = repeatedPointIndex(points);
+  if (repeated !== -1) {
+    throw new CompositionError([{ rule: `${family}-path-point-repeated`, message: repeatedPointMessage(repeated) }]);
   }
   return points;
 }
@@ -406,16 +452,21 @@ function hullOf(primitives: readonly Primitive[]): BoundsMm {
 }
 
 function drawingOf(
+  family: PathFamily,
   title: string,
   children: readonly Primitive[],
   canvasMm: { readonly width: number; readonly height: number },
 ): Drawing {
   const hull = hullOf(children);
   if (hull.minX < 0 || hull.minY < 0 || hull.maxX > canvasMm.width || hull.maxY > canvasMm.height) {
-    throw new Error(
-      `${title}: der Verlauf ragt aus der Zeichenfläche ${canvasMm.width} × ${canvasMm.height} mm ` +
-        `(Hülle ${hull.minX.toFixed(3)}/${hull.minY.toFixed(3)}/${hull.maxX.toFixed(3)}/${hull.maxY.toFixed(3)}).`,
-    );
+    throw new CompositionError([
+      {
+        rule: `${family}-path-outside-canvas`,
+        message:
+          `${title}: der Verlauf ragt aus der Zeichenfläche ${canvasMm.width} × ${canvasMm.height} mm ` +
+          `(Hülle ${hull.minX.toFixed(3)}/${hull.minY.toFixed(3)}/${hull.maxX.toFixed(3)}/${hull.maxY.toFixed(3)}).`,
+      },
+    ]);
   }
   return { viewBox: { width: canvasMm.width, height: canvasMm.height }, children, title };
 }
@@ -452,9 +503,14 @@ function offsetPolyline(points: readonly Point[], offsetMm: number): readonly Po
     const cos = before[0] * after[0] + before[1] * after[1];
     const interiorDeg = 180 - (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
     if (interiorDeg < MIN_PARALLEL_KNICK_DEG) {
-      throw new Error(
-        `Der Knick bei ${x}|${y} ist mit ${interiorDeg.toFixed(1)}° spitzer als ${MIN_PARALLEL_KNICK_DEG}°; die Parallelen des Doppelschafts lassen sich dort nicht gehren.`,
-      );
+      // Nur der Doppelschaft von 5.2.1 läuft über diese Funktion; die Regel heißt deshalb nach
+      // den Pfeilen und nicht nach der Familie.
+      throw new CompositionError([
+        {
+          rule: 'movement-path-bend-too-sharp',
+          message: `Der Knick bei ${x}|${y} ist mit ${interiorDeg.toFixed(1)}° spitzer als ${MIN_PARALLEL_KNICK_DEG}°; die Parallelen des Doppelschafts lassen sich dort nicht gehren.`,
+        },
+      ]);
     }
     const scale = d / (1 + cos);
     return [x + (before[0] + after[0]) * scale, y + (before[1] + after[1]) * scale] as Point;
@@ -485,9 +541,12 @@ function ring(center: Point, radiusMm: number): Primitive {
  * Grundzeichen meldet sie als Lücke: welchen Verlauf ein angebundener Pfeil hat, bestimmt der
  * Körper (`anchoredMovementPath`), nicht der Nutzer.
  *
- * Wirft einen gewöhnlichen Fehler, wenn der Verlauf kürzer ist als seine Köpfe tief sind, wenn ein
- * Doppelschaft (5.2.1) einen zu spitzen Knick nehmen müsste oder wenn er aus der Zeichenfläche
- * ragt.
+ * Ein Verlauf, den die Zeichnung nicht tragen kann, ist eine Kompositionsregel (ESZ-109) und wirft
+ * einen `CompositionError`: kürzer, als seine Köpfe tief sind (`movement-path-too-short`), ein
+ * Stützpunkt auf seinem Vorgänger (`movement-path-point-repeated`), ein zu spitzer Knick am
+ * Doppelschaft von 5.2.1 (`movement-path-bend-too-sharp`), aus der Zeichenfläche ragend
+ * (`movement-path-outside-canvas`). Eine Anbindung an einen Körper bleibt ein gewöhnlicher Fehler:
+ * die freistehende Spec-Art kann sie nicht beschreiben.
  */
 export function movementDrawing(
   id: MovementId,
@@ -504,7 +563,7 @@ export function movementDrawing(
         'Den Verlauf an einem Grundzeichen bestimmt anchoredMovementPath aus dessen Hülle.',
     );
   }
-  return drawMovement(id, geometry.crossSection, resolvePathPoints(parameters.path), canvasMm);
+  return drawMovement(id, geometry.crossSection, drawnPathPoints('movement', parameters.path), canvasMm);
 }
 
 /** Zeichnet den Pfeil `id` mit dem Querschnitt `crossSection` auf den Stützpunkten `points`. */
@@ -519,9 +578,12 @@ function drawMovement(
   const length = pathLengthMm(points);
   const needed = heads * headDepthMm + headSetbackMm;
   if (length <= needed) {
-    throw new Error(
-      `${id}: der Verlauf ist ${length.toFixed(3)} mm lang, die Köpfe brauchen mehr als ${needed} mm.`,
-    );
+    throw new CompositionError([
+      {
+        rule: 'movement-path-too-short',
+        message: `${id}: der Verlauf ist ${length.toFixed(3)} mm lang, die Köpfe brauchen mehr als ${needed} mm.`,
+      },
+    ]);
   }
   const tipAt = length - headSetbackMm;
   const children: Primitive[] = shaftOffsetsMm.map((offset) =>
@@ -538,7 +600,7 @@ function drawMovement(
   const last = pointAt(points, length);
   if (end === 'bar-and-chevron') children.push(bar(last.point, last.direction, barLengthMm as number));
   if (end === 'ring-and-chevron') children.push(ring(last.point, ringRadiusMm as number));
-  return drawingOf(id, children, canvasMm);
+  return drawingOf('movement', id, children, canvasMm);
 }
 
 /**
@@ -637,9 +699,12 @@ export function layoutDashes(
   const { dashMm, gapMm } = crossSection;
   const gaps = Math.floor((lengthMm - dashMm) / (dashMm + gapMm) + 1e-9);
   if (gaps < 1) {
-    throw new Error(
-      `Der Verlauf ist ${lengthMm.toFixed(3)} mm lang; eine Grenze braucht mindestens ${2 * dashMm + gapMm} mm für zwei Striche und eine Lücke.`,
-    );
+    throw new CompositionError([
+      {
+        rule: 'line-path-too-short',
+        message: `Der Verlauf ist ${lengthMm.toFixed(3)} mm lang; eine Grenze braucht mindestens ${2 * dashMm + gapMm} mm für zwei Striche und eine Lücke.`,
+      },
+    ]);
   }
   const stretchedDash = (lengthMm - gaps * gapMm) / (gaps + 1);
   const dashes: (readonly [number, number])[] = [];
@@ -727,9 +792,12 @@ function markedLine(
   const anchors = layoutMarks(length, pitchMm);
   const minimum = mark.kind === 'dot-and-chevron' ? 2 : 1;
   if (anchors.length < minimum) {
-    throw new Error(
-      `${id}: der Verlauf ist mit ${length.toFixed(3)} mm zu kurz; er braucht Platz für ${minimum === 2 ? 'zwei Punkte und einen Pfeilkopf' : 'eine Marke'} (${(minimum - 1) * pitchMm + 2 * MARK_END_MARGIN_MM} mm).`,
-    );
+    throw new CompositionError([
+      {
+        rule: 'line-path-too-short',
+        message: `${id}: der Verlauf ist mit ${length.toFixed(3)} mm zu kurz; er braucht Platz für ${minimum === 2 ? 'zwei Punkte und einen Pfeilkopf' : 'eine Marke'} (${(minimum - 1) * pitchMm + 2 * MARK_END_MARGIN_MM} mm).`,
+      },
+    ]);
   }
   const children: Primitive[] = [polyline(points, color)];
   for (const s of anchors) {
@@ -764,8 +832,12 @@ function markedLine(
  * Verlauf umkehrt, setzt sie auf die andere Seite.
  *
  * Trupp, Staffel und Gruppe an 2.20 sind aus der Kopfzone übertragen (`derivedBoundaryStrengthMarks`).
- * Wirft einen gewöhnlichen Fehler für eine Stärke an der falschen Linie, eine zweite Darstellung außer an 2.14, einen zu kurzen Verlauf und
- * einen Verlauf, der aus der Zeichenfläche ragt.
+ * Ein Verlauf, den die Zeichnung nicht tragen kann, ist eine Kompositionsregel (ESZ-109) und wirft
+ * einen `CompositionError`: zu kurz für zwei Striche und eine Lücke oder für die Marken
+ * (`line-path-too-short`), ein Stützpunkt auf seinem Vorgänger (`line-path-point-repeated`), aus
+ * der Zeichenfläche ragend (`line-path-outside-canvas`). Eine Stärke an der falschen Linie und eine
+ * zweite Darstellung außer an 2.14 bleiben gewöhnliche Fehler: `drawFreestanding` lehnt beides
+ * vorher mit den Regeln aus `validateFreestandingSpec` ab.
  */
 export function lineDrawing(
   id: LineId,
@@ -784,12 +856,12 @@ export function lineDrawing(
   if (parameters.variant === 'alternative' && geometry.alternative === undefined) {
     throw new Error(`${id}: eine zweite Darstellung gibt es nur bei 2.14 Escape Route.`);
   }
-  const points = resolvePathPoints(parameters.path);
+  const points = drawnPathPoints('line', parameters.path);
   const crossSection =
     parameters.variant === 'alternative' && geometry.alternative !== undefined
       ? geometry.alternative
       : geometry.crossSection;
-  if (crossSection.kind === 'marked') return drawingOf(id, markedLine(id, points, crossSection), canvasMm);
+  if (crossSection.kind === 'marked') return drawingOf('line', id, markedLine(id, points, crossSection), canvasMm);
   const { gap } = crossSection;
   const { dashes, gapCenters } = layoutDashes(pathLengthMm(points), crossSection);
   const children: Primitive[] = dashes.map(([from, to]) => polyline(slicePath(points, from, to)));
@@ -801,5 +873,5 @@ export function lineDrawing(
       children.push(...strengthMarks(parameters.strength as StrengthId, point, direction));
     }
   }
-  return drawingOf(id, children, canvasMm);
+  return drawingOf('line', id, children, canvasMm);
 }

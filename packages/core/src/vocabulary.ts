@@ -298,9 +298,10 @@ function checkDrawing(draw: () => Drawing): SpecCheck {
  * Zeichen über `drawFreestanding`. Dieselben drei Ausgänge — Zeichnung, erklärte Regelverstöße
  * (`FREESTANDING_RULE_EXPLANATIONS`), Vermessungslücke mit Reichweite.
  *
- * Ein Verlauf, den die Zeichnung nicht tragen kann (zu kurz für Pfeilköpfe oder Striche, aus der
- * Zeichenfläche ragend, ein zu spitzer Knick am Doppelschaft), ist weder Regel noch Lücke: er
- * fliegt als gewöhnlicher Fehler weiter, wie jede Eingabe, die `checkSpec` nicht erklären kann.
+ * Ein Verlauf, den die Zeichnung nicht tragen kann (zu kurz für Pfeilköpfe oder Striche, ein
+ * Stützpunkt auf seinem Vorgänger, aus der Zeichenfläche ragend, ein zu spitzer Knick am
+ * Doppelschaft), kommt seit ESZ-109 als erklärter Regelverstoß zurück: die Kompositionsregeln
+ * `movement-path-…` und `line-path-…` aus `FREESTANDING_RULE_CATALOG`, mit `phase: 'composition'`.
  */
 export function checkAnySpec(spec: AnySpec, options?: FreestandingDrawOptions): SpecCheck {
   return isFreestandingSpec(spec)
@@ -561,8 +562,8 @@ export const FREESTANDING_VOCABULARY_FIELDS: { readonly [K in FreestandingKind]:
  *
  * Gefragt werden nur die Felder aus `FREESTANDING_VOCABULARY_FIELDS`: `kind` steht fest, Verlauf
  * und Zeichenfläche sind Zahlen. Ein Verlauf, den die Zeichnung für einen Kandidaten nicht tragen
- * kann (etwa zu kurz für den Pfeilkopf eines anderen Pfeils), ist weder Regel noch Lücke und
- * fliegt wie bei `checkAnySpec` als gewöhnlicher Fehler weiter (LFH-805).
+ * kann (etwa zu kurz für den Pfeilkopf eines anderen Pfeils), sperrt ihn wie bei `checkAnySpec`
+ * mit einer erklärten Kompositionsregel (ESZ-109).
  */
 export function freestandingVocabulary<
   S extends FreestandingSpec,

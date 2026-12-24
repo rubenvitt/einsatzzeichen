@@ -166,7 +166,7 @@ describe('ruleEvidenceCoverage (Regelsicht)', () => {
 
   // Seit LFH-568 (21.09.2026): „Eine Regel gilt als belegt, wenn ein Testfall sie auslöst." Die
   // Zahlen wachsen mit den Katalogen und schrumpfen nur, wenn eine Lücke einen Fall bekommt.
-  it('belegt 67 von 70 Regeln durch Auslösung; drei benannte Lücken, keine stille', () => {
+  it('belegt 76 von 79 Regeln durch Auslösung; drei benannte Lücken, keine stille', () => {
     // Seit LFH-577 zählen die sechs Regeln der freistehenden Zeichen mit
     // (`FREESTANDING_RULE_CATALOG`, Fälle in `FREESTANDING_RULE_EVIDENCE`).
     // Am 2. Oktober 2026 von 91 auf 62 Regeln (Ableiten statt Messsperre,
@@ -180,15 +180,17 @@ describe('ruleEvidenceCoverage (Regelsicht)', () => {
     // zwei an der neuen Dimension `pictogram`.
     // Am 18. Dezember 2026 auf 72: ein Zustand außerhalb von `STATE_IDS` ist an beiden Spec-Arten
     // eine Regel an `state` (`state-value-unknown`, `state-unknown`, ESZ-157).
+    // Am 23. Dezember 2026 auf 79: sieben Kompositionsregeln über den Verlauf von Pfeilen und
+    // Linien (ESZ-109), vier an `movement`, drei an `lines-and-boundaries`, alle belegt.
     const coverage = ruleEvidenceCoverage();
-    expect(coverage.total).toEqual({ total: 72, triggered: 69, gap: 3, untriggered: 0 });
+    expect(coverage.total).toEqual({ total: 79, triggered: 76, gap: 3, untriggered: 0 });
     expect(coverage.byPhase).toEqual({
       spec: { total: 66, triggered: 65, gap: 1, untriggered: 0 },
-      composition: { total: 6, triggered: 4, gap: 2, untriggered: 0 },
+      composition: { total: 13, triggered: 11, gap: 2, untriggered: 0 },
     });
     expect(coverage.byKind).toEqual({
       systematik: { total: 28, triggered: 28, gap: 0, untriggered: 0 },
-      engine: { total: 44, triggered: 41, gap: 3, untriggered: 0 },
+      engine: { total: 51, triggered: 48, gap: 3, untriggered: 0 },
     });
     expect(coverage.byDimension.map((entry) => [entry.dimension, entry.total, entry.triggered, entry.gap])).toEqual([
       ['body-variant', 5, 5, 0],
@@ -200,7 +202,8 @@ describe('ruleEvidenceCoverage (Regelsicht)', () => {
       ['body-marks', 1, 1, 0],
       ['function-role', 7, 4, 3],
       ['state', 9, 9, 0],
-      ['lines-and-boundaries', 2, 2, 0],
+      ['movement', 4, 4, 0],
+      ['lines-and-boundaries', 5, 5, 0],
       ['weather', 3, 3, 0],
       ['animal', 1, 1, 0],
       ['pictogram', 2, 2, 0],

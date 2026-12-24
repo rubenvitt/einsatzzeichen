@@ -1,4 +1,4 @@
-import { CompositionError, validateFreestandingSpec, validateSpec } from '@einsatzzeichen/core/exact';
+import { CompositionError, drawFreestanding, validateFreestandingSpec, validateSpec } from '@einsatzzeichen/core/exact';
 import type { FreestandingSpec, SymbolSpec } from '@einsatzzeichen/schema';
 import { administrativeHead } from '@einsatzzeichen/core/blocks';
 import { functionRole } from '@einsatzzeichen/core/blocks';
@@ -256,14 +256,24 @@ export const RULE_EVIDENCE_GAPS: readonly RuleEvidenceGap[] = Object.freeze([
 ]);
 
 /**
+ * Über welchen öffentlichen Weg ein Fall der freistehenden Zeichen seine Regel auslöst.
+ *
+ * - `'validateFreestandingSpec'` — die Prüfregeln, an der Beschreibung.
+ * - `'drawFreestanding'` — die Kompositionsregeln über den Verlauf (ESZ-109): der Fall besteht
+ *   `validateFreestandingSpec`, und erst die Zeichnung wirft einen `CompositionError`.
+ */
+export type FreestandingRuleEvidenceVia = 'validateFreestandingSpec' | 'drawFreestanding';
+
+/**
  * Ein Beleg für eine Regel der freistehenden Zeichen (LFH-577). Eine eigene Liste und kein Fall in
- * `RULE_EVIDENCE`: dessen Feld `spec` ist eine `SymbolSpec`, und Nutzer lesen es so. Der Weg ist
- * immer `validateFreestandingSpec`; `rule-evidence.test.ts` prüft zusätzlich, dass
- * `drawFreestanding` mit derselben Regel ablehnt.
+ * `RULE_EVIDENCE`: dessen Feld `spec` ist eine `SymbolSpec`, und Nutzer lesen es so.
+ * `rule-evidence.test.ts` prüft zusätzlich, dass `drawFreestanding` jeden Fall mit derselben Regel
+ * ablehnt, auch die Prüfregeln.
  */
 export interface FreestandingRuleEvidence {
   readonly rule: string;
   readonly spec: FreestandingSpec;
+  readonly via: FreestandingRuleEvidenceVia;
   /** Was der Fall zeigt und woher er stammt. */
   readonly note: string;
 }
@@ -271,19 +281,45 @@ export interface FreestandingRuleEvidence {
 const FT = 'validate-freestanding.test.ts';
 const LINE_PATH = { points: [[1, 16], [47, 16]] } as const;
 
-function freestandingEvidence(rule: string, spec: FreestandingSpec, note: string): FreestandingRuleEvidence {
-  return Object.freeze({ rule, spec, note });
+const PT = 'parametric.test.ts';
+
+function freestandingEvidence(
+  rule: string,
+  spec: FreestandingSpec,
+  note: string,
+  via: FreestandingRuleEvidenceVia = 'validateFreestandingSpec',
+): FreestandingRuleEvidence {
+  return Object.freeze({ rule, spec, via, note });
 }
 
 /**
  * Je Regel aus `FREESTANDING_RULE_CATALOG` genau ein Fall, alphabetisch. Keine Lücke: jede Regel
- * ist aus einer freistehenden Spec heraus auslösbar.
+ * ist aus einer freistehenden Spec heraus auslösbar, die Kompositionsregeln über den Verlauf
+ * (ESZ-109) über `drawFreestanding`.
  */
 export const FREESTANDING_RULE_EVIDENCE: readonly FreestandingRuleEvidence[] = Object.freeze([
   freestandingEvidence(
     'animal-state-variant-not-available',
     { kind: 'animal-state', state: 'sick-animal', variant: 'alternative' },
     `Zweite Darstellung am erkrankten Tier (${FT}).`,
+  ),
+  freestandingEvidence(
+    'line-path-outside-canvas',
+    { kind: 'line', line: 'boundary-section', path: { points: [[1, 16], [60, 16]] } },
+    `Grenze bis x 60 in der 48-mm-Fläche der Referenz (${PT}). Neu: Kompositionsregel, ESZ-109.`,
+    'drawFreestanding',
+  ),
+  freestandingEvidence(
+    'line-path-point-repeated',
+    { kind: 'line', line: 'boundary-section', path: { points: [[1, 16], [24, 16], [24, 16], [47, 16]] } },
+    `Doppelter Stützpunkt in der Mitte, wie ihn ein Doppelklick setzt (${PT}). Neu: Kompositionsregel, ESZ-109.`,
+    'drawFreestanding',
+  ),
+  freestandingEvidence(
+    'line-path-too-short',
+    { kind: 'line', line: 'boundary-section', path: { points: [[1, 16], [5, 16]] } },
+    `Grenze auf 4 mm, kürzer als zwei Striche und eine Lücke (${PT}). Neu: Kompositionsregel, ESZ-109.`,
+    'drawFreestanding',
   ),
   freestandingEvidence(
     'line-strength-mismatch',
@@ -294,6 +330,30 @@ export const FREESTANDING_RULE_EVIDENCE: readonly FreestandingRuleEvidence[] = O
     'line-variant-not-available',
     { kind: 'line', line: 'fire-spread', path: LINE_PATH, variant: 'alternative' },
     `Zweite Darstellung an der Brandausbreitung (${FT}).`,
+  ),
+  freestandingEvidence(
+    'movement-path-bend-too-sharp',
+    { kind: 'movement', movement: 'direction-of-action', path: { points: [[2, 10], [28, 16], [2, 22]] } },
+    `Einsatzrichtung mit Knick von rund 26° am Doppelschaft (${PT}). Neu: Kompositionsregel, ESZ-109.`,
+    'drawFreestanding',
+  ),
+  freestandingEvidence(
+    'movement-path-outside-canvas',
+    { kind: 'movement', movement: 'directed-movement', path: { points: [[2, 16], [32, 16]] } },
+    `Pfeil bis an den Rand der 32-mm-Fläche, die Gehrung der Spitze steht über (${PT}). Neu: Kompositionsregel, ESZ-109.`,
+    'drawFreestanding',
+  ),
+  freestandingEvidence(
+    'movement-path-point-repeated',
+    { kind: 'movement', movement: 'directed-movement', path: { points: [[2, 16], [2, 16], [30, 16]] } },
+    `Doppelter Anfangspunkt, wie ihn ein Doppelklick setzt (${PT}). Neu: Kompositionsregel, ESZ-109.`,
+    'drawFreestanding',
+  ),
+  freestandingEvidence(
+    'movement-path-too-short',
+    { kind: 'movement', movement: 'directed-movement', path: { points: [[2, 16], [4, 16]] } },
+    `Gerichtete Bewegung auf 2 mm, der Kopf ist 4 mm tief (${PT}). Neu: Kompositionsregel, ESZ-109.`,
+    'drawFreestanding',
   ),
   freestandingEvidence(
     'pictogram-not-canonical',
@@ -337,9 +397,24 @@ export const FREESTANDING_RULE_EVIDENCE: readonly FreestandingRuleEvidence[] = O
   ),
 ]);
 
-/** Führt einen Fall der freistehenden Zeichen aus und liefert alle gemeldeten Regelkennungen. */
+/**
+ * Führt einen Fall der freistehenden Zeichen über seinen Weg aus und liefert alle gemeldeten
+ * Regelkennungen. Bei `'drawFreestanding'` ist die Liste leer, wenn die Zeichnung gelingt; ein
+ * anderer Fehler als `CompositionError` wird weitergeworfen.
+ */
 export function freestandingRuleEvidenceTriggers(item: FreestandingRuleEvidence): readonly string[] {
-  return validateFreestandingSpec(item.spec).map((issue) => issue.rule);
+  switch (item.via) {
+    case 'validateFreestandingSpec':
+      return validateFreestandingSpec(item.spec).map((issue) => issue.rule);
+    case 'drawFreestanding':
+      try {
+        drawFreestanding(item.spec);
+        return [];
+      } catch (error) {
+        if (error instanceof CompositionError) return error.issues.map((issue) => issue.rule);
+        throw error;
+      }
+  }
 }
 
 /** Der Kontext, den `composeFromCatalog` an `validateSpec` übergibt — aus Katalogdaten, nicht erfunden. */
