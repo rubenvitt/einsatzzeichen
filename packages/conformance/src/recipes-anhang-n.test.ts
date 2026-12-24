@@ -179,7 +179,8 @@ describe('Anhang N — Fahrzeuge weiterer Träger', () => {
     // Anhang-C-Fixtures aus LFH-786, C.1.4 aus LFH-787, die acht Behälterzeichen aus ESZ-117 und
     // C.1.13/C.1.14 aus ESZ-143 erhöhen den Gesamtbestand; der N-Slice bleibt bei neun.
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(Object.keys(RECIPES)).toHaveLength(291);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(Object.keys(RECIPES)).toHaveLength(297);
     expect(Object.keys(RECIPES).filter((key) => key.startsWith('N.') && key.includes('#'))).toEqual([]);
   });
 

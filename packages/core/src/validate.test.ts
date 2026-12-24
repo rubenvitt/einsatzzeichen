@@ -1649,8 +1649,11 @@ describe('Boxfähigkeiten seit dem 2. Oktober 2026 (LFH-787 „AB“ umgekehrt)'
 describe('body-mark-rendition-not-measured (LFH-786)', () => {
   const rendition = (spec: SymbolSpec) => validateSpec(spec)
     .filter((issue) => issue.rule === 'body-mark-rendition-not-measured');
-  // Das erste Paar mit Fassung aus dem Register; die Familientabellen dürfen wachsen.
-  const measured = ANHANG_C_BODY_MARK_CONTEXTS.find((entry) => entry.rendition !== undefined);
+  // Das erste Paar mit Fassung aus dem Register, das nicht an der Formation steht: der Test überträgt
+  // die Fassung an die Formation. Die Familientabellen dürfen wachsen.
+  const measured = ANHANG_C_BODY_MARK_CONTEXTS.find(
+    (entry) => entry.rendition !== undefined && entry.kind !== 'formation',
+  );
   const mark = Object.keys(measured?.marks ?? {})[0] as BodyMarkId | undefined;
 
   it('lässt eine Kennung an ihrem Anhang-C-Paar und an jedem anderen Paar derselben Marke zu', () => {

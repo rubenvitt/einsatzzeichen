@@ -1,5 +1,13 @@
 import type { AnhangCContext, MarkTable } from './shared.js';
-import { c1Tongs, filledPolygon, polylineStroke, stroke } from './shared.js';
+import {
+  C1_SMALL_TONGS_HEAD,
+  c1Tongs,
+  filledPolygon,
+  polylineStroke,
+  stroke,
+} from './shared.js';
+import { DEFAULT_STROKE_WIDTH_MM, type Primitive } from '@einsatzzeichen/schema';
+import type { BoundsMm } from '../../bounds.js';
 import { technicalAssistanceMark } from './assistance-power.js';
 
 /** Formation ohne Variante (30 × 20 mm). */
@@ -144,8 +152,101 @@ const FORMATION_MARKS: MarkTable = {
       ]),
     ];
   },
+
+  /** C.1.15 Tauchergruppe einer Feuerwehr (ESZ-18), Maße an `formationTwoHighWavesDiamond`. */
+  'formation-two-high-waves-diamond': (bounds) => formationTwoHighWavesDiamond(bounds),
 };
+
+/**
+ * Zweite Fassung `tongs-only` an der Formation (ESZ-18): die C.1-Zange allein, ohne die
+ * Fachdienstteilung, die `cbrn-protection` in der Grundfassung der Formation mitbringt (F.1.2).
+ */
+const FORMATION_TONGS_ONLY_MARKS: MarkTable = {
+  /**
+   * C.1.11 Gefahrstoffzug: 4.1.1 CBRN-Schutz als Zange allein. Gemessen an
+   * `C.1.11_Gefahrstoffzug.svg`: Köpfe r 2,25 um (9,6781|12,0) / (22,3219|12,0), Kreuzung
+   * (16,0|15,4964), Schaftenden (9,5|22,0) / (22,5|22,0) — Mittellinie aus den Umrissecken
+   * (9,3232|21,8235) / (9,6767|22,1769). Das ist `c1Tongs(16, 15,5, 6,5)` wie in C.1.7, nur ohne
+   * Messstrich.
+   */
+  'cbrn-protection': (bounds) => {
+    const cx = (bounds.minX + bounds.maxX) / 2;
+    const cy = (bounds.minY + bounds.maxY) / 2;
+    return c1Tongs(cx, cy - 0.5, 6.5);
+  },
+};
+
+/**
+ * Zweite Fassung `raised-small-tongs` an der Formation (ESZ-18): die kleinere Zange 3 mm über der
+ * Körpermitte, damit unter ihr ein mittiger Lauf steht.
+ */
+const FORMATION_RAISED_SMALL_TONGS_MARKS: MarkTable = {
+  /**
+   * C.1.12 Analytische Task Force: 4.1.2 mit der kleinen Zange (`C1_SMALL_TONGS_HEAD`), Kreuzung
+   * (16,0|12,9975), Schaftenden (10,4997|18,5003) / (21,5|18,5) aus den Umrissecken
+   * (10,3229|18,3236) / (10,6764|18,677), also Reichweite 5,5. Der Messstrich läuft wie in
+   * C.1.7 von Körperecke zu Körperecke (Unterkante bei (1,8256|25,7499)). Darunter steht in der
+   * Referenz „ATF“ mit Grundlinie y 24,0 und Versalhöhe 4,8693; das trägt die Spec.
+   */
+  'cbrn-detection': (bounds) => {
+    const cx = (bounds.minX + bounds.maxX) / 2;
+    const cy = (bounds.minY + bounds.maxY) / 2;
+    return [
+      ...c1Tongs(cx, cy - 3, 5.5, C1_SMALL_TONGS_HEAD),
+      stroke(bounds.minX, bounds.maxY, bounds.maxX, bounds.minY),
+    ];
+  },
+};
+
+/**
+ * C.1.15 Tauchergruppe einer Feuerwehr (ESZ-18): zwei Wellen über einer Raute. Gemessen an
+ * `C.1.15_Tauchergruppe einer Feuerwehr.svg`; Striche als Umriss gespeichert, Mittellinie =
+ * Umrisskante ± 0,25 (an den Rautenkanten ± 0,3536).
+ *
+ * | Teil | Referenz (mm) | relativ zur Körpermitte (16\|16) |
+ * |---|---|---|
+ * | Wellen | Täler y 12,75…13,25 und 10,25…10,75 bei x 16; Scheitel 11,2497…11,7499 und 8,75…9,25 bei x 14 / 18; Enden x 11,95…20,05 | Täler cy − 3 und cy − 5,5, Höhe 1,5, von cx − 4 bis cx + 4 |
+ * | Raute | außen (11,6466…20,3538\|14,1463…22,8536), innen (12,3539…19,6465\|14,8537…22,1462) | Mitte (cx\|cy + 2,5), halbe Diagonale 4 |
+ *
+ * Nicht `formation-two-waves-diamond` (I.1.1 bis I.1.4): dort sind die Wellen 1 mm hoch und
+ * 2 mm voneinander entfernt, und die Raute sitzt anders. Der Unterschied ist im Rasterbild
+ * sichtbar (3,75 % Fläche); deshalb eine eigene Kennung.
+ */
+function formationTwoHighWavesDiamond(bounds: BoundsMm): Primitive[] {
+  const cx = (bounds.minX + bounds.maxX) / 2;
+  const cy = (bounds.minY + bounds.maxY) / 2;
+  const style = { fill: 'none', stroke: 'schwarz', strokeWidth: DEFAULT_STROKE_WIDTH_MM } as const;
+  const wave = (troughY: number): Primitive => {
+    const crestY = troughY - 1.5;
+    const halfWaves = [0, 2, 4, 6].map((offsetMm, index) => {
+      const handleX = cx - 4 + offsetMm + 1;
+      const fromY = index % 2 === 0 ? troughY : crestY;
+      const toY = index % 2 === 0 ? crestY : troughY;
+      return `C ${handleX} ${fromY} ${handleX} ${toY} ${handleX + 1} ${toY}`;
+    });
+    return { type: 'path', role: 'pictogram', d: `M ${cx - 4} ${troughY} ${halfWaves.join(' ')}`, style };
+  };
+  const dy = cy + 2.5;
+  return [
+    wave(cy - 3),
+    wave(cy - 5.5),
+    {
+      type: 'polyline',
+      role: 'pictogram',
+      closed: true,
+      points: [
+        [cx, dy - 4],
+        [cx + 4, dy],
+        [cx, dy + 4],
+        [cx - 4, dy],
+      ],
+      style,
+    },
+  ];
+}
 
 export const FORMATION_CONTEXTS: readonly AnhangCContext[] = [
   { kind: 'formation', marks: FORMATION_MARKS },
+  { kind: 'formation', rendition: 'tongs-only', marks: FORMATION_TONGS_ONLY_MARKS },
+  { kind: 'formation', rendition: 'raised-small-tongs', marks: FORMATION_RAISED_SMALL_TONGS_MARKS },
 ];

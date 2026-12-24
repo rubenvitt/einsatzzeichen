@@ -22,7 +22,8 @@ describe('provenance:table', () => {
     // C.1.13/C.1.14 aus ESZ-143 und aus ESZ-136 die Leitstelle D.2.5 sowie 19 Specs mit
     // Referenzdatei (17 Personenzustände, 2 Hinweise an der Gefahr).
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(result.rows).toBe(310);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(result.rows).toBe(316);
     expect(readFileSync(result.file, 'utf8')).toBe(verbatimTableSource());
   });
 });

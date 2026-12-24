@@ -53,7 +53,7 @@ import type { GRAMMAR_FIXTURES } from './recipes.js';
  *
  * ## Herkunft der Einträge
  *
- * Die Menge ist zur Laufzeit gezählt: 88 Einträge an 67 Fixtures (bis LFH-786 50 an 37). Sie ist
+ * Die Menge ist zur Laufzeit gezählt: 95 Einträge an 71 Fixtures (bis LFH-786 50 an 37). Sie ist
  * nicht per Textsuche geschätzt. Das betrifft vor allem I.2.1 bis I.2.3: sie teilen die Konstante
  * `I_2_TOP_LEFT_METRICS`, die eine Suche nach Zahlen nicht findet. Die Werte stehen hier
  * trotzdem als Literale. Nur so prüft das Gate eine Gleichheit und nicht die Fixture gegen sich
@@ -181,7 +181,18 @@ const C_INK =
   'Schwarzer Quellenlauf auf Feuerwehrrot statt der aus der Körperfüllung abgeleiteten Tinte. Das ' +
   'Drucktoken ist „schwarz wie die Quelle in Referenz und accessible-light und nur im Drucktheme ' +
   'weiß“: mit `schwarz` entstünde im Drucktheme (rot #666666) 3,657:1 gegen die Textschwelle.';
-const C_INK_AT = `${TAXONOMY}:575–581; ${RECIPES_FILE}:231–237`;
+const C_INK_AT = `${TAXONOMY}:575–581; ${RECIPES_FILE}:311–317`;
+
+const C_1_5_FZ =
+  'Der Lauf „FZ-“ steht links in der Formation: Tintenkanten x 2,6137…11,6804, Grundlinie y 18,0, ' +
+  '8 mm über der Unterkante, Versalhöhe 4,8694 wie der Normlauf. Der Anker 6 mm ab der linken ' +
+  'Körperkante ist aus dem Rasterabgleich gewählt (0,38 % Fläche) und am Formationsprofil als ' +
+  'vermessener Anker geführt (ESZ-18). ';
+const C_1_5_FZ_AT = `${RECIPES_FILE}:135–137; ${PROFILES}:288–296`;
+
+const C_1_12_ATF =
+  'Unter der kleinen Zange steht „ATF“ mittig auf Grundlinie y 24,0, 2 mm über der Unterkante, ' +
+  'Versalhöhe 4,8693 (ESZ-18).';
 
 const C_2_25_P =
   'Das „P“ steht zwischen den Klammern und ist das „P“ aus C.1.8, auf 0,5995 verkleinert: ' +
@@ -231,12 +242,21 @@ const I_5_ABOVE_LEFT_AT = `${I}:510; ${RECIPES_TEST}, Test „%s hält die gemes
  */
 export const NAMED_EXCEPTIONS: DeepReadonly<NamedException[]> = deepFreeze<NamedException[]>([
   // --- Anhang C (LFH-786): Läufe auf Feuerwehrrot, Anker des „P“ ------------------------------
-  exception('C.1.8', 'centerBaselineFromBodyBottomMm', 3, `${RECIPES_FILE}:154`,
+  exception('C.1.5', 'centerAnchorFromBodyLeftMm', 6, `${RECIPES_FILE}:147`,
+    C_1_5_FZ + 'Hier gilt der Anker.', `${C_1_5_FZ_AT}; ${TAXONOMY}:636–641`),
+  exception('C.1.5', 'centerBaselineFromBodyBottomMm', 8, `${RECIPES_FILE}:148`,
+    C_1_5_FZ + 'Hier gilt die Grundlinie.', `${C_1_5_FZ_AT}; ${TAXONOMY}:642–646`),
+  exception('C.1.5', 'inBodyInk', 'koerperlauf-kontrast', `${RECIPES_FILE}:149`, C_INK, C_INK_AT),
+  exception('C.1.6', 'inBodyInk', 'koerperlauf-kontrast', `${RECIPES_FILE}:163`, C_INK, C_INK_AT),
+  exception('C.1.8', 'centerBaselineFromBodyBottomMm', 3, `${RECIPES_FILE}:185`,
     'Schwarzes „P“ auf Grundlinie y 26,0 bei Körperunterkante 29,0 des Staffelkörpers, also 3 mm ' +
     'darüber. Am Fundort als Referenzablesung vermerkt.',
-    `${RECIPES_FILE}:153; ${TAXONOMY}:618–621`),
-  exception('C.1.8', 'inBodyInk', 'koerperlauf-kontrast', `${RECIPES_FILE}:154`, C_INK, C_INK_AT),
-  exception('C.1.10', 'inBodyInk', 'koerperlauf-kontrast', `${RECIPES_FILE}:168`, C_INK, C_INK_AT),
+    `${RECIPES_FILE}:184; ${TAXONOMY}:618–621`),
+  exception('C.1.8', 'inBodyInk', 'koerperlauf-kontrast', `${RECIPES_FILE}:185`, C_INK, C_INK_AT),
+  exception('C.1.10', 'inBodyInk', 'koerperlauf-kontrast', `${RECIPES_FILE}:210`, C_INK, C_INK_AT),
+  exception('C.1.12', 'centerBaselineFromBodyBottomMm', 2, `${RECIPES_FILE}:237`,
+    C_1_12_ATF, `${RECIPES_FILE}:226–227; ${TAXONOMY}:642–646`),
+  exception('C.1.12', 'inBodyInk', 'koerperlauf-kontrast', `${RECIPES_FILE}:237`, C_INK, C_INK_AT),
   exception('C.2.4', 'inBodyInk', 'koerperlauf-kontrast', `${C_FF}:34`, C_INK, C_INK_AT),
   exception('C.2.5', 'inBodyInk', 'koerperlauf-kontrast', `${C_FF}:34`, C_INK, C_INK_AT),
   exception('C.2.6', 'inBodyInk', 'koerperlauf-kontrast', `${C_FF}:34`, C_INK, C_INK_AT),

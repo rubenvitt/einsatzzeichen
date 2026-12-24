@@ -19,16 +19,17 @@ import type {
  * Gefragt war eine Regel für das Innenfeld: Skalierung, Umformung oder eigene Innenfeld-Fassung,
  * gemessen und nicht angenommen.
  *
- * **Die Messung.** Der Bestand kennt 77 Fassungen im Körper, von 28 Fähigkeiten an 15 Körperfassungen,
+ * **Die Messung.** Der Bestand kennt 79 Fassungen im Körper, von 28 Fähigkeiten an 15 Körperfassungen,
  * alle über `bodyMarks` gezeichnet und in Anhang C, D, F, G, H und I an der Referenz abgelesen.
- * Acht davon sind zweite Fassungen desselben Paars (`rendition`, LFH-786): Anhang C zeichnet
- * dieselbe Fähigkeit am selben Landfahrzeug in Haupt- und Alternativdarstellung verschieden.
+ * Zehn davon sind zweite Fassungen desselben Paars (`rendition`, LFH-786): Anhang C zeichnet
+ * dieselbe Fähigkeit am selben Landfahrzeug in Haupt- und Alternativdarstellung verschieden, und an
+ * der Formation die Zange allein (C.1.11) und die kleine, hochgesetzte Zange (C.1.12, ESZ-18).
  * Jede wird mit `measureCapabilityInset()` gegen ihre Einzeldarstellung vermessen;
  * `conformance/src/capability-inset-fixtures.test.ts` rechnet die Tabelle unten aus dem Motor nach.
  *
  * **Das Ergebnis.** Die Referenz setzt kein Piktogramm unverändert ein und skaliert keines mit
  * einem gemeinsamen Faktor. Jede Körperfassung ist eine eigene Zeichnung, in drei Arten:
- * randbündig umgeformt (`flush`, 28), annähernd gleichmäßig verkleinert (`reduced`, 44) oder
+ * randbündig umgeformt (`flush`, 29), annähernd gleichmäßig verkleinert (`reduced`, 45) oder
  * frei umgeformt (`reshaped`, 5). Gemeinsam ist allen nur die
  * Strichstärke 0,5 mm. Die Regel lautet deshalb: **eigene Innenfeld-Fassung je Paar aus Fähigkeit
  * und Körperform**, so wie `bodyMarks` sie heute schon führt. Was für Paare ohne Fassung gilt, steht in
@@ -99,9 +100,11 @@ export const CAPABILITY_INSET_FORMS: readonly CapabilityInsetForm[] = Object.fre
   form('care', 'vehicle-land', 'foot-band', 'flush', [1, 1], [0.62, 0.62], ['F.2.13', 'F.2.14', 'F.2.17']),
   form('catering', 'circle-12', 'foot-band', 'reduced', [0.42, 0.42], [0.42, 0.42], ['G.3.1']),
   form('catering', 'formation', 'foot-band', 'reduced', [0.42, 0.42], [0.42, 0.42], ['G.1.2', 'G.1.4', 'G.5', 'F.1.17']),
-  form('cbrn-detection', 'formation', undefined, 'flush', [1, 1], [0.9, 0.9], ['C.1.7']),
+  form('cbrn-detection', 'formation', undefined, 'flush', [1, 1], [0.9, 0.9], ['C.1.7', 'C.1.9']),
+  form('cbrn-detection', 'formation', undefined, 'flush', [1, 1], [0.9, 0.9], ['C.1.12'], [], 'raised-small-tongs'),
   form('cbrn-detection', 'vehicle-land', undefined, 'reduced', [0.46, 0.46], [0.46, 0.46], ['C.2.24']),
   form('cbrn-protection', 'formation', undefined, 'flush', [1.22, 1.22], [0.9, 0.9], ['F.1.2']),
+  form('cbrn-protection', 'formation', undefined, 'reduced', [0.7, 0.7], [0.55, 0.55], ['C.1.11'], [], 'tongs-only'),
   form('cbrn-protection', 'vehicle-land', undefined, 'reduced', [0.56, 0.56], [0.46, 0.46], ['C.2.20']),
   form('cbrn-protection', 'vehicle-land', undefined, 'reduced', [0.7, 0.7], [0.55, 0.55], ['C.2.20#alternative'], [], 'centered-large-tongs'),
   form('crane-lifting', 'vehicle-land', undefined, 'reduced', [0.41, 0.41], [0.47, 0.47], ['C.2.27']),
@@ -111,7 +114,7 @@ export const CAPABILITY_INSET_FORMS: readonly CapabilityInsetForm[] = Object.fre
   form('decontamination', 'vehicle-land', undefined, 'reduced', [0.7, 0.7], [0.56, 0.56], ['C.2.25#alternative'], [], 'centered-large-tongs'),
   form('drinking-water', 'formation', 'foot-band', 'reduced', [0.68, 0.68], [0.64, 0.64], ['G.2']),
   form('drinking-water', 'vehicle-land', 'foot-band', 'reduced', [0.39, 0.39], [0.45, 0.45], ['F.2.17']),
-  form('fire-fighting', 'formation', undefined, 'flush', [1.03, 1.03], [1, 1], ['C.1.1', 'C.1.2', 'C.1.3']),
+  form('fire-fighting', 'formation', undefined, 'flush', [1.03, 1.03], [1, 1], ['C.1.1', 'C.1.2', 'C.1.3', 'C.1.6']),
   form('fire-fighting', 'person', undefined, 'flush', [0.9, 0.9], [0.4, 0.4], ['D.3.7']),
   form('fire-fighting', 'trailer', undefined, 'flush', [0.93, 0.93], [1, 1], ['C.2.29']),
   form('fire-fighting', 'vehicle-land', undefined, 'flush', [1.03, 1.03], [1, 1], ['C.2.4', 'C.2.5', 'C.2.6', 'C.2.7', 'C.2.8', 'C.2.9', 'C.2.10', 'C.2.11', 'C.2.12', 'C.2.13']),
@@ -229,7 +232,7 @@ export const CAPABILITY_INSET_RULE: CapabilityInsetRule = Object.freeze({
     evidence: [
       source(
         GATE,
-        'Jeder Strich jeder der 77 Körperfassungen ist 0,5 mm breit, auch in C.1.7 und C.1.8, an denen LFH-587 dieselbe Beobachtung nannte. Die Fassung wird kleiner, der Strich nicht.',
+        'Jeder Strich jeder der 79 Körperfassungen ist 0,5 mm breit, auch in C.1.7 und C.1.8, an denen LFH-587 dieselbe Beobachtung nannte. Die Fassung wird kleiner, der Strich nicht.',
       ),
       asset(
         'C.2.18_Rüstwagen.svg',

@@ -132,6 +132,37 @@ export const RECIPES = {
       bodyMarks: ['fire-fighting'],
     },
   },
+  // ESZ-18: Zug mit dem Lauf „FZ-“ links in der Formation, ohne Marke. Grundlinie y 18,0 (8 mm über
+  // der Unterkante), Versalhöhe 4,8694; der Anker 6 ab der linken Körperkante steht als
+  // vermessener Anker am Formationsprofil (`layout/profiles.ts`).
+  'C.1.5': {
+    title: 'Fachzug',
+    referenceAsset: 'C.1.5_Fachzug.svg',
+    spec: {
+      kind: 'formation',
+      organization: 'feuerwehr',
+      strength: 'zug',
+      labels: {
+        center: 'FZ-',
+        centerAnchorFromBodyLeftMm: 6,
+        centerBaselineFromBodyBottomMm: 8,
+        inBodyInk: 'koerperlauf-kontrast',
+      },
+    },
+  },
+  // ESZ-18: Verband I (Balken über der Mitte), „FD“ oben links wie das Kürzel in Anhang F und die
+  // Löschmarke der Formation aus C.1.1 bis C.1.3. Rasterabgleich 0,20 % Fläche.
+  'C.1.6': {
+    title: 'Fachdienst Brandschutz',
+    referenceAsset: 'C.1.6_Fachdienst Brandschutz.svg',
+    spec: {
+      kind: 'formation',
+      organization: 'feuerwehr',
+      unitGrouping: 'verband-i',
+      bodyMarks: ['fire-fighting'],
+      labels: { topLeft: 'FD', inBodyInk: 'koerperlauf-kontrast' },
+    },
+  },
   'C.1.7': {
     title: 'CBRN-Erkundungstrupp',
     referenceAsset: 'C.1.7_CBRN-Erkundungstrupp.svg',
@@ -154,6 +185,17 @@ export const RECIPES = {
       labels: { center: 'P', centerBaselineFromBodyBottomMm: 3, inBodyInk: 'koerperlauf-kontrast' },
     },
   },
+  // ESZ-18: das Gruppen-Gegenstück zu C.1.7, dieselbe Zange mit Messstrich. Rasterabgleich 0,01 %.
+  'C.1.9': {
+    title: 'ABC-Erkundungsgruppe einer Feuerwehr',
+    referenceAsset: 'C.1.9_ABC-Erkundungsgruppe einer Feuerwehr.svg',
+    spec: {
+      kind: 'formation',
+      organization: 'feuerwehr',
+      strength: 'gruppe',
+      bodyMarks: ['cbrn-detection'],
+    },
+  },
   // ESZ-132: das Gegenstück zu C.1.8 mit „G“ (Gerät). Schwarzes „G“, Grundlinie y 23,0 bei
   // Körperunterkante 26,0, Versalhöhe 4,87 ohne Überhang — dieselbe Lage wie das „P“. Die Spec
   // nennt sie nicht: der Lauf steht ohne eigene Lage an der Marke (`geometry/body-mark-runs.ts`).
@@ -166,6 +208,33 @@ export const RECIPES = {
       strength: 'gruppe',
       bodyMarks: ['decontamination'],
       labels: { center: 'G', inBodyInk: 'koerperlauf-kontrast' },
+    },
+  },
+  // ESZ-18: 4.1.1 als C.1-Zange allein (Fassung `tongs-only`); die Grundfassung von
+  // `cbrn-protection` an der Formation ist die Teilung aus F.1.2.
+  'C.1.11': {
+    title: 'Gefahrstoffzug',
+    referenceAsset: 'C.1.11_Gefahrstoffzug.svg',
+    spec: {
+      kind: 'formation',
+      organization: 'feuerwehr',
+      strength: 'zug',
+      bodyMarks: ['cbrn-protection'],
+      bodyMarkRenditions: { 'cbrn-protection': 'tongs-only' },
+    },
+  },
+  // ESZ-18: 4.1.2 mit der kleinen Zange 3 mm über der Mitte (Fassung `raised-small-tongs`), darunter
+  // „ATF“: Grundlinie y 24,0 (2 mm über der Unterkante), Versalhöhe 4,8693, mittig.
+  'C.1.12': {
+    title: 'Analytische Task Force',
+    referenceAsset: 'C.1.12_Analytische Task Force.svg',
+    spec: {
+      kind: 'formation',
+      organization: 'feuerwehr',
+      strength: 'zug',
+      bodyMarks: ['cbrn-detection'],
+      bodyMarkRenditions: { 'cbrn-detection': 'raised-small-tongs' },
+      labels: { center: 'ATF', centerBaselineFromBodyBottomMm: 2, inBodyInk: 'koerperlauf-kontrast' },
     },
   },
   // ESZ-143: die Drohne als technische Körpermarke (`DRONE_BODY_MARKS`), je am eigenen Original.
@@ -187,6 +256,17 @@ export const RECIPES = {
       organization: 'feuerwehr',
       strength: 'trupp',
       bodyMarks: ['formation-chevron-18mm'],
+    },
+  },
+  // ESZ-18: zwei hohe Wellen über einer Raute, an C.1.15 vermessen (nicht die Marke aus I.1.1).
+  'C.1.15': {
+    title: 'Tauchergruppe einer Feuerwehr',
+    referenceAsset: 'C.1.15_Tauchergruppe einer Feuerwehr.svg',
+    spec: {
+      kind: 'formation',
+      organization: 'feuerwehr',
+      strength: 'gruppe',
+      bodyMarks: ['formation-two-high-waves-diamond'],
     },
   },
 } as const satisfies Record<string, Recipe>;

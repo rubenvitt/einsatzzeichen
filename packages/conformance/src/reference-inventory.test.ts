@@ -173,7 +173,7 @@ describe('SECTIONS_WITHOUT_SIGN', () => {
 });
 
 describe('referenceInventory (echter Bestand)', () => {
-  it('rechnet das Inventar restlos auf: 661 = 598 beansprucht + 36 außerhalb + 27 ausgeschlossen', () => {
+  it('rechnet das Inventar restlos auf: 661 = 602 beansprucht + 32 außerhalb + 27 ausgeschlossen', () => {
     // Die Zahlen sind absichtlich hart: das Inventar ist ein Generat aus `pnpm cli audit:reference`
     // und ändert sich nur, wenn der Referenzbestand sich ändert; die Beanspruchung wächst mit
     // jedem Slice. Wer eine Zahl hier anpassen muss, hat entweder eine Datei neu beansprucht
@@ -192,8 +192,10 @@ describe('referenceInventory (echter Bestand)', () => {
     // (5.1.2.2/3, 5.1.3.1 bis 5.1.3.4: 40) und zwei bisher zurückgestellt (5.1.1.8/9: 17).
     // ESZ-134: die Sonderformen 3.6 bis 3.8 werden beansprucht, 597 und 37 außerhalb.
     // ESZ-132: C.1.10 wird beansprucht, 598 und 36 außerhalb.
-    expect(result.claimed).toBe(598);
-    expect(result.outOfScope).toBe(36);
+    // ESZ-18: C.1.5, C.1.11, C.1.12 und C.1.15 werden beansprucht, 602 und 32 außerhalb; C.1.6
+    // und C.1.9 waren schon Belegdateien (`ELEMENTS`).
+    expect(result.claimed).toBe(602);
+    expect(result.outOfScope).toBe(32);
     expect(result.excludedByDisposition).toEqual({ example: 9, 'overview-sheet': 1, deferred: 17 });
     expect(result.unaccounted).toEqual([]);
     expect(result.staleExclusions).toEqual([]);
@@ -212,7 +214,8 @@ describe('referenceInventory (echter Bestand)', () => {
     const claimed = claimedReferenceAssets();
     const inventory = new Set(referenceInventoryAssets());
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(claimed.size).toBe(598);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(claimed.size).toBe(602);
     for (const asset of claimed) expect(inventory.has(asset)).toBe(true);
     // Jeder Manifest-Eintrag beansprucht seine Datei; die übrigen Quellen sind Rezepte und
     // Elemente mit mehreren Belegen (Stärkegrade, Fahrwerke).

@@ -274,11 +274,13 @@ describe('Fachreview-Ledger', () => {
     // Kapitel 5.1: 590. ESZ-134 ergänzt die Sonderformen 3.6 bis 3.8: 593. ESZ-143 ergänzt
     // C.1.13 und C.1.14: 595.
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(manifestReviews).toHaveLength(596);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(manifestReviews).toHaveLength(602);
     expect(sourceReviews).toHaveLength(13);
     expect(profileReviews).toHaveLength(1);
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(reviews).toHaveLength(610);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(reviews).toHaveLength(616);
 
     // Die neue Invariante: **keine Freigabe ohne benannten, registrierten Prüfer, gültiges
     // ISO-Datum und Befund.** Offene Zeilen sind erlaubt und liefern nichts; solange alles offen

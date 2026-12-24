@@ -46,12 +46,13 @@ function carriedSpecialValues(): Carried[] {
 const id = (fixture: string, field: string): string => `${fixture}/${field}`;
 
 describe('GRAMMAR_FIXTURES', () => {
-  it('ist dasselbe Objekt wie RECIPES mit 291 Einträgen', () => {
+  it('ist dasselbe Objekt wie RECIPES mit 297 Einträgen', () => {
     expect(GRAMMAR_FIXTURES).toBe(RECIPES);
     // 242 bis LFH-786; dazu C.1.7, C.1.8 und 35 C.2-Darstellungen, zusammen 37, C.1.4, die
     // acht Behälterzeichen aus Kapitel 5.1 (ESZ-117) sowie C.1.13 und C.1.14 (ESZ-143).
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(fixtures).toHaveLength(291);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(fixtures).toHaveLength(297);
   });
 });
 
@@ -110,36 +111,38 @@ describe('NAMED_EXCEPTIONS: Gate in beide Richtungen', () => {
 });
 
 describe('NAMED_EXCEPTIONS: festgenagelte Zahlen', () => {
-  it('zählt 89 Ausnahmen, je Feld festgenagelt', () => {
+  it('zählt 95 Ausnahmen, je Feld festgenagelt', () => {
     // LFH-786 ergänzt 37: 30 × inBodyInk (koerperlauf-kontrast an jeder beschrifteten neuen
     // Fixture), topLeftMetrics an C.2.10, die Versalhöhe des kleinen „P“ in C.2.25, Grundlinien
     // an C.2.25, C.2.25#alternative und C.1.8 sowie die beiden Anker des „P“ in C.2.25 und
     // C.2.25#alternative. ESZ-145 ergänzt den Anker von I.2.6. ESZ-132 ergänzt inBodyInk an C.1.10;
-    // die Lage seines „G“ nennt die Spec nicht, sie kommt von der Marke.
+    // die Lage seines „G“ nennt die Spec nicht, sie kommt von der Marke. ESZ-18 ergänzt Anker,
+    // Grundlinie und inBodyInk an C.1.5, inBodyInk an C.1.6, Grundlinie und inBodyInk an C.1.12.
     const perField = Object.fromEntries(SPECIAL_VALUE_FIELDS.map((field) => [
       field,
       NAMED_EXCEPTIONS.filter((entry) => entry.field === field).length,
     ]));
     expect(perField).toEqual({
       centerCapHeightMm: 17,
-      centerBaselineFromBodyBottomMm: 10,
-      centerAnchorFromBodyLeftMm: 4,
+      centerBaselineFromBodyBottomMm: 12,
+      centerAnchorFromBodyLeftMm: 5,
       centerBoxMarginMm: 2,
       topLeftMetrics: 16,
       aboveLeftMetrics: 4,
       bottomRightMetrics: 1,
-      inBodyInk: 35,
+      inBodyInk: 38,
     });
-    expect(NAMED_EXCEPTIONS).toHaveLength(89);
+    expect(NAMED_EXCEPTIONS).toHaveLength(95);
   });
 
-  it('betrifft genau 68 der 281 Fixtures', () => {
+  it('betrifft genau 71 der 297 Fixtures', () => {
     const affected = [...new Set(NAMED_EXCEPTIONS.map((entry) => entry.fixture))];
     // 37 bis LFH-786; dazu die 30 beschrifteten neuen Fixtures. Ohne Lauf und damit ohne
     // Sonderwert bleiben C.1.7, C.2.18, C.2.20#alternative, C.2.26#alternative,
-    // C.2.28#alternative, C.2.29 und C.2.31. ESZ-132 ergänzt C.1.10.
+    // C.2.28#alternative, C.2.29 und C.2.31. ESZ-132 ergänzt C.1.10, ESZ-18 C.1.5, C.1.6 und
+    // C.1.12.
     expect(affected).toEqual([
-      'C.1.8', 'C.1.10',
+      'C.1.5', 'C.1.6', 'C.1.8', 'C.1.10', 'C.1.12',
       'C.2.4', 'C.2.5', 'C.2.6', 'C.2.7', 'C.2.8', 'C.2.9', 'C.2.10', 'C.2.11', 'C.2.12', 'C.2.13',
       'C.2.14', 'C.2.14#alternative', 'C.2.15', 'C.2.15#alternative',
       'C.2.16', 'C.2.16#alternative', 'C.2.17', 'C.2.17#alternative',
@@ -153,7 +156,7 @@ describe('NAMED_EXCEPTIONS: festgenagelte Zahlen', () => {
       'I.3.2', 'I.5.2', 'I.5.3',
       'N.1.2', 'N.1.3', 'N.1.4', 'N.1.5', 'N.1.6',
     ]);
-    expect(affected).toHaveLength(68);
+    expect(affected).toHaveLength(71);
   });
 });
 

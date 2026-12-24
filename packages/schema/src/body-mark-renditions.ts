@@ -24,6 +24,9 @@ export const BODY_MARK_RENDITION_IDS = Object.freeze([
   'shifted-left-4mm',
   'centered-large-tongs',
   'raised-wave-3mm-arrow-3mm',
+  // ESZ-18: zwei Fassungen der C.1-Zange in der Formation (C.1.11, C.1.12).
+  'tongs-only',
+  'raised-small-tongs',
 ] as const);
 
 export type BodyMarkRenditionId = (typeof BODY_MARK_RENDITION_IDS)[number];

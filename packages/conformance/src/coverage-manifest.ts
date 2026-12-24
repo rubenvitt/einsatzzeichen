@@ -1075,6 +1075,33 @@ const ANHANG_C_ESZ_143_TECHNICAL_REVIEW: Review = {
 };
 
 /**
+ * Technisches Review der letzten sechs C.1-Darstellungen (ESZ-18). Eigener Eintrag: der Slice
+ * bringt zwei Fassungen der C.1-Zange (`tongs-only`, `raised-small-tongs`), eine technische
+ * Körpermarke für die Tauchergruppe und einen vermessenen Anker des mittigen Laufs an der
+ * Formation mit.
+ */
+const ANHANG_C_ESZ_18_C1_TECHNICAL_REVIEW: Review = {
+  status: 'approved',
+  reviewer: 'rv',
+  date: '2026-12-24',
+  note:
+    'Die Originalreferenzen C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15 wurden vermessen ' +
+    '(Umrisse auf die Mittellinie zurückgerechnet, Läufe über Tintenkanten und Grundlinie) und ' +
+    'als Rasterbild gegen die Fixture gelegt; alle sechs liegen unter 1 % Fläche. C.1.9 ist die ' +
+    'Zange mit Messstrich aus C.1.7 an der Gruppe, C.1.6 Verband I mit „FD“ oben links und der ' +
+    'Löschmarke aus C.1.1 bis C.1.3. C.1.11 zeichnet 4.1.1 als C.1-Zange allein (Fassung ' +
+    'tongs-only), C.1.12 die kleinere Zange 3 mm über der Mitte mit Messstrich (Fassung ' +
+    'raised-small-tongs) über dem Lauf „ATF“; beide in ' +
+    'core/src/geometry/body-marks-anhang-c/formation.ts. C.1.15 trägt die eigene technische ' +
+    'Körpermarke formation-two-high-waves-diamond. C.1.5 setzt „FZ-“ links mit dem vermessenen ' +
+    'Anker 6 des Formationsprofils (layout/profiles.ts). Die Specs bestehen validateSpec ohne ' +
+    'Befund. Sämtliche Fachzuordnungen bleiben im Domain-Review pending.',
+};
+
+/** Die Schlüssel, die `ANHANG_C_ESZ_18_C1_TECHNICAL_REVIEW` trägt. */
+const ANHANG_C_ESZ_18_C1_KEYS = ['C.1.5', 'C.1.6', 'C.1.9', 'C.1.11', 'C.1.12', 'C.1.15'] as const;
+
+/**
  * Technisches Review von C.1.10 (ESZ-132). Eigener Eintrag wie C.1.13/C.1.14: das Gegenstück zu
  * C.1.8 mit „G“ statt „P“, ohne neue Geometrie.
  */
@@ -1166,6 +1193,9 @@ function technicalReviewFor(section: string): Review {
   if (section === 'C.1.4') return ANHANG_C_LFH_787_TECHNICAL_REVIEW;
   if (section === 'C.1.13' || section === 'C.1.14') return ANHANG_C_ESZ_143_TECHNICAL_REVIEW;
   if (section === 'C.1.10') return ANHANG_C_ESZ_132_TECHNICAL_REVIEW;
+  if ((ANHANG_C_ESZ_18_C1_KEYS as readonly string[]).includes(section)) {
+    return ANHANG_C_ESZ_18_C1_TECHNICAL_REVIEW;
+  }
   if (section.startsWith('C.') && section !== 'C.1.1' && section !== 'C.1.2') {
     throw new Error(
       `Der Anhang-C-Schlüssel "${section}" ist keinem technischen Review zugeordnet.`,
@@ -1490,21 +1520,12 @@ const COVERAGE_MANIFEST_DATA: CoverageManifest = {
     '5.1.3',
     '5.4',
     '5.8',
-    'C.1.1',
-    'C.1.2',
-    'C.1.3',
-    // LFH-786: C.1.7, C.1.8 und jede gebaute C.2-Nummer **einzeln**, weder `C.1` noch `C.2`.
-    // Beide Präfixe bestünden `uncoveredScope` schon mit einer Zeile, wären aber falsch: C.1.5,
-    // C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15 sind nicht gebaut, in C.2 fehlen C.2.1 bis C.2.3, C.2.19, C.2.21
-    // und C.2.22 (kein Kapitel-4-Piktogramm) sowie die zurückgestellte C.2.24-Alternative.
-    // LFH-787 baut C.1.4 (Rüstzug) und führt es ebenso einzeln, ESZ-143 die beiden Drohnentrupps
-    // C.1.13 und C.1.14, ESZ-132 die Dekontaminationsgruppe Gerät C.1.10.
-    'C.1.4',
-    'C.1.7',
-    'C.1.8',
-    'C.1.10',
-    'C.1.13',
-    'C.1.14',
+    // ESZ-18: C.1 ist vollständig gebaut (C.1.1 bis C.1.15), deshalb als Präfix.
+    'C.1',
+    // LFH-786: jede gebaute C.2-Nummer **einzeln**, nicht `C.2`. Das Präfix bestünde
+    // `uncoveredScope` schon mit einer Zeile, wäre aber falsch: in C.2 fehlen C.2.1 bis C.2.3,
+    // C.2.19, C.2.21 und C.2.22 (kein Kapitel-4-Piktogramm) sowie die zurückgestellte
+    // C.2.24-Alternative.
     'C.2.4',
     'C.2.5',
     'C.2.6',

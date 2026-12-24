@@ -5,7 +5,7 @@ import { BASE_SYMBOLS, baseDrawing } from '@einsatzzeichen/core/blocks';
 import { RECIPES, composeFromCatalog } from './recipes.js';
 
 describe('SVG-Snapshots', () => {
-  it('schreibt exakt 305 direkte SVG-Snapshots', () => {
+  it('schreibt exakt 311 direkte SVG-Snapshots', () => {
     const snapshots = readdirSync(new URL('./__snapshots__/', import.meta.url), {
       withFileTypes: true,
     }).filter((entry) => entry.isFile() && entry.name.endsWith('.svg'));
@@ -13,7 +13,8 @@ describe('SVG-Snapshots', () => {
     // 256 bis LFH-786, dazu je ein direkter Snapshot der 37 Anhang-C-Fixtures, C.1.4 und der
     // acht Behälterzeichen aus Kapitel 5.1 (ESZ-117) sowie C.1.13 und C.1.14 (ESZ-143).
     // ESZ-132 ergänzt C.1.10 (Dekontaminationsgruppe Gerät).
-    expect(snapshots).toHaveLength(305);
+    // ESZ-18 ergänzt C.1.5, C.1.6, C.1.9, C.1.11, C.1.12 und C.1.15.
+    expect(snapshots).toHaveLength(311);
     expect(names).toContain('C.1.3.svg');
     expect(names).toContain('C.1.8.svg');
     expect(names).toContain('C.2.31.svg');

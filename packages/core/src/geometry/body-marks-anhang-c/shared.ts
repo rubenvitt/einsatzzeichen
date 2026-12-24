@@ -41,6 +41,26 @@ export function disc(cx: number, cy: number, r: number): Primitive {
   };
 }
 
+/** Kopf der Zange relativ zum Kreuzungspunkt: Radius und Versatz des Mittelpunkts. */
+export interface TongsHead {
+  readonly radiusMm: number;
+  readonly offsetXMm: number;
+  readonly offsetYMm: number;
+}
+
+/** Der Kopf der C.1-Zange aus C.1.7 und C.1.8 (Tabelle an `c1Tongs`). */
+export const C1_TONGS_HEAD: TongsHead = { radiusMm: 2.25, offsetXMm: 6.32, offsetYMm: 3.5 };
+
+/**
+ * Der kleinere Kopf der Zange aus C.1.12 (ESZ-18). Gemessen an
+ * `C.1.12_Analytische Task Force.svg`: Köpfe r 1,75 (Bogen 4,961 Einheiten) um
+ * (10,8832|10,0002) / (21,1161|9,9998), Kreuzung (16,0|12,9975) — also (∓5,1166|−3,0) relativ.
+ * Der Lotabstand des Kopfmittelpunkts zum gegenüberliegenden Schaft misst 1,496 gegen
+ * r − 0,25 = 1,5: dieselbe Bauart wie die große Zange, nicht ihre Verkleinerung (Kopf 0,78,
+ * Kopfabstand 0,81, Höhe 0,86).
+ */
+export const C1_SMALL_TONGS_HEAD: TongsHead = { radiusMm: 1.75, offsetXMm: 5.117, offsetYMm: 3 };
+
 /**
  * Die Zange der Anhang-C-Formationen C.1.7 (`cbrn-detection`) und C.1.8 (`decontamination`):
  * dasselbe Motiv wie `crossedSwabs` in `body-marks.ts`, aber mit eigenen Maßen und unter 45°
@@ -65,10 +85,13 @@ export function disc(cx: number, cy: number, r: number): Primitive {
  * Schafts endet 0,006 mm vor dem Kopfkreis. Gezeichnet ist der gemessene Kopfabstand 6,32, nicht
  * die exakt berührende 6,3284.
  */
-export function c1Tongs(crossX: number, crossY: number, reachMm: number): Primitive[] {
-  const headRadiusMm = 2.25;
-  const headOffsetXMm = 6.32;
-  const headOffsetYMm = 3.5;
+export function c1Tongs(
+  crossX: number,
+  crossY: number,
+  reachMm: number,
+  head: TongsHead = C1_TONGS_HEAD,
+): Primitive[] {
+  const { radiusMm: headRadiusMm, offsetXMm: headOffsetXMm, offsetYMm: headOffsetYMm } = head;
 
   return [-1, 1].flatMap((side) => {
     // Gekreuzt: der Kopf links oben gehört zum Schaftende rechts unten.
