@@ -16,6 +16,7 @@ import { isRenderThemeId, renderTheme } from '@einsatzzeichen/core';
 import { auditReference } from './commands/audit-reference.js';
 import { coverage } from './commands/coverage.js';
 import { writeProvenanceTable } from './commands/provenance-table.js';
+import { NotRepositoryRootError, assertRepositoryRoot } from './commands/repository-root.js';
 import {
   DEFAULT_REFERENCE_DIFF_OUTPUT,
   ReferenceDiffError,
@@ -124,6 +125,15 @@ switch (command) {
     break;
   }
   case 'provenance:table': {
+    try {
+      assertRepositoryRoot('provenance:table');
+    } catch (error) {
+      if (error instanceof NotRepositoryRootError) {
+        console.error(error.message);
+        process.exit(1);
+      }
+      throw error;
+    }
     const result = writeProvenanceTable();
     console.log(`${result.rows} verbatim-Zeilen nach ${result.file} geschrieben.`);
     break;
@@ -142,6 +152,7 @@ switch (command) {
   }
   case 'visual-proof': {
     try {
+      assertRepositoryRoot('visual-proof');
       const referenceRoot = flag('reference-root');
       if (referenceRoot === undefined) {
         throw new CliUsageError('visual-proof benötigt --reference-root <pfad>.');
@@ -156,7 +167,7 @@ switch (command) {
           `SHA-256 ${result.sha256}, Quellen-Set SHA-256 ${result.sourceSetDigest}).`,
       );
     } catch (error) {
-      if (error instanceof CliUsageError) {
+      if (error instanceof CliUsageError || error instanceof NotRepositoryRootError) {
         console.error(error.message);
         process.exit(1);
       }
@@ -211,12 +222,12 @@ switch (command) {
     console.error(
       'Verfügbar:\n' +
         '  Prüfen (conformance): audit:reference [--filter <präfix>] [--print] | coverage | ' +
-        'provenance:table | ' +
+        'provenance:table (nur in der Repository-Wurzel) | ' +
         'reference-diff --reference-root <pfad> [--out <verzeichnis>] [--filter <präfix>] ' +
         '[--sheets] [--json] | ' +
         'review-dossier [--out <md-pfad>] | ' +
         'verify:repository | ' +
-        'visual-proof --reference-root <pfad> [--out <png-pfad>]\n' +
+        'visual-proof --reference-root <pfad> [--out <png-pfad>] (nur in der Repository-Wurzel)\n' +
         '  Export (core): export [--out <pfad>] [--size <px>] ' +
         '[--theme <reference|accessible-light|print-monochrome|dark>]\n' +
         '  Umstieg auf 7.0: codemod:7 <pfad…> [--write]',
