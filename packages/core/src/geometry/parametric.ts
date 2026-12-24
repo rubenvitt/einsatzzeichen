@@ -504,9 +504,17 @@ export function movementDrawing(
         'Den Verlauf an einem Grundzeichen bestimmt anchoredMovementPath aus dessen Hülle.',
     );
   }
-  const points = resolvePathPoints(parameters.path);
-  const { start, end, headDepthMm, shaftOffsetsMm, barLengthMm, headSetbackMm = 0, ringRadiusMm } =
-    geometry.crossSection;
+  return drawMovement(id, geometry.crossSection, resolvePathPoints(parameters.path), canvasMm);
+}
+
+/** Zeichnet den Pfeil `id` mit dem Querschnitt `crossSection` auf den Stützpunkten `points`. */
+function drawMovement(
+  id: MovementId,
+  crossSection: MovementCrossSection,
+  points: readonly Point[],
+  canvasMm: { readonly width: number; readonly height: number },
+): Drawing {
+  const { start, end, headDepthMm, shaftOffsetsMm, barLengthMm, headSetbackMm = 0, ringRadiusMm } = crossSection;
   const heads = (start === 'chevron' ? 1 : 0) + 1;
   const length = pathLengthMm(points);
   const needed = heads * headDepthMm + headSetbackMm;
@@ -568,21 +576,52 @@ export function anchoredMovementPath(
   bodyHullMm: BoundsMm,
   edge: MovementAnchorEdge,
 ): PathParameters {
-  const width = bodyHullMm.maxX - bodyHullMm.minX;
-  const height = bodyHullMm.maxY - bodyHullMm.minY;
-  const measured =
-    ANCHORED_MOVEMENTS.includes(id) &&
-    carrier === 'person' &&
-    edge === 'body-bottom' &&
-    Math.abs(width - ANCHORED_DIAMOND_MM) <= 1e-6 &&
-    Math.abs(height - ANCHORED_DIAMOND_MM) <= 1e-6;
-  if (!measured) return derivedAnchoredMovementPath(id, carrier, bodyHullMm, edge);
+  if (!isMeasuredAnchor(id, carrier, bodyHullMm, edge)) return derivedAnchoredMovementPath(id, carrier, bodyHullMm, edge);
   return {
     points: [
       [bodyHullMm.minX, bodyHullMm.maxY],
       [bodyHullMm.maxX + ANCHORED_OVERHANG_MM, bodyHullMm.maxY],
     ],
   };
+}
+
+function isMeasuredAnchor(id: MovementId, carrier: SymbolKind, bodyHullMm: BoundsMm, edge: MovementAnchorEdge): boolean {
+  return (
+    ANCHORED_MOVEMENTS.includes(id) &&
+    carrier === 'person' &&
+    edge === 'body-bottom' &&
+    Math.abs(bodyHullMm.maxX - bodyHullMm.minX - ANCHORED_DIAMOND_MM) <= 1e-6 &&
+    Math.abs(bodyHullMm.maxY - bodyHullMm.minY - ANCHORED_DIAMOND_MM) <= 1e-6
+  );
+}
+
+/**
+ * Was der angebundene Pfeil in der vermessenen Lage anders zeigt als der freistehende. Nur 5.8.8.14
+ * weicht ab: die Spitze steht 0,1 mm vor dem Querstrich (Umrisshülle bis 30,254 mm, Gehrung
+ * 29,9 + 0,354), 5.2.5 dagegen 0,2 mm (Hülle bis 30,25). Beide Ablesungen gelten je für ihr
+ * Original; die übrigen Maße (Kopf 4 mm, Querstrich 8 mm) sind dieselben.
+ */
+const ANCHORED_CROSS_SECTION: Partial<Record<MovementId, Partial<MovementCrossSection>>> = {
+  'end-of-movement': { headSetbackMm: 0.1 },
+};
+
+/**
+ * Ein Pfeil, der an einen Körper gebunden ist: Verlauf aus `anchoredMovementPath`, gezeichnet wie
+ * `movementDrawing`. In der vermessenen Lage (5.8.8.12 bis 5.8.8.14) gilt der Querschnitt, den das
+ * Original dort zeigt (`ANCHORED_CROSS_SECTION`), sonst der des freistehenden Pfeils.
+ */
+export function anchoredMovementDrawing(
+  id: MovementId,
+  carrier: SymbolKind,
+  bodyHullMm: BoundsMm,
+  edge: MovementAnchorEdge,
+  canvasMm: { readonly width: number; readonly height: number },
+): Drawing {
+  const geometry = MOVEMENT_GEOMETRY[id];
+  if (geometry.status === 'not-measured') throw new NotMeasuredError(geometry.reason, 'value');
+  const override = isMeasuredAnchor(id, carrier, bodyHullMm, edge) ? ANCHORED_CROSS_SECTION[id] : undefined;
+  const path = anchoredMovementPath(id, carrier, bodyHullMm, edge);
+  return drawMovement(id, { ...geometry.crossSection, ...override }, resolvePathPoints(path), canvasMm);
 }
 
 /**
