@@ -72,6 +72,9 @@ describe('Tabelle des Codemods für 7.0 (ESZ-151)', () => {
     'CommonName',
     'CommonNameField',
     'Naming',
+    // ESZ-113 (7.4): Fassungen der Fachaufgaben
+    'BODY_MARK_RENDITION_LABELS',
+    'renditionChoices',
   ];
 
   it('die neue Wurzel hat nur einen Namen, den 6.x nicht an der Wurzel hatte: den Typ Drawing', () => {

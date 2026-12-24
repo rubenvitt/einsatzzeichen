@@ -59,10 +59,14 @@ import {
   omittedKeys,
   probeSign,
   probeTasks,
+  renditionCount,
+  renditionPreview,
+  renditionRows,
   searchChoices,
   searchTasks,
   sectionVisible,
   setCenterSize,
+  setRendition,
   setSingle,
   setText,
   setTopLeftLines,
@@ -927,6 +931,53 @@ function FreestandingSelect({ field, label, unsetLabel, entries, value, onPick }
  * Fassungen und Messwerte stehen dort unter `exact`. Darunter der aufgelöste Bauplan, wie `draw`
  * ihn gezeichnet hat.
  */
+/**
+ * Fassungen der Fachaufgaben (ESZ-113): je gewählte Fachaufgabe mit Zweitfassung eine Knopfreihe
+ * „Grundfassung“ plus die Fassungen, jeder Knopf mit dem ganzen Zeichen in dieser Fassung. Die
+ * Fassung ist Bauplan (ESZ-150) und steht deshalb im Expertenteil; sie schreibt
+ * `exact.bodyMarkRenditions`. Ohne passende Fachaufgabe erscheint der Block nicht.
+ */
+function RenditionFields({ sign, missing, onChange }: { sign: BodySign; missing: boolean; onChange: (sign: Sign) => void }) {
+  const rows = useMemo(() => renditionRows(sign), [sign]);
+  const previews = useMemo(
+    () =>
+      new Map(
+        rows.map(({ task, entries }) => [
+          task,
+          new Map<string, Drawing>([
+            ['', renditionPreview(sign, task, undefined)],
+            ...entries.map((entry) => [entry.value, renditionPreview(sign, task, entry.value)] as const),
+          ]),
+        ]),
+      ),
+    [sign, rows],
+  );
+  if (rows.length === 0) return null;
+  return (
+    <div className="ez-builder__field">
+      <span className="ez-builder__field-label">Fassung der Fachaufgaben</span>
+      {rows.map(({ task, entries }) => (
+        <Chips
+          key={task}
+          label={valueLabel('tasks', task)}
+          entries={entries}
+          variant="segment"
+          unset={{ label: 'Grundfassung', onPick: () => onChange(setRendition(sign, task, undefined)) }}
+          onPick={(value) => onChange(setRendition(sign, task, value))}
+          missing={() => missing}
+          icon={(value) => (
+            <MiniDrawing
+              drawing={previews.get(task)?.get(value) ?? null}
+              size={56}
+              prefix={`ez-rendition-${task}-${value === '' ? 'grund' : value}`}
+            />
+          )}
+        />
+      ))}
+    </div>
+  );
+}
+
 function ExpertSection({ sign, drawn, onChange }: { sign: Sign; drawn: Drawn | null; onChange: (sign: Sign) => void }) {
   const signJson = useMemo(() => JSON.stringify(sign, null, 2), [sign]);
   const [draft, setDraft] = useState(signJson);
@@ -936,6 +987,7 @@ function ExpertSection({ sign, drawn, onChange }: { sign: Sign; drawn: Drawn | n
     setError(null);
   }, [signJson]);
   const exactJson = drawn === null ? '' : JSON.stringify(drawn.exact, null, 2);
+  const renditions = renditionCount(sign);
 
   function apply() {
     let first: unknown;
@@ -954,8 +1006,18 @@ function ExpertSection({ sign, drawn, onChange }: { sign: Sign; drawn: Drawn | n
 
   return (
     <details className="ez-builder__expert">
-      <summary>Bauplan (Experte)</summary>
+      <summary>
+        Bauplan (Experte)
+        {renditions === 0 ? null : ` · ${renditions} ${renditions === 1 ? 'Fassung' : 'Fassungen'} gewählt`}
+      </summary>
       <div className="ez-builder__expert-body">
+        {isBodySign(sign) ? (
+          <RenditionFields
+            sign={sign}
+            missing={drawn?.omitted.some((omission) => omission.field === 'exact.bodyMarkRenditions') ?? false}
+            onChange={onChange}
+          />
+        ) : null}
         <div className="ez-builder__field">
           <label className="ez-builder__field-label" htmlFor="ez-builder-expert-sign">
             Beschreibung oder Bauplan als JSON
