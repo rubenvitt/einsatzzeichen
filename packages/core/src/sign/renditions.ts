@@ -21,6 +21,8 @@ export const BODY_MARK_RENDITION_LABELS: Readonly<Record<BodyMarkRenditionId, st
   'shifted-left-4mm': 'Nach links gerückt',
   'centered-large-tongs': 'Mittig und größer',
   'raised-wave-3mm-arrow-3mm': 'Angehoben',
+  'tongs-only': 'Nur die Zange',
+  'raised-small-tongs': 'Kleiner und angehoben',
 });
 
 /**
@@ -31,8 +33,8 @@ export const BODY_MARK_RENDITION_LABELS: Readonly<Record<BodyMarkRenditionId, st
  * wenn `resolve` sie in die Box stellt: Fassungen gibt es nur für die randbündige Körpermarke,
  * und eine Wahl soll die Fachaufgabe nicht aus der Box an den Rand holen.
  *
- * Vermessen sind alle Zweitfassungen am Landfahrzeug (Anhang C); an anderen Körperformen überträgt
- * die Bibliothek sie und meldet `derived`. Gesetzt ist der Wert aus `exact.bodyMarkRenditions`.
+ * Vermessen sind die Zweitfassungen am Landfahrzeug (C.2) und an der Formation (C.1.11, C.1.12,
+ * ESZ-18); an anderen Körperformen überträgt die Bibliothek sie und meldet `derived`. Gesetzt ist der Wert aus `exact.bodyMarkRenditions`.
  */
 export function renditionChoices(sign: BodySign, task: CapabilityId): Choice[] {
   if (!(sign.tasks ?? []).includes(task)) return [];
