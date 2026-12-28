@@ -14,8 +14,8 @@
     "generate": "tsx scripts/generate-snapshot.ts"
   },
   "dependencies": {
-    "@astrojs/react": "7.1.10",
-    "@astrojs/starlight": "0.43.3",
+    "@astrojs/react": "7.1.11",
+    "@astrojs/starlight": "0.43.4",
     "@einsatzzeichen/conformance": "workspace:*",
     "@einsatzzeichen/core": "workspace:*",
     "@einsatzzeichen/maplibre": "workspace:*",
@@ -24,8 +24,8 @@
     "@einsatzzeichen/schema": "workspace:*",
     "@einsatzzeichen/web-component": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
-    "astro": "7.5.2",
-    "maplibre-gl": "6.23.0",
+    "astro": "7.5.3",
+    "maplibre-gl": "6.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
