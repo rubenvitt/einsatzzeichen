@@ -6,7 +6,6 @@ import {
   ORGANIZATION_LABELS,
   STRENGTH_LABELS,
   TECHNICAL_BODY_MARK_LABELS,
-  TECHNICAL_HEAD_MARK_LABELS,
   UNIT_GROUPING_LABELS,
   VEHICLE_CATEGORY_LABELS,
   functionRole,
@@ -23,7 +22,6 @@ import {
   SYMBOL_KINDS,
   TECHNICAL_BODY_MARK_IDS,
   TECHNICAL_FILL_TOKENS,
-  TECHNICAL_HEAD_MARK_IDS,
   TENDENCY_IDS,
   UNIT_GROUPING_IDS,
   VEHICLE_CATEGORY_IDS,
@@ -121,10 +119,6 @@ export function builderVocabulary(): BuilderVocabulary {
     bodyVariant: labelled(
       BODY_VARIANT_IDS,
       (id) => BODY_VARIANT_LABELS[id as (typeof BODY_VARIANT_IDS)[number]],
-    ),
-    technicalHeadMark: labelled(
-      TECHNICAL_HEAD_MARK_IDS,
-      (id) => TECHNICAL_HEAD_MARK_LABELS[id as (typeof TECHNICAL_HEAD_MARK_IDS)[number]],
     ),
   };
 }

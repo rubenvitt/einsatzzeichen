@@ -8,7 +8,6 @@ import { BASE_SYMBOL_BLOCKS, CHASSIS_BLOCKS, COLOR_BLOCKS } from './base.js';
 import {
   ADMINISTRATIVE_LEVEL_BLOCKS,
   STRENGTH_BLOCKS,
-  TECHNICAL_HEAD_MARK_BLOCKS,
   UNIT_GROUPING_BLOCKS,
 } from './head.js';
 import { BODY_MARK_BLOCKS, CAPABILITY_BLOCKS, FUNCTION_ROLE_BLOCKS } from './marks.js';
@@ -35,7 +34,6 @@ export const BLOCK_REGISTER: Readonly<Record<BlockCategory, readonly BlockEntry[
   strength: STRENGTH_BLOCKS,
   'unit-grouping': UNIT_GROUPING_BLOCKS,
   'administrative-level': ADMINISTRATIVE_LEVEL_BLOCKS,
-  'technical-head-mark': TECHNICAL_HEAD_MARK_BLOCKS,
   chassis: CHASSIS_BLOCKS,
   capability: CAPABILITY_BLOCKS,
   'body-mark': BODY_MARK_BLOCKS,

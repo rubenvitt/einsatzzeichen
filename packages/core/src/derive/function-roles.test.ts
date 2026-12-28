@@ -250,8 +250,8 @@ describe('Funktionsrollen: Kopf (function-role-head-mismatch verengt)', () => {
 });
 
 describe('Funktionsrollen: Kopfzone frei (head-zone-conflict verengt)', () => {
-  it('setzt Kopfmarke und Verband über eine kopflose Führungsstelle', () => {
-    const mark = drawSymbol({ ...EL_FORMATION, technicalHeadMark: 'double-vertical-bar' });
+  it('setzt den Verband über eine kopflose Führungsstelle', () => {
+    const mark = drawSymbol({ ...EL_FORMATION, unitGrouping: 'verband-ii' });
     expect(mark.children[0]).toMatchObject({
       type: 'group', role: 'head', transform: { translate: { dyMm: 1 } },
     });
@@ -265,10 +265,10 @@ describe('Funktionsrollen: Kopfzone frei (head-zone-conflict verengt)', () => {
   it('bleibt bei einer Rolle mit eigenem Kopf und bei zwei Angaben in einer Kopfzone', () => {
     expect(rulesOf({
       kind: 'formation', organization: 'fuehrung-leitung', strength: 'gruppe',
-      technicalHeadMark: 'single-vertical-bar', functionRole: 'technical-incident-command-group',
+      unitGrouping: 'verband-i', functionRole: 'technical-incident-command-group',
     })).toContain('head-zone-conflict');
     expect(rulesOf({
-      ...EL_FORMATION, strength: 'zug', technicalHeadMark: 'single-vertical-bar',
+      ...EL_FORMATION, strength: 'zug', unitGrouping: 'verband-i',
     })).toContain('head-zone-conflict');
   });
 });

@@ -85,16 +85,12 @@ export interface LayoutProfile {
   allowsCenterAnchorOverride?: true;
   /**
    * Geschlossene Liste der an diesem Profil vermessenen relativen x-Anker des mittigen Laufs.
-   * Bis LFH-786 ein Einzelwert, weil nur der Anhänger (I.2.5) einen führte; C.2.25 setzt am
+   * Bis LFH-786 ein Einzelwert (`measuredCenterAnchorFromBodyLeftMm`, mit 8.0 entfallen), weil nur
+   * der Anhänger (I.2.5) einen führte; C.2.25 setzt am
    * Landfahrzeug in Haupt- und Alternativdarstellung zwei verschiedene. Anker und Grundlinie sind
    * wie am Anhänger nicht paarweise gebunden.
    */
   measuredCenterAnchorsFromBodyLeftMm?: readonly number[];
-  /**
-   * @deprecated Seit LFH-786 `measuredCenterAnchorsFromBodyLeftMm`. Bleibt für bestehende Leser
-   * am Anhänger gesetzt (8,24); `validateSpec` liest nur die Liste.
-   */
-  measuredCenterAnchorFromBodyLeftMm?: number;
   /** Erlaubt eine je Lauf deklarierte horizontale Center-Ausgabebox. */
   allowsCenterBoxMarginOverride?: true;
   /**
@@ -241,7 +237,6 @@ const trailerProfile: LayoutProfile = {
   // I.2.5 „Tauchen“: Tintenmitte der Referenz (5,088 + 19,392) / 2 = 12,24, minus Körperkante 4.
   // I.2.6 „Strömungsrettung“: 12,74, Herleitung oben (ESZ-145).
   measuredCenterAnchorsFromBodyLeftMm: [8.24, 12.74] as const,
-  measuredCenterAnchorFromBodyLeftMm: 8.24,
   measuredBodyBoundsMm: { minX: 4, minY: 5.75, maxX: 31, maxY: 26 },
 };
 

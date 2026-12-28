@@ -187,19 +187,6 @@ export function coverage(): void {
         .join('; ')}`,
     );
   }
-  // ESZ-112: veraltete Werte stehen nicht als Lücke da, aber sichtbar, solange es sie gibt.
-  const unused = axes.filter((axis) => axis.unused.length > 0);
-  if (unused.length > 0) {
-    console.log(
-      `  Bewusst ungenutzt: ${unused
-        .map(
-          (axis) =>
-            `${axis.id} ${axis.exercised.length}/${axis.values.length} ` +
-            `(${axis.unused.join(', ')}; ${axis.unusedReason})`,
-        )
-        .join('; ')}`,
-    );
-  }
 
   const reach = generativeReach();
   console.log(

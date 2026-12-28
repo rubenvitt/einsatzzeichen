@@ -37,7 +37,8 @@ describe('RULE_EVIDENCE', () => {
     // 81; die Messsperren sind dem Ableiten gewichen
     // (docs/decisions/2026-10-02-ableiten-statt-messsperre.md). Seit dem Fachreview vom
     // 5. Oktober 2026 (LFH-1064) vier Systematikregeln mehr, seit ESZ-157 `state-value-unknown`.
-    expect(RULE_EVIDENCE).toHaveLength(58);
+    // Seit 8.0 eine weniger: `technical-head-mark-not-measured` fiel mit der Kopfmarke (ESZ-165).
+    expect(RULE_EVIDENCE).toHaveLength(57);
   });
 
   it('nagelt die Lücken fest', () => {

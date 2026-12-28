@@ -11,7 +11,6 @@ import type {
   StrengthId,
   SymbolKind,
   SymbolSpec,
-  TechnicalHeadMarkId,
   UnitGroupingId,
   VehicleCategoryId,
 } from './taxonomy.js';
@@ -30,16 +29,15 @@ import type {
 export type Sign = BodySign | FreestandingSpec;
 
 /**
- * Genau eine Angabe der Kopfzone. Die vier Wertelisten sind disjunkt (`trupp` … `zug`,
- * `verband-i` …, `gemeinde` …, `single-vertical-bar` …), deshalb reicht ein Feld ohne Präfix.
+ * Genau eine Angabe der Kopfzone. Die drei Wertelisten sind disjunkt (`trupp` … `zug`,
+ * `verband-i` …, `gemeinde` …), deshalb reicht ein Feld ohne Präfix.
  * Die Funktionsfassung belegt die Kopfzone auch, steht aber als `role` eigens, weil sie eine
  * eigene Bedeutung hat.
  *
- * Die technischen Kopfmarken (`single-vertical-bar`, `double-vertical-bar`) sind seit ESZ-112
- * (7.4) veraltet: `verband-i` und `verband-ii` zeichnen dasselbe. Sie gelten weiter und fallen
- * im nächsten Major aus dieser Liste.
+ * Die technischen Kopfmarken (`single-vertical-bar`, `double-vertical-bar`) fielen mit 8.0 weg
+ * (ESZ-165): `verband-i` und `verband-ii` zeichnen dasselbe.
  */
-export type SignHead = StrengthId | UnitGroupingId | AdminLevelId | TechnicalHeadMarkId;
+export type SignHead = StrengthId | UnitGroupingId | AdminLevelId;
 
 /** Größe des mittigen Laufs; `large` ist der vermessene große Grad am 12-mm-Kreis. */
 export type SignCenterSize = 'normal' | 'large';

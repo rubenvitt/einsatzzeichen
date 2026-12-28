@@ -7,10 +7,11 @@ import type { ZoneId } from './zones.js';
  * Tabelle „Begriffe"): Grundzeichen, Farbe, Stärke, Verband, Verwaltungsstufe, Fahrwerk,
  * Fähigkeit, Funktionsfassung, Zustand, Tendenz, Pfeil, Linie.
  *
- * **Zwei Kategorien sind hinzugekommen: `technical-head-mark` und `body-mark`.** Beide sind heute
- * Felder von `SymbolSpec` und haben eine eigene Geometrie. Fehlten sie hier, wäre das Register
- * gegenüber der Spec unvollständig, und die Regelabdeckung (LFH-568) hätte Werte, zu denen es
- * keinen Baustein gibt.
+ * **Eine Kategorie ist hinzugekommen: `body-mark`.** Sie ist ein Feld von `SymbolSpec` und hat
+ * eine eigene Geometrie. Fehlte sie hier, wäre das Register gegenüber der Spec unvollständig, und
+ * die Regelabdeckung (LFH-568) hätte Werte, zu denen es keinen Baustein gibt. Die zweite
+ * Zusatzkategorie `technical-head-mark` fiel mit 8.0 weg (ESZ-165): Verband I und II zeichnen
+ * dasselbe.
  */
 export type BlockCategory =
   | 'base-symbol'
@@ -18,7 +19,6 @@ export type BlockCategory =
   | 'strength'
   | 'unit-grouping'
   | 'administrative-level'
-  | 'technical-head-mark'
   | 'chassis'
   | 'capability'
   | 'body-mark'

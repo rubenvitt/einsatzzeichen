@@ -24,7 +24,6 @@ import {
   type StrengthId,
   type SymbolKind,
   type SymbolSpec,
-  type TechnicalHeadMarkId,
   type UnitGroupingId,
   type VehicleCategoryId,
 } from '@einsatzzeichen/schema';
@@ -829,11 +828,8 @@ export interface CatalogPorts {
   baseDrawing(kind: SymbolKind, variant?: BodyVariantId): Drawing;
   organizationColor(id: OrganizationId): ColorToken;
   strengthHead(id: StrengthId): HeadShape;
-  /** Totaler Resolver fuer relativ vermessene, semantikfreie Kopfprimitive. */
-  technicalHeadMark(id: TechnicalHeadMarkId): PrimitiveHeadShape;
   /**
-   * Verband nach Kapitel 5.5 (LFH-577), relativ zur Oberkante der Kopfzone wie
-   * `technicalHeadMark`. Partiell: `undefined` für einen Verband ohne Kopf; `compose()` meldet ihn
+   * Verband nach Kapitel 5.5 (LFH-577), relativ zur Oberkante der Kopfzone. Partiell: `undefined` für einen Verband ohne Kopf; `compose()` meldet ihn
    * dann als nicht vermessenen Wert (der Standardport ergänzt Verband III abgeleitet). Optional, damit
    * bestehende Portsätze gültig bleiben; fehlt der Port, wirft `compose()` für jede Spec mit
    * `unitGrouping`, statt den Verband still wegzulassen.
@@ -1089,7 +1085,6 @@ const FIELDS_BESIDE_STATES = [
   'technicalFill',
   'whiteInnerContour',
   'strength',
-  'technicalHeadMark',
   'administrativeLevel',
   'unitGrouping',
   'vehicleCategory',
@@ -1222,11 +1217,9 @@ function composeMeasuredOrDerived(
   const profile = profileFor(spec.kind, spec.bodyVariant);
   noteCircleVariantBody(spec.kind, spec.bodyVariant);
   const headShape = spec.strength !== undefined ? catalog.strengthHead(spec.strength) : null;
-  // Technische Kopfmarke und Verband zeichnen beide relative Kopfprimitive; `head-zone-conflict`
-  // schließt aus, dass beide zugleich gesetzt sind.
-  const primitiveHeadShape = spec.technicalHeadMark !== undefined
-    ? catalog.technicalHeadMark(spec.technicalHeadMark)
-    : unitGroupingHeadFor(spec, catalog);
+  // Der Verband zeichnet relative Kopfprimitive; `head-zone-conflict` schließt aus, dass daneben
+  // eine Stärke steht.
+  const primitiveHeadShape = unitGroupingHeadFor(spec, catalog);
   // Ohne Funktionsfassung steht der Verwaltungskopf in der allgemeinen Kopfzone (seit dem
   // 2. Oktober 2026; vorher fiel er hier still weg und nur eine Regel verdeckte das).
   const requiredAdministrativeHead = requireAdministrativeHead(spec, administrativeHead);

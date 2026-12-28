@@ -58,29 +58,15 @@ describe('ruleCoverage (Fixtures)', () => {
     expect(axes.find((axis) => axis.id === 'kind')?.exercised).toEqual(['post']);
   });
 
-  it('führt die veralteten technischen Kopfmarken als bewusst ungenutzt, nicht als Lücke (ESZ-112)', () => {
-    const none = ruleCoverage([], [], [], []).find((axis) => axis.id === 'technicalHeadMark');
-    expect(none?.missing).toEqual([]);
-    expect(none?.unused).toEqual(['single-vertical-bar', 'double-vertical-bar']);
-    expect(none?.unusedReason).toBe('veraltet seit ESZ-112, ersetzt durch unitGrouping');
-    expect(none && isRuleAxisComplete(none)).toBe(false);
-
-    // Trägt ein Rezept die Marke doch, ist sie belegt und nicht mehr ungenutzt.
-    const one = ruleCoverage(
-      [recipe({ kind: 'formation', technicalHeadMark: 'single-vertical-bar' })],
-      [],
-      [],
-      [],
-    ).find((axis) => axis.id === 'technicalHeadMark');
-    expect(one?.exercised).toEqual(['single-vertical-bar']);
-    expect(one?.unused).toEqual(['double-vertical-bar']);
-    expect(one?.missing).toEqual([]);
+  it('führt keine Achse der technischen Kopfmarke mehr (ESZ-165, 8.0)', () => {
+    const axes = ruleCoverage([], [], [], []);
+    expect(axes.map((axis) => axis.id)).not.toContain('technicalHeadMark');
   });
 
-  it('meldet bei Achsen ohne veraltete Werte nichts als ungenutzt', () => {
+  it('nennt eine Achse vollständig, sobald jeder Wert belegt ist', () => {
     const strength = ruleCoverage([], [], [], []).find((axis) => axis.id === 'strength');
-    expect(strength?.unused).toEqual([]);
-    expect(strength?.unusedReason).toBeUndefined();
+    expect(strength && isRuleAxisComplete(strength)).toBe(false);
+    expect(strength?.missing).toEqual(strength?.values);
   });
 
   it('kennt bodyMarks als Fähigkeit oder technische Marke', () => {
@@ -93,19 +79,16 @@ describe('ruleCoverage (Fixtures)', () => {
 describe('ruleCoverage (echter Bestand)', () => {
   // Die Zahlen wachsen mit dem Katalog; sie stehen hier, damit eine Erweiterung sichtbar
   // hier ankommt und damit die Ausgabe von `pnpm cli coverage` an einer Stelle belegt ist.
-  it('führt 18 Achsen, davon 12 vollständig; Kopfmarke bewusst ungenutzt, Lücken bei Verband, Verwaltungsstufe, Funktionsrolle, Fahrwerk und Körpermarke', () => {
+  it('führt 17 Achsen, davon 12 vollständig; Lücken bei Verband, Verwaltungsstufe, Funktionsrolle, Fahrwerk und Körpermarke', () => {
     const axes = ruleCoverage();
     expect(axes.map((axis) => axis.id)).toEqual([
-      'kind', 'bodyVariant', 'organization', 'strength', 'technicalHeadMark', 'unitGrouping', 'administrativeLevel',
+      'kind', 'bodyVariant', 'organization', 'strength', 'unitGrouping', 'administrativeLevel',
       'functionRole', 'vehicleCategory', 'capabilities', 'bodyMarks',
       'state', 'comms', 'damage', 'wildfire', 'leadership', 'water-rescue-personnel', 'special-form',
     ]);
     const gaps = axes.filter((axis) => axis.missing.length > 0).map((axis) => [axis.id, axis.missing]);
     // Seit LFH-577 tragen die sechs Rezepte mit Kopfbalken den Verband im eigenen Feld; die
-    // gleich gezeichneten technischen Kopfmarken nutzt kein Rezept mehr. Seit ESZ-112 sind sie
-    // veraltet und stehen als bewusst ungenutzt da, nicht als Lücke.
-    const unused = axes.filter((axis) => axis.unused.length > 0).map((axis) => [axis.id, axis.unused]);
-    expect(unused).toEqual([['technicalHeadMark', ['single-vertical-bar', 'double-vertical-bar']]]);
+    // gleich gezeichneten technischen Kopfmarken fielen mit 8.0 weg (ESZ-165).
     expect(gaps).toEqual([
       // Verband III zeigt kein Original am Körper (docs/decisions/2026-09-29-lfh-577-verband-5-5.md).
       ['unitGrouping', ['verband-iii']],
@@ -132,8 +115,9 @@ describe('ruleCoverage (echter Bestand)', () => {
     // Am 2. Oktober 2026 von 79 auf 50: die Messsperren sind dem Ableiten gewichen
     // (docs/decisions/2026-10-02-ableiten-statt-messsperre.md). Am 9. Oktober 2026 auf 54: vier
     // Systematikregeln aus dem Fachreview vom 5. Oktober 2026 (LFH-1064). Am 18. Dezember 2026 auf
-    // 55: `state-value-unknown` (ESZ-157).
-    expect(validationRuleCoverage().total).toBe(55);
+    // 55: `state-value-unknown` (ESZ-157). Mit 8.0 auf 54: `technical-head-mark-not-measured`
+    // fiel mit der technischen Kopfmarke (ESZ-165).
+    expect(validationRuleCoverage().total).toBe(54);
     // Seit ESZ-110 getrennt ausgewiesen: die elf Regeln der freistehenden Zeichen (Linien, Wetter,
     // Tierzustand, Zustand, Piktogramm), die `ruleEvidenceCoverage` seit LFH-577 schon mitzählt.
     expect(validationRuleCoverage().freestanding).toBe(11);
@@ -166,7 +150,7 @@ describe('ruleEvidenceCoverage (Regelsicht)', () => {
 
   // Seit LFH-568 (21.09.2026): „Eine Regel gilt als belegt, wenn ein Testfall sie auslöst." Die
   // Zahlen wachsen mit den Katalogen und schrumpfen nur, wenn eine Lücke einen Fall bekommt.
-  it('belegt 76 von 79 Regeln durch Auslösung; drei benannte Lücken, keine stille', () => {
+  it('belegt 75 von 78 Regeln durch Auslösung; drei benannte Lücken, keine stille', () => {
     // Seit LFH-577 zählen die sechs Regeln der freistehenden Zeichen mit
     // (`FREESTANDING_RULE_CATALOG`, Fälle in `FREESTANDING_RULE_EVIDENCE`).
     // Am 2. Oktober 2026 von 91 auf 62 Regeln (Ableiten statt Messsperre,
@@ -182,22 +166,22 @@ describe('ruleEvidenceCoverage (Regelsicht)', () => {
     // eine Regel an `state` (`state-value-unknown`, `state-unknown`, ESZ-157).
     // Am 23. Dezember 2026 auf 79: sieben Kompositionsregeln über den Verlauf von Pfeilen und
     // Linien (ESZ-109), vier an `movement`, drei an `lines-and-boundaries`, alle belegt.
+    // Mit 8.0 auf 78: `technical-head-mark-not-measured` fiel samt Dimension (ESZ-165).
     const coverage = ruleEvidenceCoverage();
-    expect(coverage.total).toEqual({ total: 79, triggered: 76, gap: 3, untriggered: 0 });
+    expect(coverage.total).toEqual({ total: 78, triggered: 75, gap: 3, untriggered: 0 });
     expect(coverage.byPhase).toEqual({
-      spec: { total: 66, triggered: 65, gap: 1, untriggered: 0 },
+      spec: { total: 65, triggered: 64, gap: 1, untriggered: 0 },
       composition: { total: 13, triggered: 11, gap: 2, untriggered: 0 },
     });
     expect(coverage.byKind).toEqual({
       systematik: { total: 28, triggered: 28, gap: 0, untriggered: 0 },
-      engine: { total: 51, triggered: 48, gap: 3, untriggered: 0 },
+      engine: { total: 50, triggered: 47, gap: 3, untriggered: 0 },
     });
     expect(coverage.byDimension.map((entry) => [entry.dimension, entry.total, entry.triggered, entry.gap])).toEqual([
       ['body-variant', 5, 5, 0],
       ['technical-fill', 2, 2, 0],
       ['strength', 1, 1, 0],
       ['administrative-level', 1, 1, 0],
-      ['technical-head-mark', 1, 1, 0],
       ['chassis', 3, 3, 0],
       ['body-marks', 1, 1, 0],
       ['function-role', 7, 4, 3],
@@ -236,15 +220,15 @@ const REACH_TIMEOUT_MS = 30_000;
 
 describe('generativeReach (echter Bestand)', () => {
   it('enumeriert Stufe 1 mit echtem validateSpec und compose', () => {
-    // 27 Arten × (∅+10) Varianten × (∅+8) Organisationen × (∅+4+2+3+6) Kopfzonen × (∅+8) Fahrwerke.
+    // 27 Arten × (∅+10) Varianten × (∅+8) Organisationen × (∅+4+3+6) Kopfzonen × (∅+8) Fahrwerke.
     // Seit LFH-586 (29.09.2026) acht statt neun Organisationen: `bundespolizei` entfiel; die
     // belegten Signaturen blieben davon unberührt.
     // Seit LFH-577 drei Verbände in der Kopfzone. `validateSpec` bindet den Verband an keine Art —
     // wo er nicht vermessen ist (jeder andere Körper, Verband III), lehnt erst die Komposition ab
     // (`NotMeasuredError`); daher der Sprung in validBySpec. Gültig sind Verband I und II an der
     // Formation ohne Variante und mit Fußband: +36 (2 × 2 × 9 Organisationswerte einschließlich ∅).
-    // Seit dem 19.09.2026 zwei technische Kopfmarken (`double-vertical-bar` für E.1.31): +10 gültige
-    // Kombinationen an der Formation, und E.1.31 bringt eine eigene Rezeptsignatur mit.
+    // Vom 19.09.2026 bis 8.0 standen zwei technische Kopfmarken in der Kopfzone; E.1.31 brachte
+    // damit eine eigene Rezeptsignatur mit (heute Verband II).
     // Die Reichweitenzahlen wachsen mit den vermessenen Verträgen (ein neues Fahrwerk, eine neue
     // Körpervariante); `referenced` wächst mit den Rezepten. Der Unterschied validBySpec − valid
     // sind Kombinationen, die die Regeln durchlassen und erst der Motor ablehnt — bis zum
@@ -262,10 +246,13 @@ describe('generativeReach (echter Bestand)', () => {
     // (2160): 12 240 bestehen die Prüfung, 10 944 komponieren; die Lücke bleibt 1296.
     // ESZ-142 bringt die beiden Zweiräder mit je 54 gültigen Kombinationen (Organisation und
     // Kopfzone; keine Fahrzeugkategorie, keine Variante): 12 348 und 11 052, Lücke weiter 1296.
+    // 8.0 (ESZ-165) nimmt die beiden technischen Kopfmarken aus der Kopfzone (16 → 14 Werte). Sie
+    // zeichneten dasselbe wie Verband I und II, die weiter enumeriert werden: 12 348 → 8694 bestehen
+    // die Prüfung, 11 052 → 7830 komponieren, die Lücke sinkt von 1296 auf 864.
     const reach = generativeReach();
-    expect(reach.enumerated).toBe(29 * 11 * 9 * 16 * 9);
-    expect(reach.validBySpec).toBe(12348);
-    expect(reach.valid).toBe(11052);
+    expect(reach.enumerated).toBe(29 * 11 * 9 * 14 * 9);
+    expect(reach.validBySpec).toBe(8694);
+    expect(reach.valid).toBe(7830);
     // F.1.1 und F.1.3 (Doppelbalken) sowie F.1.13 und F.1.21 (Einzelbalken) tragen seit dem
     // Fachreview ihre Kopfmarke; dazu +20 gültige Kombinationen, weil die technische Kopfmarke
     // jetzt auch an der Formation mit Fußband belegt ist (2 Marken × 10 Organisationen). Seit
@@ -280,7 +267,7 @@ describe('generativeReach (echter Bestand)', () => {
     // mit den sechs C.1-Rezepten eine neue Signatur (94), mit C.2 zwei weitere: den Wechsellader
     // und das Landfahrzeug mit Fußband, beide in Feuerwehrfarbe (96).
     expect(reach.referenced).toBe(96);
-    expect(reach.reachOnly).toBe(11052 - 96);
+    expect(reach.reachOnly).toBe(7830 - 96);
     // Bis zum 2. Oktober 2026 waren acht Rezeptsignaturen für sich allein nicht gültig: die
     // farbigen Kreisverträge brauchten ihre Körpermarke, die Personen mit Verwaltungsstufe ihre
     // Funktionsrolle, das eingesenkte Wasserfahrzeug seine Beschriftung. Seit dem Ableiten zeichnet

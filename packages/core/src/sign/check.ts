@@ -33,7 +33,6 @@ const SIGN_FIELD_OF_SPEC_FIELD: Readonly<Record<string, string>> = {
   strength: 'head',
   unitGrouping: 'head',
   administrativeLevel: 'head',
-  technicalHeadMark: 'head',
   functionRole: 'role',
   vehicleCategory: 'chassis',
   states: 'states',
@@ -69,6 +68,15 @@ export function check(sign: Sign): SignCheck {
   return { ok: false, issues: [...own, ...(checked.ok ? [] : checked.issues)] };
 }
 
+/**
+ * Die technischen Kopfmarken bis 7.x und ihr Ersatz (ESZ-165). Eine gespeicherte Beschreibung
+ * mit einem dieser Werte ist seit 8.0 unbekannt; der Befund nennt, was dasselbe zeichnet.
+ */
+const REMOVED_HEAD_VALUES: Readonly<Record<string, string>> = Object.freeze({
+  'single-vertical-bar': 'verband-i',
+  'double-vertical-bar': 'verband-ii',
+});
+
 function signIssues(sign: BodySign): SignIssue[] {
   const issues: SignIssue[] = [];
   const tendencies = (sign.states ?? []).filter(isTendency);
@@ -86,7 +94,11 @@ function signIssues(sign: BodySign): SignIssue[] {
       rule: 'sign-head-unknown',
       field: 'head',
       title: 'Unbekannte Kopfangabe',
-      message: `„${String(sign.head)}“ ist weder Stärke noch Verband, Verwaltungsstufe oder technische Kopfmarke.`,
+      message:
+        `„${String(sign.head)}“ ist weder Stärke noch Verband oder Verwaltungsstufe.` +
+        (REMOVED_HEAD_VALUES[String(sign.head)] === undefined
+          ? ''
+          : ` Die technische Kopfmarke fiel mit 8.0 weg; dieselbe Zeichnung ist „${REMOVED_HEAD_VALUES[String(sign.head)]}“.`),
       reason: 'sign',
     });
   }

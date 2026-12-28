@@ -37,8 +37,9 @@ describe('VALIDATION_RULE_IDS', () => {
     // (docs/decisions/2026-10-02-ableiten-statt-messsperre.md). Am 9. Oktober 2026 auf 54
     // gestiegen: vier Systematikregeln aus dem Fachreview vom 5. Oktober 2026 (LFH-1064). Am
     // 18. Dezember 2026 auf 55: `state-value-unknown` für einen Zustand außerhalb von `STATE_IDS`
-    // (ESZ-157).
-    expect(VALIDATION_RULE_IDS).toHaveLength(55);
+    // (ESZ-157). Mit 8.0 wieder 54: `technical-head-mark-not-measured` fiel mit der technischen
+    // Kopfmarke (ESZ-165).
+    expect(VALIDATION_RULE_IDS).toHaveLength(54);
   });
 
   it('kommt mit jeder Kennung in einem Testfall vor — oder in einem benannten Todo', () => {

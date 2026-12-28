@@ -230,7 +230,7 @@ switch (command) {
         'visual-proof --reference-root <pfad> [--out <png-pfad>] (nur in der Repository-Wurzel)\n' +
         '  Export (core): export [--out <pfad>] [--size <px>] ' +
         '[--theme <reference|accessible-light|print-monochrome|dark>]\n' +
-        '  Umstieg auf 7.0: codemod:7 <pfad…> [--write]',
+        '  Umstieg auf 7.0 und 8.0: codemod:7 <pfad…> [--write]',
     );
     process.exit(1);
 }

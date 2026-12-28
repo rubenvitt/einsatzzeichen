@@ -161,7 +161,6 @@ export type RuleDimension =
   | 'strength'
   | 'unit-grouping'
   | 'administrative-level'
-  | 'technical-head-mark'
   | 'chassis'
   | 'capabilities'
   | 'body-marks'
@@ -188,7 +187,6 @@ export const RULE_DIMENSIONS: readonly RuleDimension[] = Object.freeze([
   'strength',
   'unit-grouping',
   'administrative-level',
-  'technical-head-mark',
   'chassis',
   'capabilities',
   'body-marks',
@@ -608,13 +606,6 @@ export const RULE_CATALOG: readonly RuleCatalogEntry[] = Object.freeze([
     'engine',
     'technical-fill',
     'Freie Farbwerte gibt es nicht; sie umgingen die geprüften Kontrastverträge.',
-    'website',
-  ),
-  entry(
-    'technical-head-mark-not-measured',
-    'engine',
-    'technical-head-mark',
-    'Jeder Wert außerhalb der beiden vermessenen Marken hätte keine belegte Geometrie.',
     'website',
   ),
   entry(

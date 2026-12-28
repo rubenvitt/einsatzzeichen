@@ -14,13 +14,18 @@
  * und `.mdx`. Was sich nicht eindeutig umschreiben lässt (`import * as core`, `import()`,
  * `require`, `vi.mock('@einsatzzeichen/core')` und andere Aufrufe mit dem Paketnamen, unbekannte
  * Namen, Kommentare zwischen den Namen), bleibt stehen und wird gemeldet.
+ *
+ * Seit 8.0 meldet er auch, was 8.0 entfernt hat (ESZ-165), ohne es umzuschreiben: Importe der
+ * technischen Kopfmarke aus jedem `@einsatzzeichen/*`-Paket, das Feld `technicalHeadMark` und die
+ * Werte `single-vertical-bar`/`double-vertical-bar`, jeweils mit dem Ersatz.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import * as ts from '@typescript/typescript6';
-import { CORE_7_MOVES, type Core7Subpath } from './core-7-map.js';
+import { CORE_7_MOVES, CORE_8_HEAD_VALUES, CORE_8_REMOVED, type Core7Subpath } from './core-7-map.js';
 
 const CORE = '@einsatzzeichen/core';
+const SCOPE = '@einsatzzeichen/';
 const ORDER: readonly Core7Subpath[] = ['', 'exact', 'blocks', 'sketch', 'gates'];
 const MAX_LINE = 100;
 
@@ -100,6 +105,22 @@ function scriptKindOf(fileName: string): ts.ScriptKind {
 
 const isCore = (node: ts.Expression | undefined): node is ts.StringLiteral =>
   node !== undefined && ts.isStringLiteral(node) && node.text === CORE;
+
+const isScoped = (node: ts.Expression | undefined): node is ts.StringLiteral =>
+  node !== undefined && ts.isStringLiteral(node) && node.text.startsWith(SCOPE);
+
+/** Die importierten oder weitergereichten Namen einer Deklaration, ohne Namensraum und Stern. */
+function namedElements(node: ts.ImportDeclaration | ts.ExportDeclaration): readonly (ts.ImportSpecifier | ts.ExportSpecifier)[] {
+  if (ts.isImportDeclaration(node)) {
+    const bindings = node.importClause?.namedBindings;
+    return bindings !== undefined && ts.isNamedImports(bindings) ? bindings.elements : [];
+  }
+  return node.exportClause !== undefined && ts.isNamedExports(node.exportClause) ? node.exportClause.elements : [];
+}
+
+const FIELD_HINT =
+  '`technicalHeadMark` gibt es seit 8.0 nicht mehr: `unitGrouping` nehmen ' +
+  '(`single-vertical-bar` → `verband-i`, `double-vertical-bar` → `verband-ii`, dieselbe Zeichnung).';
 
 function rewriteDeclaration(
   node: ts.ImportDeclaration | ts.ExportDeclaration,
@@ -188,13 +209,35 @@ export function rewriteCoreImports(text: string, fileName: string): RewriteResul
 
   for (const region of scriptRegions(text, fileName)) {
     const code = text.slice(region.start, region.end);
-    if (!code.includes(CORE)) continue;
+    if (!code.includes(SCOPE)) continue;
     const source = ts.createSourceFile(fileName, code, ts.ScriptTarget.Latest, true, scriptKindOf(fileName));
     const report = (node: ts.Node, message: string): void => {
       warnings.push({ line: lineOf(text, region.start + node.getStart(source)), message });
     };
 
     const visit = (node: ts.Node): void => {
+      if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && isScoped(node.moduleSpecifier)) {
+        for (const element of namedElements(node)) {
+          const imported = (element.propertyName ?? element.name).getText(source);
+          const replacement = CORE_8_REMOVED[imported];
+          if (replacement !== undefined) {
+            report(element, `\`${imported}\` gibt es seit 8.0 nicht mehr: ${replacement} nehmen.`);
+          }
+        }
+      }
+      if (
+        (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node) || ts.isPropertySignature(node)) &&
+        (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) &&
+        node.name.text === 'technicalHeadMark'
+      ) {
+        report(node, FIELD_HINT);
+      }
+      if (ts.isStringLiteralLike(node) && CORE_8_HEAD_VALUES[node.text] !== undefined) {
+        report(
+          node,
+          `\`${node.text}\` gibt es seit 8.0 nicht mehr: \`${CORE_8_HEAD_VALUES[node.text]}\` zeichnet dasselbe.`,
+        );
+      }
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && isCore(node.moduleSpecifier)) {
         const replacement = rewriteDeclaration(node, source, report);
         if (replacement !== undefined) {
@@ -259,7 +302,7 @@ export function codemodCore7(paths: readonly string[], options: { write: boolean
   const reports: CodemodFileReport[] = [];
   for (const file of paths.flatMap(candidateFiles)) {
     const text = readFileSync(file, 'utf8');
-    if (!text.includes(CORE)) continue;
+    if (!text.includes(SCOPE)) continue;
     const result = rewriteCoreImports(text, file);
     if (!result.changed && result.warnings.length === 0) continue;
     if (result.changed && options.write) writeFileSync(file, result.text);

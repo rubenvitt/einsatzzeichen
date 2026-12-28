@@ -460,8 +460,8 @@ describe('validateSpec', () => {
     expect(validateSpec({ kind: 'formation', labels: { aboveLeft: 'ITH' } })).toEqual([]);
     for (const head of [
       { strength: 'zug' },
-      { technicalHeadMark: 'double-vertical-bar' },
-      { unitGrouping: 'ii' },
+      { unitGrouping: 'verband-ii' },
+      { administrativeLevel: 'kreis' },
     ]) {
       expect(validateSpec({ kind: 'formation', ...head, labels: { aboveLeft: 'ITH' } } as SymbolSpec)
         .map((issue) => issue.rule)).toContain('above-left-label-head-conflict');
@@ -1377,48 +1377,14 @@ describe('validateSpec', () => {
     expect(issues.map((i) => i.rule)).toContain('head-zone-conflict');
   });
 
-  it('nimmt die technische Kopfmarke an jedem Grundzeichen an', () => {
-    expect(validateSpec({
-      kind: 'formation', technicalHeadMark: 'single-vertical-bar',
-    })).toEqual([]);
-
-    expect(validateRuntime({
-      kind: 'formation', technicalHeadMark: 'triple-vertical-bar',
-    }).map((issue) => issue.rule)).toContain('technical-head-mark-not-measured');
-
-    // Seit dem Fachreview vom 19.09.2026 ist die Formation mit Fußband belegt (F.1.3).
-    expect(validateSpec({
-      kind: 'formation', bodyVariant: 'foot-band', technicalHeadMark: 'double-vertical-bar',
-    })).toEqual([]);
-
-    // Seit dem 2. Oktober 2026 nicht mehr an die Formation gebunden: die Balken tragen keinen
-    // Fachbegriff, und die Kopfzone steht an jedem Grundzeichen (`derive/head-zone.ts`).
+  it('nimmt den Verband an jedem Grundzeichen an, wie zuvor die technische Kopfmarke', () => {
+    // Seit dem 2. Oktober 2026 steht die Kopfzone an jedem Grundzeichen (`derive/head-zone.ts`);
+    // seit 8.0 trägt der Verband die früheren technischen Kopfmarken (ESZ-165).
     for (const spec of [
-      { kind: 'person', technicalHeadMark: 'single-vertical-bar' },
-      { kind: 'vehicle-land', technicalHeadMark: 'double-vertical-bar' },
+      { kind: 'person', unitGrouping: 'verband-i' },
+      { kind: 'vehicle-land', unitGrouping: 'verband-ii' },
     ] satisfies SymbolSpec[]) {
       expect(validateSpec(spec), spec.kind).toEqual([]);
-    }
-  });
-
-  it('behandelt jede Doppelbelegung der technischen Kopfzone als Konflikt', () => {
-    const conflictingSpecs = [
-      {
-        kind: 'formation', strength: 'gruppe',
-        technicalHeadMark: 'single-vertical-bar',
-      },
-      {
-        kind: 'formation', administrativeLevel: 'kreis',
-        technicalHeadMark: 'single-vertical-bar',
-      },
-      {
-        kind: 'formation', functionRole: 'fire-service-platoon-commander',
-        technicalHeadMark: 'single-vertical-bar',
-      },
-    ] satisfies SymbolSpec[];
-
-    for (const spec of conflictingSpecs) {
-      expect(validateSpec(spec).map((issue) => issue.rule)).toContain('head-zone-conflict');
     }
   });
 
@@ -1430,7 +1396,6 @@ describe('validateSpec', () => {
     const conflictingSpecs = [
       { kind: 'formation', unitGrouping: 'verband-i', strength: 'gruppe' },
       { kind: 'formation', unitGrouping: 'verband-i', administrativeLevel: 'kreis' },
-      { kind: 'formation', unitGrouping: 'verband-ii', technicalHeadMark: 'double-vertical-bar' },
       { kind: 'formation', unitGrouping: 'verband-i', functionRole: 'fire-service-platoon-commander' },
     ] satisfies SymbolSpec[];
     for (const spec of conflictingSpecs) {

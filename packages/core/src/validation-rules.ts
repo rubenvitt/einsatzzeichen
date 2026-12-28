@@ -61,7 +61,6 @@ export const VALIDATION_RULE_IDS: readonly string[] = Object.freeze([
   'surface-label-foot-conflict',
   'technical-fill-organization-conflict',
   'technical-fill-token-invalid',
-  'technical-head-mark-not-measured',
   'top-left-anchor-within-body',
   'top-left-baseline-within-body',
   'top-left-cap-height-positive',

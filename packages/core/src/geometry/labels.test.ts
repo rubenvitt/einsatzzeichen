@@ -29,14 +29,6 @@ describe('semantische Zeichenbeschreibungen', () => {
     );
   });
 
-  it('benennt den technischen Einzelbalken geometrisch und ohne Stärkegrad', () => {
-    expect(describeSymbolSpec({
-      kind: 'formation', technicalHeadMark: 'single-vertical-bar',
-    })).toBe(
-      'Grundzeichen: Taktische Formation. Technische Kopfmarke: Einzelner Vertikalbalken.',
-    );
-  });
-
   it('benennt den Verband an der Stelle der Kopfzone (LFH-577)', () => {
     expect(describeSymbolSpec({
       kind: 'formation', organization: 'hilfsorganisation', unitGrouping: 'verband-ii',

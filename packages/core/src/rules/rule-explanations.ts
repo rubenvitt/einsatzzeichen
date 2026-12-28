@@ -60,7 +60,6 @@ export const RULE_FIELDS: readonly RuleField[] = Object.freeze([
   'organization',
   'technicalFill',
   'strength',
-  'technicalHeadMark',
   'administrativeLevel',
   'unitGrouping',
   'vehicleCategory',
@@ -539,14 +538,6 @@ export const RULE_EXPLANATIONS: Readonly<Record<string, RuleExplanation>> = free
       'es nicht; sie umgingen die geprüften Kontrastverträge. Die Tinten ' +
       '`funktionslauf-kontrast` und `koerperlauf-kontrast` färben nur Läufe, keine Fläche. ' +
       'Setze `technicalFill` auf einen Token aus `TECHNICAL_FILL_TOKENS`.',
-  },
-  'technical-head-mark-not-measured': {
-    field: 'technicalHeadMark',
-    title: 'Technische Kopfmarke nicht vermessen',
-    explanation:
-      'Als technische Kopfmarken sind bisher nur `single-vertical-bar` und ' +
-      '`double-vertical-bar` vermessen. Jeder andere Wert hätte keine belegte Geometrie. Setze ' +
-      'einen dieser Werte oder entferne `technicalHeadMark`.',
   },
   'top-left-anchor-within-body': {
     field: 'labels',

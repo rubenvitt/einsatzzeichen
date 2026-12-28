@@ -119,6 +119,32 @@ describe('codemod:7 (ESZ-151)', () => {
     );
   });
 
+  it('meldet, was 8.0 entfernt hat, mit Ersatz und ohne umzuschreiben (ESZ-165)', () => {
+    const source = [
+      "import { TECHNICAL_HEAD_MARK_LABELS, unitGroupingHead } from '@einsatzzeichen/core/blocks';",
+      "import type { TechnicalHeadMarkId } from '@einsatzzeichen/schema';",
+      "const spec = { kind: 'formation', technicalHeadMark: 'double-vertical-bar' };",
+      "const sign = { kind: 'formation', head: 'single-vertical-bar' };",
+    ].join('\n');
+    const { text, changed, warnings } = rewrite(source);
+    expect(changed).toBe(false);
+    expect(text).toBe(source);
+    expect(warnings.map((warning) => warning.line)).toEqual([1, 2, 3, 3, 4]);
+    expect(warnings[0]!.message).toContain('`UNIT_GROUPING_LABELS`');
+    expect(warnings[1]!.message).toContain('`UnitGroupingId`');
+    expect(warnings.slice(2, 4).map((warning) => warning.message).join('\n')).toContain('`unitGrouping` nehmen');
+    expect(warnings.slice(2, 4).map((warning) => warning.message).join('\n')).toContain('`verband-ii`');
+    expect(warnings[4]!.message).toContain('`verband-i`');
+  });
+
+  it('meldet einen entfernten Namen auch, wenn er aus der Wurzel umzieht', () => {
+    const { text, warnings } = rewrite("import { technicalHeadMark, drawSymbol } from '@einsatzzeichen/core';\n");
+    expect(warnings.map((warning) => warning.message)).toEqual([
+      expect.stringContaining('`unitGroupingHead()`'),
+    ]);
+    expect(text).toContain("import { drawSymbol } from '@einsatzzeichen/core/exact';");
+  });
+
   it('schreibt Dateien nur mit write und überspringt node_modules', () => {
     const dir = mkdtempSync(join(tmpdir(), 'codemod-7-'));
     const file = join(dir, 'a.ts');

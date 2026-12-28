@@ -14,7 +14,6 @@ import {
   STRENGTH_IDS,
   SYMBOL_KINDS,
   TECHNICAL_BODY_MARK_IDS,
-  TECHNICAL_HEAD_MARK_IDS,
   UNIT_GROUPING_IDS,
   VEHICLE_CATEGORY_IDS,
   type BlockCategory,
@@ -44,7 +43,6 @@ const EXPECTED_VALUES: Readonly<Record<Exclude<BlockCategory, 'base-symbol'>, re
   strength: STRENGTH_IDS,
   'unit-grouping': UNIT_GROUPING_IDS,
   'administrative-level': ADMIN_LEVEL_IDS,
-  'technical-head-mark': TECHNICAL_HEAD_MARK_IDS,
   chassis: VEHICLE_CATEGORY_IDS,
   capability: CAPABILITY_IDS,
   'body-mark': TECHNICAL_BODY_MARK_IDS,
@@ -82,8 +80,9 @@ function checkPlace(place: string): string | undefined {
 }
 
 describe('Bausteinregister: Aufbau', () => {
-  it('führt alle 14 Kategorien', () => {
-    expect(BLOCK_CATEGORIES).toHaveLength(14);
+  // Seit 8.0 13: `technical-head-mark` fiel mit der technischen Kopfmarke (ESZ-165).
+  it('führt alle 13 Kategorien', () => {
+    expect(BLOCK_CATEGORIES).toHaveLength(13);
   });
 
   it('bildet jede Kennung aus Kategorie und Wert, eindeutig', () => {
@@ -173,7 +172,6 @@ describe('Bausteinregister: festgenagelter Stand', () => {
       strength: 4,
       'unit-grouping': 3,
       'administrative-level': 6,
-      'technical-head-mark': 2,
       chassis: 8,
       capability: 88,
       // Seit dem 2. Oktober 2026 46: die Kappe der Leitstelle `circle-solid-cap-4mm` (D.2.5).
@@ -222,7 +220,6 @@ describe('Bausteinregister: festgenagelter Stand', () => {
     expect(byCategory).toEqual({
       'base-symbol': 12,
       'administrative-level': 3,
-      'technical-head-mark': 1,
       'body-mark': 8,
       'function-role': 25,
     });

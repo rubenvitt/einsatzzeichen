@@ -1,19 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { drawSymbol } from '@einsatzzeichen/core/exact';
-import { BLOCK_REGISTER, boundsOfMm, technicalHeadMark } from '@einsatzzeichen/core/blocks';
-import type { SourceReference, SymbolSpec, TechnicalHeadMarkId, UnitGroupingId } from '@einsatzzeichen/schema';
+import { BLOCK_REGISTER, boundsOfMm, unitGroupingHead } from '@einsatzzeichen/core/blocks';
+import type { SourceReference, SymbolSpec, UnitGroupingId } from '@einsatzzeichen/schema';
 import fingerprints from './fingerprints.json' with { type: 'json' };
 import { RECIPES } from './recipes.js';
 
 /**
  * Gate der Verbandsmarken aus 5.5 gegen das Kennzahlenartefakt (LFH-577).
  *
- * `core/src/geometry/unit-groupings.test.ts` hält fest, dass Verband I und II dieselbe Zeichnung
- * wie `single-vertical-bar` und `double-vertical-bar` sind; hier wird diese Zeichnung, 1 mm unter
- * die Oberkante gesetzt wie `placeHead` es am Formationskörper tut, gegen jede im Register genannte
- * Anhangsdatei gehalten. Seit dem Integrationsschritt tragen die sechs Rezepte mit diesen Balken
- * das Feld `unitGrouping` (Entscheidung 8 des Eigentümers vom 29.09.2026); der letzte Block hält
- * fest, dass sich dabei nur die Beschreibung ändert und nicht das Bild.
+ * Die Zeichnung von Verband I und II, 1 mm unter die Oberkante gesetzt wie `placeHead` es am
+ * Formationskörper tut, wird gegen jede im Register genannte Anhangsdatei gehalten. Seit dem
+ * Integrationsschritt tragen die sechs Rezepte mit diesen Balken das Feld `unitGrouping`
+ * (Entscheidung 8 des Eigentümers vom 29.09.2026); bis 8.0 zeichnete die technische Kopfmarke
+ * dasselbe (ESZ-165).
  */
 
 interface Bounds {
@@ -41,9 +39,9 @@ function fingerprintOfSection(section: string): Fingerprint {
   return found[0] as Fingerprint;
 }
 
-/** Die Hülle aller Balken einer Kopfmarke, auf die Kopfoberkante gesetzt. */
-function hullAt(id: 'single-vertical-bar' | 'double-vertical-bar', topMm: number): Bounds {
-  const boxes = technicalHeadMark(id).primitives.map(boundsOfMm);
+/** Die Hülle aller Balken eines Verbands, auf die Kopfoberkante gesetzt. */
+function hullAt(id: 'verband-i' | 'verband-ii', topMm: number): Bounds {
+  const boxes = unitGroupingHead(id)!.primitives.map(boundsOfMm);
   return {
     minXMm: Math.min(...boxes.map((box) => box.minX)),
     minYMm: Math.min(...boxes.map((box) => box.minY)) + topMm,
@@ -67,7 +65,7 @@ describe('Verband gegen das Kennzahlenartefakt', () => {
     expect([...sections].sort()).toEqual(['C.1.6', 'F.1.13', 'F.1.21', 'I.1.4', 'I.5.7']);
     for (const section of sections) {
       const top = section === 'I.5.7' ? HEAD_TOP_ON_PERSON_MM : HEAD_TOP_ON_FORMATION_MM;
-      const expected = hullAt('single-vertical-bar', top);
+      const expected = hullAt('verband-i', top);
       const shapes = fingerprintOfSection(section).shapes.map((shape) => shape.boundsMm);
       expect(shapes, section).toContainEqual(expected);
     }
@@ -76,7 +74,7 @@ describe('Verband gegen das Kennzahlenartefakt', () => {
   it('Verband II: jede genannte Anhangsdatei führt die zwei Balken x 11,25…20,75 in der Kopfzone', () => {
     const sections = annexSections('verband-ii');
     expect([...sections].sort()).toEqual(['E.1.31', 'F.1.1', 'F.1.3']);
-    const expected = hullAt('double-vertical-bar', HEAD_TOP_ON_FORMATION_MM);
+    const expected = hullAt('verband-ii', HEAD_TOP_ON_FORMATION_MM);
     for (const section of sections) {
       const shapes = fingerprintOfSection(section).shapes.map((shape) => shape.boundsMm);
       expect(shapes, section).toContainEqual(expected);
@@ -105,35 +103,12 @@ const UNIT_GROUPING_RECIPES: readonly (readonly [keyof typeof RECIPES, UnitGroup
   ['E.1.31', 'verband-ii'],
 ];
 
-const SAME_DRAWING: Readonly<Record<'verband-i' | 'verband-ii', TechnicalHeadMarkId>> = {
-  'verband-i': 'single-vertical-bar',
-  'verband-ii': 'double-vertical-bar',
-};
-
 describe('Rezepte mit Verband (LFH-577, Entscheidung 8)', () => {
-  it('tragen den Verband im eigenen Feld und keine technische Kopfmarke mehr', () => {
+  it('tragen den Verband im eigenen Feld', () => {
     for (const [section, unitGrouping] of UNIT_GROUPING_RECIPES) {
       const spec: SymbolSpec = RECIPES[section].spec;
       expect(spec.unitGrouping, section).toBe(unitGrouping);
-      expect(spec.technicalHeadMark, section).toBeUndefined();
     }
   });
 
-  it('zeichnen dasselbe Bild wie mit der gleich gebauten technischen Kopfmarke', () => {
-    for (const [section, unitGrouping] of UNIT_GROUPING_RECIPES) {
-      const spec: SymbolSpec = RECIPES[section].spec;
-      const { unitGrouping: _moved, ...rest } = spec;
-      const before = drawSymbol({ ...rest, technicalHeadMark: SAME_DRAWING[unitGrouping as 'verband-i' | 'verband-ii'] });
-      const after = drawSymbol(RECIPES[section].spec);
-      expect(after.children, section).toEqual(before.children);
-      expect(after.viewBox, section).toEqual(before.viewBox);
-      // Nur die Beschreibung gewinnt die Bedeutung: dieselbe Stelle, der Verband statt der Marke.
-      expect(after.description, section).toBe(
-        before.description?.replace(
-          /Technische Kopfmarke: (Einzelner Vertikalbalken|Zwei Vertikalbalken)/u,
-          `Verband: ${unitGrouping === 'verband-i' ? 'Verband I' : 'Verband II'}`,
-        ),
-      );
-    }
-  });
 });

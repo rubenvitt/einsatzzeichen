@@ -97,7 +97,7 @@ export function functionRoleHeadIsFree(id: unknown, expectedOrganization: unknow
 
 /** Ob die Kopfangaben der Spec genau der Festfassung entsprechen. */
 function headMatchesDefinition(definition: FunctionRoleDefinition, spec: SymbolSpec): boolean {
-  if (spec.technicalHeadMark !== undefined || spec.unitGrouping !== undefined) return false;
+  if (spec.unitGrouping !== undefined) return false;
   return spec.strength === definition.expectedStrength &&
     spec.administrativeLevel === definition.expectedAdministrativeLevel;
 }
@@ -118,7 +118,7 @@ export function functionRoleSpecIsMeasured(
 /**
  * Die vermessene Fassung derselben Trägerart, deren Kopf die Spec übernimmt — oder `undefined`,
  * wenn keine passt (Staffel an der Person, Stärke am Formationskörper ohne Gruppenfassung,
- * technische Kopfmarke und Verband).
+ * Verband).
  *
  * Zuerst die Fassung mit genau dieser Kopfangabe; die Rolle selbst geht vor, sonst die erste in
  * Katalogreihenfolge. Fehlt sie bei einer Stärke, gilt eine Fassung mit einer Stärke derselben
@@ -131,7 +131,7 @@ function headTemplate(
   spec: SymbolSpec,
   requiredTopMm: number | undefined,
 ): { template: FunctionRoleDefinition; exact: boolean } | undefined {
-  if (spec.technicalHeadMark !== undefined || spec.unitGrouping !== undefined) return undefined;
+  if (spec.unitGrouping !== undefined) return undefined;
   if (headMatchesDefinition(definition, spec)) return { template: definition, exact: true };
   const candidates = Object.values(FUNCTION_ROLE_DEFINITIONS)
     .filter((candidate) => candidate.kind === definition.kind);
@@ -154,7 +154,6 @@ function headTemplate(
 function headDimension(spec: SymbolSpec): string {
   if (spec.strength !== undefined) return 'strength';
   if (spec.administrativeLevel !== undefined) return 'administrativeLevel';
-  if (spec.technicalHeadMark !== undefined) return 'technicalHeadMark';
   if (spec.unitGrouping !== undefined) return 'unitGrouping';
   return 'functionRole';
 }

@@ -33,7 +33,7 @@ export const ANHANG_F_A_RECIPES = {
   /**
    * Die Kopfzone trägt zwei senkrechte Balken (je 1,5 × 4,0 mm auf x 12/20, y 1…5) statt der
    * Marken eines Stärkegrads: nach dem Fachreview vom 19.09.2026 als technische Kopfmarke
-   * `double-vertical-bar` gezeichnet, seit LFH-577 als Verband II (`unitGrouping`, dasselbe Bild,
+   * gezeichnet (mit 8.0 entfallen), seit LFH-577 als Verband II (`unitGrouping`, dasselbe Bild,
    * `docs/decisions/2026-09-29-lfh-577-verband-5-5.md`) — dieselbe Marke wie E.1.31.
    */
   'F.1.1': {
@@ -931,14 +931,14 @@ export const ANHANG_F_B_FINDINGS: Readonly<Record<string, string>> = Object.free
 export const ANHANG_F_B_DEVIATIONS: Readonly<Record<string, string>> = Object.freeze({
   'F.1.3':
     'Die zwei Kopfbalken sind Verband II (`unitGrouping`, LFH-577), nicht StrengthId; bis dahin ' +
-    'dieselbe Zeichnung als technische Kopfmarke `double-vertical-bar` (Fachreview 19.09.2026).',
+    'dieselbe Zeichnung als technische Kopfmarke (Fachreview 19.09.2026, mit 8.0 entfallen).',
   'F.1.13':
     'Der Kopfbalken ist Verband I (`unitGrouping`, LFH-577), nicht StrengthId; vorher dieselbe ' +
-    'Zeichnung als technische Kopfmarke `single-vertical-bar` (Fachreview 19.09.2026). Der Kreis ist als rein ' +
+    'Zeichnung als technische Kopfmarke (Fachreview 19.09.2026, mit 8.0 entfallen). Der Kreis ist als rein ' +
     'geometrische TechnicalBodyMarkId gebaut, nicht als CapabilityId.',
   'F.1.21':
     'Der Kopfbalken ist Verband I (`unitGrouping`, LFH-577), nicht StrengthId; vorher dieselbe ' +
-    'Zeichnung als technische Kopfmarke `single-vertical-bar` (Fachreview 19.09.2026). Die ' +
+    'Zeichnung als technische Kopfmarke (Fachreview 19.09.2026, mit 8.0 entfallen). Die ' +
     'komplexe Innenform ist als rein geometrische TechnicalBodyMarkId gebaut, nicht als ' +
     'CapabilityId.',
 });
@@ -992,8 +992,8 @@ export const ANHANG_F_A_DEVIATIONS: Readonly<Record<string, string>> = Object.fr
   'F.1.1':
     'Die beiden Kopfbalken sind Verband II (`unitGrouping`, LFH-577), nicht StrengthId: ein ' +
     'erfundener fünfter Stärkegrad wäre eine fachliche Behauptung. Vom Fachreview am 19.09.2026 ' +
-    'bis LFH-577 stand dieselbe Zeichnung als technische Kopfmarke `double-vertical-bar`, die ' +
-    'seit ESZ-112 veraltet ist. Dieselbe Marke trägt E.1.31.',
+    'bis LFH-577 stand dieselbe Zeichnung als technische Kopfmarke, die mit 8.0 entfiel ' +
+    '(ESZ-165). Dieselbe Marke trägt E.1.31.',
   'F.1.2':
     'Das Innenzeichen wird symmetrisch zur Körpermitte gezeichnet, die Referenz zeichnet es ' +
     'schief (dritter Befund oben). Der Katalog nimmt die mittlere Neigung der beiden Schäfte ' +

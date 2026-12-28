@@ -31,7 +31,6 @@ export function coverageAxes(): CoverageAxis[] {
   const axes = ruleCoverage();
   const complete = axes.filter(isRuleAxisComplete);
   const gaps = axes.filter((axis) => axis.missing.length > 0);
-  const unused = axes.filter((axis) => axis.unused.length > 0);
   const rules = validationRuleCoverage();
   const reach = generativeReach();
 
@@ -60,15 +59,6 @@ export function coverageAxes(): CoverageAxis[] {
                 (axis) =>
                   `${axis.id} ${axis.exercised.length}/${axis.values.length} ` +
                   `(${axis.missing.join(', ')})`,
-              )
-              .join('; ')}`) +
-        (unused.length === 0
-          ? ''
-          : `; bewusst ungenutzt: ${unused
-              .map(
-                (axis) =>
-                  `${axis.id} ${axis.exercised.length}/${axis.values.length} ` +
-                  `(${axis.unused.join(', ')}; ${axis.unusedReason})`,
               )
               .join('; ')}`),
     },

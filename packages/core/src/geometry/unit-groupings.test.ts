@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Primitive } from '@einsatzzeichen/schema';
 import { boundsOfMm } from '../bounds.js';
-import { technicalHeadMark } from './technical-head-marks.js';
 import {
   UNIT_GROUPING_HEADS,
   UNIT_GROUPING_III_PROPOSAL_CX_MM,
@@ -53,11 +52,15 @@ describe('Verband am Körper', () => {
     }
   });
 
-  it('ist dieselbe Zeichnung wie die technischen Kopfmarken an I.1.4 und E.1.31', () => {
-    // Belegt an denselben Referenzdateien: der Balken von I.1.4/F.1.13/F.1.21 und die zwei Balken
-    // von E.1.31/F.1.1/F.1.3. Weicht eine Seite ab, ist eine der beiden Messungen falsch.
-    expect(unitGroupingHead('verband-i')).toEqual(technicalHeadMark('single-vertical-bar'));
-    expect(unitGroupingHead('verband-ii')).toEqual(technicalHeadMark('double-vertical-bar'));
+  it('hält die Maße der früheren technischen Kopfmarken an I.1.4 und E.1.31 (ESZ-165)', () => {
+    // Bis 8.0 stand dieselbe Zeichnung als technische Kopfmarke; ihre Werte stehen hier fest, damit
+    // der Ersatz Strich für Strich derselbe bleibt: ein Balken von I.1.4/F.1.13/F.1.21 und zwei
+    // Balken von E.1.31/F.1.1/F.1.3, je 1,5 × 4 mm.
+    const rect = (x: number) => ({
+      type: 'rect', role: 'head', x, y: 0, width: 1.5, height: 4, style: { fill: 'schwarz', stroke: 'none' },
+    });
+    expect(unitGroupingHead('verband-i')).toEqual({ heightMm: 4, primitives: [rect(15.25)] });
+    expect(unitGroupingHead('verband-ii')).toEqual({ heightMm: 4, primitives: [rect(11.25), rect(19.25)] });
   });
 
   it('führt Verband III nicht als Geometrie: kein Original zeigt ihn am Körper', () => {
