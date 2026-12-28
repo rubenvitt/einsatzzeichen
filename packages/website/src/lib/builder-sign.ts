@@ -18,7 +18,6 @@ import {
   BODY_VARIANT_LABELS,
   ORGANIZATION_LABELS,
   STRENGTH_LABELS,
-  TECHNICAL_HEAD_MARK_LABELS,
   UNIT_GROUPING_LABELS,
   VEHICLE_CATEGORY_LABELS,
   functionRole,
@@ -397,8 +396,6 @@ function headName(value: string): string {
       return UNIT_GROUPING_LABELS[value as keyof typeof UNIT_GROUPING_LABELS];
     case 'administrative-level':
       return ADMIN_LEVEL_LABELS[value as keyof typeof ADMIN_LEVEL_LABELS];
-    case 'technical-head-mark':
-      return TECHNICAL_HEAD_MARK_LABELS[value as keyof typeof TECHNICAL_HEAD_MARK_LABELS];
     default:
       return value;
   }

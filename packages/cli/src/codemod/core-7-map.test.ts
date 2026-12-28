@@ -2,7 +2,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as ts from '@typescript/typescript6';
 import { describe, expect, it } from 'vitest';
-import { CORE_7_MOVES, type Core7Subpath } from './core-7-map.js';
+import { CORE_7_MOVES, CORE_8_REMOVED, type Core7Subpath } from './core-7-map.js';
 
 /*
  * ESZ-151: Die Tabelle des Codemods muss stimmen, sonst schreibt er Importe auf einen Subpfad, der
@@ -43,6 +43,7 @@ describe('Tabelle des Codemods für 7.0 (ESZ-151)', () => {
 
   it('jeder Name steht an seinem Ziel', () => {
     const missing = Object.entries(CORE_7_MOVES)
+      .filter(([name]) => !(name in CORE_8_REMOVED))
       .filter(([name, subpath]) => !names.get(subpath)!.has(name))
       .map(([name, subpath]) => `${name} → ${subpath || 'Wurzel'}`);
     expect(missing).toEqual([]);

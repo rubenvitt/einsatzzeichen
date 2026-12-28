@@ -4,6 +4,8 @@
  * Eingefroren: die Liste ist die Wurzel von 6.13.0, nicht die heutige. `core-7-map.test.ts` hält
  * fest, dass jeder Name an seinem Ziel wirklich exportiert wird (Werte und Typen) und dass die
  * Ziele zusammen die heutige Wurzel und die Subpfade ergeben. Leerer Subpfad: bleibt an der Wurzel.
+ * Ausgenommen sind die Namen, die 8.0 entfernt hat (`CORE_8_REMOVED`): sie stehen hier weiter,
+ * weil 6.x sie an der Wurzel hatte, haben aber kein Ziel mehr.
  */
 export type Core7Subpath = '' | 'exact' | 'blocks' | 'sketch' | 'gates';
 
@@ -426,4 +428,22 @@ export const CORE_7_MOVES: Readonly<Record<string, Core7Subpath>> = Object.freez
   ruleCatalogEntry: 'gates',
   textRunIssues: 'gates',
   unexpectedContrastIssues: 'gates',
+});
+
+/**
+ * Was 8.0 entfernt hat (ESZ-165), mit dem Ersatz. Der Codemod schreibt diese Namen nicht um,
+ * sondern meldet sie: der Ersatz hat eine andere Bedeutung im Namen (Verband statt technischer
+ * Kopfmarke), auch wenn er Strich für Strich dasselbe zeichnet.
+ */
+export const CORE_8_REMOVED: Readonly<Record<string, string>> = Object.freeze({
+  TECHNICAL_HEAD_MARK_LABELS: '`UNIT_GROUPING_LABELS` aus `@einsatzzeichen/core/blocks`',
+  technicalHeadMark: '`unitGroupingHead()` aus `@einsatzzeichen/core/blocks` mit `verband-i` bzw. `verband-ii`',
+  TECHNICAL_HEAD_MARK_IDS: '`UNIT_GROUPING_IDS` aus `@einsatzzeichen/schema`',
+  TechnicalHeadMarkId: '`UnitGroupingId` aus `@einsatzzeichen/schema`',
+});
+
+/** Die Werte der entfernten technischen Kopfmarke und der Verband, der dasselbe zeichnet. */
+export const CORE_8_HEAD_VALUES: Readonly<Record<string, string>> = Object.freeze({
+  'single-vertical-bar': 'verband-i',
+  'double-vertical-bar': 'verband-ii',
 });

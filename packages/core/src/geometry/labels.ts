@@ -9,7 +9,6 @@ import type {
   SymbolKind,
   SymbolSpec,
   TechnicalBodyMarkId,
-  TechnicalHeadMarkId,
   UnitGroupingId,
   VehicleCategoryId,
 } from '@einsatzzeichen/schema';
@@ -70,12 +69,6 @@ export const STRENGTH_LABELS: Record<StrengthId, string> = {
   gruppe: 'Gruppe',
   zug: 'Zug',
 };
-
-/** @deprecated Seit ESZ-112 (7.4) mit den technischen Kopfmarken: `UNIT_GROUPING_LABELS`. */
-export const TECHNICAL_HEAD_MARK_LABELS = Object.freeze({
-  'single-vertical-bar': 'Einzelner Vertikalbalken',
-  'double-vertical-bar': 'Zwei Vertikalbalken',
-} satisfies Record<TechnicalHeadMarkId, string>);
 
 /**
  * Öffentlich aus demselben Grund wie `ORGANIZATION_LABELS`. Benannt nach dem Verbandsgrad aus
@@ -237,9 +230,6 @@ export function describeSymbolSpec(spec: SymbolSpec): string {
     parts.push(`Organisation: ${ORGANIZATION_LABELS[spec.organization]}`);
   }
   if (spec.strength !== undefined) parts.push(`Stärke: ${STRENGTH_LABELS[spec.strength]}`);
-  if (spec.technicalHeadMark !== undefined) {
-    parts.push(`Technische Kopfmarke: ${TECHNICAL_HEAD_MARK_LABELS[spec.technicalHeadMark]}`);
-  }
   // Der Verband steht an der Stelle der Kopfzone, an der vorher die gleich gezeichnete technische
   // Kopfmarke stand (LFH-577): die Bilder sind gleich, die Beschreibung nennt jetzt die Bedeutung.
   if (spec.unitGrouping !== undefined) {

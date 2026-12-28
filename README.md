@@ -77,6 +77,13 @@ ihre Ausgabe (`draw`, `check`, `choices`, `describe`, `serialize`, `parse`, `ren
 `npx @einsatzzeichen/cli codemod:7 <pfad> --write`. Entscheidung:
 [`docs/decisions/2026-11-06-esz-151-wurzel-7-0.md`](./docs/decisions/2026-11-06-esz-151-wurzel-7-0.md).
 
+**8.0** (ESZ-165) räumt Veraltetes ab: Die technische Kopfmarke (`SymbolSpec.technicalHeadMark`,
+`single-vertical-bar`/`double-vertical-bar`) ist entfernt; `unitGrouping` mit `verband-i` bzw.
+`verband-ii` zeichnet Strich für Strich dasselbe. Ebenso entfällt das Profilfeld
+`measuredCenterAnchorFromBodyLeftMm` (seit LFH-786 `measuredCenterAnchorsFromBodyLeftMm`).
+`codemod:7` meldet die betroffenen Stellen mit Ersatz. Entscheidung:
+[`docs/decisions/2026-12-28-esz-165-technische-kopfmarke-entfernt.md`](./docs/decisions/2026-12-28-esz-165-technische-kopfmarke-entfernt.md).
+
 Die benannten Vorlagenzeichen (`RECIPES`) bleiben als Belege im Prüfpaket, ebenso
 `composeFromCatalog()` als nicht brechende Hülle um `drawSymbol()`.
 
@@ -91,7 +98,7 @@ Kanal dasselbe Bild entsteht.
 | Paket | Inhalt |
 |---|---|
 | `schema` | Typen der internen Repräsentation (IR), Einheiten, Farbpalette. Null Fremdabhängigkeiten. |
-| `core` | Bausteine und ihre Geometrie: Grundzeichen, Körpermarken, Fahrwerk, Organisationsfarben, Stärkeangaben, technische Kopfmarken, Verwaltungsstufen, Funktionsfassungen, Piktogramme, Pfeile und Grenzen aus einem Verlauf, deutsche Bezeichnungen, konkrete Render-Themes, Kontrastausnahmen, Laufweiten der Katalogschrift (`src/geometry/`, `src/assets/`). Dazu Bausteinregister, Zonenmodell, Regelkatalog, Kompositionsmotor, Regelvalidierung, Renderer (SVG, Canvas), Render-Theme-Vertrag, A11y-/Kontrast- und viewBox-Gates, Hüllenberechnung, Fingerprint-Vergleich, Layoutprofile. Hängt **nie** von `conformance` ab und importiert kein `node:*`. |
+| `core` | Bausteine und ihre Geometrie: Grundzeichen, Körpermarken, Fahrwerk, Organisationsfarben, Stärkeangaben, Verbände, Verwaltungsstufen, Funktionsfassungen, Piktogramme, Pfeile und Grenzen aus einem Verlauf, deutsche Bezeichnungen, konkrete Render-Themes, Kontrastausnahmen, Laufweiten der Katalogschrift (`src/geometry/`, `src/assets/`). Dazu Bausteinregister, Zonenmodell, Regelkatalog, Kompositionsmotor, Regelvalidierung, Renderer (SVG, Canvas), Render-Theme-Vertrag, A11y-/Kontrast- und viewBox-Gates, Hüllenberechnung, Fingerprint-Vergleich, Layoutprofile. Hängt **nie** von `conformance` ab und importiert kein `node:*`. |
 | `conformance` | Prüfpaket: Kompositionsrezepte (`RECIPES`; `composeFromCatalog` als Hülle um `drawSymbol` aus `core`), Coverage-Manifest und -Gate, Domain-Reviews und -Fragen, Fingerprints, Referenzinventar, Regelbelege und Regelabdeckung, Herkunft je Kombination, Vergleichs- und benannte Ausnahmen, Quellenregister, Profilregister, Elementregister sowie die Schriftbehandlung für die Rasterung (`fonts.ts`, TTFs von Einsatzzeichen Sans). Bis 1.5 als `@einsatzzeichen/catalog` veröffentlicht. |
 | `cli` | Kennzahlenableitung aus der lokalen Referenz, Coverage-Gate, SVG-Export. |
 | `react` | Hook `useEinsatzzeichenSvg` (liefert das `core`-SVG bytegleich als String) und Komponente `<Einsatzzeichen drawing size theme idPrefix />` (statt `drawing` auch `sign`, eine Beschreibung), die Wurzelattribute und Inhalt dieses SVGs unverändert in den React-Baum trägt — React ordnet nur die Attribute selbst (kein JSX-Build, `react` als Peer-Abhängigkeit). |

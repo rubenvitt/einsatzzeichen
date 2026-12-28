@@ -70,7 +70,7 @@ export interface ResolvedBody {
  * was nicht in der Beschreibung steht, steht nicht im Bauplan.
  *
  * Abbildung der Felder: `variant` → `bodyVariant`, `color` → `technicalFill`, `head` → je nach
- * Liste `strength`, `unitGrouping`, `administrativeLevel` oder `technicalHeadMark`, `role` →
+ * Liste `strength`, `unitGrouping` oder `administrativeLevel`, `role` →
  * `functionRole`, `chassis` → `vehicleCategory`, Tendenzen aus `states` → `tendency`, `text` →
  * `labels` und `text.below` → `designation`, `text.centerSize: 'large'` → der vermessene große
  * Grad (`LARGE_CENTER_CAP_HEIGHT_MM`). `exact` liegt zuletzt darüber, `exact.labels` Zone für
@@ -144,7 +144,6 @@ const HEAD_FIELDS: Readonly<Record<string, keyof SymbolSpec | undefined>> = {
   strength: 'strength',
   'unit-grouping': 'unitGrouping',
   'administrative-level': 'administrativeLevel',
-  'technical-head-mark': 'technicalHeadMark',
   unknown: undefined,
 };
 

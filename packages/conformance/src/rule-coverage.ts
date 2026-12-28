@@ -23,7 +23,6 @@ import {
   STRENGTH_IDS,
   SYMBOL_KINDS,
   TECHNICAL_BODY_MARK_IDS,
-  TECHNICAL_HEAD_MARK_IDS,
   UNIT_GROUPING_IDS,
   VEHICLE_CATEGORY_IDS,
   WATER_RESCUE_PERSONNEL_IDS,
@@ -62,57 +61,26 @@ export interface RuleAxis {
   readonly values: readonly string[];
   readonly exercised: readonly string[];
   readonly missing: readonly string[];
-  /**
-   * Werte, die kein Beleg trägt und die auch keiner tragen soll, weil sie veraltet sind (ESZ-112).
-   * Sie stehen nicht in `missing`: eine Lücke ist Ausbaustand, ein bewusst ungenutzter Wert ist
-   * entschieden. Vollständig belegt ist die Achse trotzdem erst, wenn `exercised` alle Werte hat.
-   */
-  readonly unused: readonly string[];
-  /** Warum `unused` ungenutzt bleibt; gesetzt, sobald `unused` nicht leer ist. */
-  readonly unusedReason?: string;
 }
 
-/** Ein Wertebereich, der bewusst ungenutzt bleibt, mit Grund. */
-interface DeliberatelyUnused {
-  readonly values: readonly string[];
-  readonly reason: string;
-}
-
-function axis(
-  id: string,
-  values: readonly string[],
-  exercised: Iterable<string>,
-  deliberatelyUnused?: DeliberatelyUnused,
-): RuleAxis {
+function axis(id: string, values: readonly string[], exercised: Iterable<string>): RuleAxis {
   const exercisedSet = new Set(exercised);
-  const unusedSet = new Set(deliberatelyUnused?.values ?? []);
-  const notExercised = values.filter((value) => !exercisedSet.has(value));
-  const unused = notExercised.filter((value) => unusedSet.has(value));
   return Object.freeze({
     id,
     values,
     exercised: values.filter((value) => exercisedSet.has(value)),
-    missing: notExercised.filter((value) => !unusedSet.has(value)),
-    unused,
-    ...(unused.length > 0 && deliberatelyUnused ? { unusedReason: deliberatelyUnused.reason } : {}),
+    missing: values.filter((value) => !exercisedSet.has(value)),
   });
 }
 
-/** Vollständig belegt: jeder Wert der Achse hat einen Beleg, bewusst ungenutzte eingeschlossen. */
+/**
+ * Vollständig belegt: jeder Wert der Achse hat einen Beleg. Seit 8.0 (ESZ-165) gleichbedeutend
+ * mit einer leeren `missing`; die Unterscheidung „bewusst ungenutzt“ aus ESZ-112 entfiel mit der
+ * einzigen Achse, die sie brauchte.
+ */
 export function isRuleAxisComplete(ruleAxis: RuleAxis): boolean {
   return ruleAxis.exercised.length === ruleAxis.values.length;
 }
-
-/**
- * Die technischen Kopfmarken sind seit ESZ-112 veraltet: sie zeichnen dasselbe wie Verband I und
- * II, und seit LFH-577 trägt kein Rezept sie mehr. Bis zum nächsten Major bleiben sie im Schema
- * und hier als bewusst ungenutzt, nicht als Lücke
- * (`docs/decisions/2026-12-24-esz-112-technische-kopfmarke-veraltet.md`).
- */
-const TECHNICAL_HEAD_MARK_UNUSED: DeliberatelyUnused = Object.freeze({
-  values: TECHNICAL_HEAD_MARK_IDS,
-  reason: 'veraltet seit ESZ-112, ersetzt durch unitGrouping',
-});
 
 /** `readonly string[]`-Sicht auf `readonly Ids[]`, damit die Achsen einheitlich typisiert sind. */
 function ids(values: readonly string[]): readonly string[] {
@@ -174,14 +142,9 @@ export function ruleCoverage(
       ...defined(specs.map((spec) => spec.strength)),
       ...elementValues(elements, 'strength'),
     ]),
-    axis(
-      'technicalHeadMark',
-      ids(TECHNICAL_HEAD_MARK_IDS),
-      defined(specs.map((spec) => spec.technicalHeadMark)),
-      TECHNICAL_HEAD_MARK_UNUSED,
-    ),
     // Seit LFH-577: der Verband im eigenen Feld. Die sechs Rezepte mit Kopfbalken tragen ihn statt
-    // der gleich gezeichneten technischen Kopfmarke; Verband III zeigt kein Original am Körper.
+    // der gleich gezeichneten technischen Kopfmarke (mit 8.0 entfallen, ESZ-165); Verband III
+    // zeigt kein Original am Körper.
     axis('unitGrouping', ids(UNIT_GROUPING_IDS), defined(specs.map((spec) => spec.unitGrouping))),
     axis('administrativeLevel', ids(ADMIN_LEVEL_IDS), defined(specs.map((spec) => spec.administrativeLevel))),
     axis('functionRole', ids(FUNCTION_ROLE_IDS), defined(specs.map((spec) => spec.functionRole))),
@@ -331,13 +294,11 @@ export function ruleEvidenceCoverage(
 export function reachSignature(spec: SymbolSpec): string {
   const head = spec.strength !== undefined
     ? `strength:${spec.strength}`
-    : spec.technicalHeadMark !== undefined
-      ? `technicalHeadMark:${spec.technicalHeadMark}`
-      : spec.unitGrouping !== undefined
-        ? `unitGrouping:${spec.unitGrouping}`
-        : spec.administrativeLevel !== undefined
-          ? `administrativeLevel:${spec.administrativeLevel}`
-          : '';
+    : spec.unitGrouping !== undefined
+      ? `unitGrouping:${spec.unitGrouping}`
+      : spec.administrativeLevel !== undefined
+        ? `administrativeLevel:${spec.administrativeLevel}`
+        : '';
   return [spec.kind, spec.bodyVariant ?? '', spec.organization ?? '', head, spec.vehicleCategory ?? ''].join('|');
 }
 
@@ -380,7 +341,6 @@ export function generativeReach(recipes: readonly Recipe[] = Object.values(RECIP
   const heads: readonly Partial<SymbolSpec>[] = [
     {},
     ...STRENGTH_IDS.map((strength) => ({ strength })),
-    ...TECHNICAL_HEAD_MARK_IDS.map((technicalHeadMark) => ({ technicalHeadMark })),
     ...UNIT_GROUPING_IDS.map((unitGrouping) => ({ unitGrouping })),
     ...ADMIN_LEVEL_IDS.map((administrativeLevel) => ({ administrativeLevel })),
   ];

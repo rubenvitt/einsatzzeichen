@@ -12,7 +12,6 @@ export type { AnhangCContext } from '../geometry/body-marks-anhang-c/shared.js';
 export * from '../geometry/vehicle-categories.js';
 export * from '../geometry/organizations.js';
 export * from '../geometry/strengths.js';
-export * from '../geometry/technical-head-marks.js';
 export * from '../geometry/administrative-heads.js';
 export * from '../geometry/function-roles.js';
 export * from '../geometry/parametric.js';

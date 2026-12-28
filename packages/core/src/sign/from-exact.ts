@@ -27,7 +27,6 @@ const MAPPED_SPEC_FIELDS: ReadonlySet<string> = new Set([
   'strength',
   'unitGrouping',
   'administrativeLevel',
-  'technicalHeadMark',
   'functionRole',
   'vehicleCategory',
   'states',
@@ -52,7 +51,7 @@ const TEXT_ZONES: ReadonlySet<string> = new Set([
   'surfaceBelowRight',
 ]);
 
-const HEAD_SPEC_FIELDS = ['strength', 'unitGrouping', 'administrativeLevel', 'technicalHeadMark'] as const;
+const HEAD_SPEC_FIELDS = ['strength', 'unitGrouping', 'administrativeLevel'] as const;
 
 /**
  * Der Rückweg vom Bauplan zur Beschreibung: so viel wie möglich in den Feldern der Beschreibung,

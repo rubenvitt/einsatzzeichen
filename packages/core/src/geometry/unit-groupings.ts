@@ -25,11 +25,10 @@ import { deepFreeze, type DeepReadonly } from './readonly-data.js';
  * trägt die Punkte ihrer Gruppe), wie `5.5.1` die Bereitschaft als Verband I führt. Drei Balken am
  * Körper zeigt keine der 661 Referenzdateien.
  *
- * **Dieselbe Zeichnung wie die technischen Kopfmarken.** `single-vertical-bar` und
- * `double-vertical-bar` (`technical-head-marks.ts`) sind an denselben Dateien vermessen und
- * geometrisch identisch; `unit-groupings.test.ts` hält das fest. Seit dem Integrationsschritt
- * (Entscheidung 8 des Eigentümers vom 29.09.2026) tragen die sechs Rezepte `unitGrouping`; die
- * Kopfmarken bleiben für Balken ohne belegten Verbandsbegriff.
+ * **Ersetzt die technischen Kopfmarken.** `single-vertical-bar` und `double-vertical-bar` waren an
+ * denselben Dateien vermessen und geometrisch identisch. Seit dem Integrationsschritt (Entscheidung
+ * 8 des Eigentümers vom 29.09.2026) tragen die sechs Rezepte `unitGrouping`; die Kopfmarken waren
+ * ab 7.4 veraltet (ESZ-112) und fielen mit 8.0 weg (ESZ-165).
  */
 
 /** Balkenbreite und -höhe am Körper, an allen acht Dateien oben gleich. */
@@ -82,7 +81,7 @@ export const UNIT_GROUPING_HEADS: DeepReadonly<
 export const UNIT_GROUPING_III_PROPOSAL_CX_MM: readonly number[] = Object.freeze([12, 16, 20]);
 
 /**
- * Kopfzone des Verbands, relativ zu ihrer Oberkante wie `technicalHeadMark`. `undefined` für
+ * Kopfzone des Verbands, relativ zu ihrer Oberkante. `undefined` für
  * Verband III, solange kein Original ihn am Körper zeigt.
  */
 export function unitGroupingHead(id: UnitGroupingId): PrimitiveHeadShape | undefined {

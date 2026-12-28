@@ -30,7 +30,6 @@ for (const v of s.STRENGTH_IDS) adds.push(['strength', { strength: v }]);
 for (const v of s.ORGANIZATION_IDS) adds.push(['organization', { organization: v }]);
 adds.push(['technicalFill', { technicalFill: 'rot' }]);
 adds.push(['whiteInnerContour', { technicalFill: 'rot', whiteInnerContour: true }]);
-for (const v of s.TECHNICAL_HEAD_MARK_IDS) adds.push(['technicalHeadMark', { technicalHeadMark: v }]);
 for (const v of s.ADMIN_LEVEL_IDS) adds.push(['administrativeLevel', { administrativeLevel: v }]);
 for (const v of s.UNIT_GROUPING_IDS) adds.push(['unitGrouping', { unitGrouping: v }]);
 for (const v of s.VEHICLE_CATEGORY_IDS) adds.push(['vehicleCategory', { vehicleCategory: v }]);

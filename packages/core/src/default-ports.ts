@@ -20,7 +20,6 @@ import { describeSymbolSpec } from './geometry/labels.js';
 import { organizationColor } from './geometry/organizations.js';
 import { pictogram } from './geometry/pictograms/index.js';
 import { strengthHead } from './geometry/strengths.js';
-import { technicalHeadMark } from './geometry/technical-head-marks.js';
 import { administrativeHeadOrDerived, unitGroupingHeadOrDerived } from './derive/head-zone.js';
 import { TEXT_FONT_METRICS } from './geometry/text-metrics.js';
 import { vehicleChassis } from './geometry/vehicle-categories.js';
@@ -39,7 +38,6 @@ export const DEFAULT_PORTS: CatalogPorts = Object.freeze({
   bodyMarkRun,
   organizationColor,
   strengthHead,
-  technicalHeadMark,
   // Vermessene Köpfe zuerst, sonst die abgeleiteten (Gemeinde, Bezirk, Bundesland, Verband III).
   unitGroupingHead: unitGroupingHeadOrDerived,
   functionRole,

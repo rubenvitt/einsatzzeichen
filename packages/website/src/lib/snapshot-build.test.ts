@@ -377,7 +377,6 @@ describe('buildSnapshot', () => {
         'states',
         'strength',
         'technicalFill',
-        'technicalHeadMark',
         'tendency',
         'unitGrouping',
         'vehicleCategory',

@@ -38,7 +38,7 @@ pnpm cli coverage
 | `export [--out <pfad>] [--size <px>] [--theme <reference\|accessible-light\|print-monochrome\|dark>]` | alle Zeichen als SVG-Dateien |
 | `visual-proof --reference-root <pfad> [--out <png-pfad>]` | Sichtprüfungsblatt als PNG |
 | `reference-diff --reference-root <pfad> [--out <verzeichnis>] [--filter <präfix>] [--sheets] [--json]` | Pixelvergleich Referenz ↔ eigene Darstellung je Manifestzeile |
-| `codemod:7 <pfad…> [--write]` | schreibt Importe aus der 6.x-Wurzel von `core` auf die Subpfade von 7.0 um; ohne `--write` nur die Liste |
+| `codemod:7 <pfad…> [--write]` | schreibt Importe aus der 6.x-Wurzel von `core` auf die Subpfade von 7.0 um und meldet, was 8.0 entfernt hat; ohne `--write` nur die Liste |
 
 ## Beispiel
 
@@ -75,6 +75,22 @@ import { RULE_CATALOG } from '@einsatzzeichen/core/gates';
 ```
 
 `import * as core`, `import()` und `require` schreibt er nicht um; er meldet sie mit Zeile.
+
+## Umstieg auf 8.0
+
+8.0 entfernt die technische Kopfmarke. `unitGrouping` zeichnet dasselbe:
+`single-vertical-bar` wird `verband-i`, `double-vertical-bar` wird `verband-ii`. `codemod:7`
+meldet jede betroffene Stelle mit Zeile und Ersatz, schreibt sie aber nicht um, weil der Ersatz
+eine andere Bedeutung trägt (Verband statt Balken):
+
+- Importe von `technicalHeadMark`, `TECHNICAL_HEAD_MARK_LABELS` (`core/blocks`),
+  `TECHNICAL_HEAD_MARK_IDS` und `TechnicalHeadMarkId` (`schema`),
+- das Feld `technicalHeadMark` in Objekten,
+- die Werte `single-vertical-bar` und `double-vertical-bar`, etwa als `head` einer Beschreibung.
+
+Gespeicherte Daten melden sich zur Laufzeit: `parse` lehnt das Feld `technicalHeadMark` mit
+Pfad und Ersatz ab, `check` meldet einen alten Kopfwert als `sign-head-unknown` und nennt den
+Verband, der dasselbe zeichnet.
 
 ## Pixelvergleich mit der Referenz
 

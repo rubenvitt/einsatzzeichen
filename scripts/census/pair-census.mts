@@ -33,7 +33,7 @@ for (const kind of s.SYMBOL_KINDS) for (const v of [undefined, ...s.BODY_VARIANT
   const b = { kind, ...(v ? { bodyVariant: v } : {}) };
   try { drawSymbol(b); bases.push(b); } catch {}
 }
-const heads: any[] = [{}, ...s.STRENGTH_IDS.map((x: any) => ({ strength: x })), ...s.ADMIN_LEVEL_IDS.map((x: any) => ({ administrativeLevel: x })), ...s.UNIT_GROUPING_IDS.map((x: any) => ({ unitGrouping: x })), ...s.TECHNICAL_HEAD_MARK_IDS.map((x: any) => ({ technicalHeadMark: x }))];
+const heads: any[] = [{}, ...s.STRENGTH_IDS.map((x: any) => ({ strength: x })), ...s.ADMIN_LEVEL_IDS.map((x: any) => ({ administrativeLevel: x })), ...s.UNIT_GROUPING_IDS.map((x: any) => ({ unitGrouping: x }))];
 const zones = ['center', 'topLeft', 'bottomLeft', 'bottomCenter', 'bottomRight', 'aboveLeft', 'belowRight', 'surfaceBelowLeft', 'surfaceBelowRight'];
 const labelSets: any[] = [{}, ...zones.map((z) => ({ labels: { [z]: 'AB' } })), { labels: { center: 'LST', bottomRight: 'UEL' } }, { labels: { center: 'AB', topLeft: 'C', bottomLeft: 'D', bottomRight: 'E' } }, { designation: 'ABC' },
   // Die Stufe „Groß“ des Baukastens (LFH-992): 7,3 mm Versalhöhe wie an D.2.5.

@@ -35,7 +35,6 @@ describe('DEFAULT_PORTS', () => {
       bodyMarkRun: blocks.bodyMarkRun,
       organizationColor: blocks.organizationColor,
       strengthHead: blocks.strengthHead,
-      technicalHeadMark: blocks.technicalHeadMark,
       // Seit dem 2. Oktober 2026 ergänzen die Kopfports den vermessenen Kopf um den abgeleiteten.
       unitGroupingHead: blocks.unitGroupingHeadOrDerived,
       functionRole: blocks.functionRole,

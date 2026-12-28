@@ -12,7 +12,6 @@ const MEASURED_ONLY_FIELDS = [
   'measuredCenterBaselineOverridesMm',
   'allowsCenterAnchorOverride',
   'measuredCenterAnchorsFromBodyLeftMm',
-  'measuredCenterAnchorFromBodyLeftMm',
   'allowsCenterBoxMarginOverride',
   'measuredBodyBoundsMm',
   'topLeftLines',

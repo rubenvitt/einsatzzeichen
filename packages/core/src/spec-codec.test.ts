@@ -182,6 +182,14 @@ describe('parseSpec()', () => {
     expect(parseError({ v: 1, spec: [] }).path).toBe('$.spec');
   });
 
+  it('nennt beim entfernten Feld technicalHeadMark den Ersatz (ESZ-165, 8.0)', () => {
+    const error = parseError({ kind: 'formation', technicalHeadMark: 'single-vertical-bar' });
+    expect(error.path).toBe('$.technicalHeadMark');
+    expect(error.message).toMatch(/unbekanntes Feld „technicalHeadMark“/);
+    expect(error.message).toContain('`single-vertical-bar` → `verband-i`');
+    expect(parseError({ kind: 'formation', colour: 'rot' }).message).not.toContain('8.0');
+  });
+
   it('lehnt unbekannte Felder mit Pfad ab, auch verschachtelt', () => {
     const top = parseError({ kind: 'formation', colour: 'rot' });
     expect(top.path).toBe('$.colour');
@@ -207,7 +215,6 @@ describe('parseSpec()', () => {
     ['organization', { kind: 'formation', organization: 'Feuerwehr' }, '$.organization'],
     ['technicalFill', { kind: 'formation', technicalFill: 'lila' }, '$.technicalFill'],
     ['strength', { kind: 'formation', strength: 'kompanie' }, '$.strength'],
-    ['technicalHeadMark', { kind: 'formation', technicalHeadMark: 'bar' }, '$.technicalHeadMark'],
     ['administrativeLevel', { kind: 'post', administrativeLevel: 'land' }, '$.administrativeLevel'],
     ['vehicleCategory', { kind: 'vehicle-land', vehicleCategory: 'kfz' }, '$.vehicleCategory'],
     ['capabilities[1]', { kind: 'formation', capabilities: ['reconnaissance', 'care-x'] }, '$.capabilities[1]'],

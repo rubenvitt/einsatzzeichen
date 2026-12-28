@@ -211,11 +211,10 @@ export function placeHeadZone(
 }
 
 /** Welches Feld die Kopfzone belegt, als Dimension der Notiz. */
-export type HeadZoneDimension = 'strength' | 'technicalHeadMark' | 'unitGrouping' | 'administrativeLevel';
+export type HeadZoneDimension = 'strength' | 'unitGrouping' | 'administrativeLevel';
 
 export function headZoneDimension(spec: SymbolSpec): HeadZoneDimension | undefined {
   if (spec.strength !== undefined) return 'strength';
-  if (spec.technicalHeadMark !== undefined) return 'technicalHeadMark';
   if (spec.unitGrouping !== undefined) return 'unitGrouping';
   if (spec.administrativeLevel !== undefined) return 'administrativeLevel';
   return undefined;
@@ -231,9 +230,8 @@ function headPlacementMeasured(spec: SymbolSpec): boolean {
     spec.kind === 'formation' && (spec.bodyVariant === undefined || spec.bodyVariant === 'foot-band');
   const plainPerson = spec.kind === 'person' && spec.bodyVariant === undefined;
   if (spec.strength !== undefined) return true;
-  // F.1.1, F.1.13, F.1.21, E.1.31, I.1.4, C.1.6 (Formation), F.1.3 (Formation mit Fußband).
-  if (spec.technicalHeadMark !== undefined) return plainFormation;
   if (spec.unitGrouping !== undefined) {
+    // F.1.1, F.1.13, F.1.21, E.1.31, I.1.4, C.1.6 (Formation), F.1.3 (Formation mit Fußband).
     if (spec.unitGrouping === 'verband-iii') return false;
     // I.5.7: Verband I an der Person, Balken y 0…4, Raute 5…31.
     return plainFormation || (plainPerson && spec.unitGrouping === 'verband-i');

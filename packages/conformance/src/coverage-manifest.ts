@@ -842,7 +842,7 @@ const ANHANG_E_C_TECHNICAL_REVIEW: Review = {
 const ANHANG_E_C_DEVIATIONS: Readonly<Record<string, string>> = Object.freeze({
   'E.1.31':
     'Zwei senkrechte Balken (je 1,5 × 4 mm, cx 12 und 20 mm, y 1…5 mm), ab 19.09.2026 als ' +
-    'technische Kopfmarke `double-vertical-bar`, seit LFH-577 (29.09.2026) als Verband II ' +
+    'technische Kopfmarke (mit 8.0 entfallen), seit LFH-577 (29.09.2026) als Verband II ' +
     '(`unitGrouping`), dasselbe Bild. Der frühere Befund, „5.5.2_Bereitschaft (Verband II)" ' +
     'treffe nur die Zahl der Balken, verglich die vergrößerte Kapiteldatei mit der Marke am ' +
     'Körper; dort verkleinert 5.5 wie die Stärke aus 5.4 um 0,375 (docs/decisions/2026-09-29-' +

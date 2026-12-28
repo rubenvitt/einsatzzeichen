@@ -70,9 +70,9 @@ export interface Recipe {
  * Anhang N ergänzt neun primary-Darstellungen weiterer Träger. Ihre Körper-, Fahrwerks-,
  * Marken- und Textgeometrien verwenden ausschließlich die davor separat vermessenen Verträge;
  * insbesondere entsteht aus „geländegängig“ keine neue fachliche oder technische ID.
- * Anhang I-c ergänzt vier Wasserrettungsformationen ohne Organisationsableitung. I.1.4 verwendet
- * die separat validierte technische Kopfmarke `single-vertical-bar`, nicht einen neuen globalen
- * Stärkegrad.
+ * Anhang I-c ergänzt vier Wasserrettungsformationen ohne Organisationsableitung. I.1.4 trägt
+ * Verband I (`unitGrouping`, LFH-577; vorher die gleich gezeichnete technische Kopfmarke), nicht
+ * einen neuen globalen Stärkegrad.
  * Anhang I-e ergänzt vier Abschnitte mit fünf Wasserrettungsformationen. Die alternative
  * Darstellung von I.1.9 bleibt über ihren Varianten-Key eigenständig adressierbar; beide
  * Fachdienstbilder verwenden die vorhandenen CapabilityIds in einer für Formationen vermessenen

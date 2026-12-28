@@ -49,10 +49,8 @@ suite('resolve', () => {
   it('verteilt den Kopf nach seiner Liste', () => {
     expect(resolve({ kind: 'formation', head: 'verband-i' })).toEqual({ kind: 'formation', unitGrouping: 'verband-i' });
     expect(resolve({ kind: 'post', head: 'kreis' })).toEqual({ kind: 'post', administrativeLevel: 'kreis' });
-    expect(resolve({ kind: 'formation', head: 'single-vertical-bar' })).toEqual({
-      kind: 'formation',
-      technicalHeadMark: 'single-vertical-bar',
-    });
+    // Seit 8.0 (ESZ-165) ist die technische Kopfmarke kein Kopfwert mehr.
+    expect(resolve({ kind: 'formation', head: 'single-vertical-bar' as never })).toEqual({ kind: 'formation' });
     for (const value of SIGN_HEAD_VALUES) expect(headGroupOf(value)).toBeDefined();
   });
 
@@ -232,6 +230,17 @@ suite('check', () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.issues[0]?.field).toBe('exact');
+  });
+
+  it('nennt für eine entfernte technische Kopfmarke den Verband, der dasselbe zeichnet (ESZ-165)', () => {
+    const result = check({ kind: 'formation', head: 'double-vertical-bar' as never });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.issues[0]).toMatchObject({ rule: 'sign-head-unknown', field: 'head' });
+    expect(result.issues[0]?.message).toContain('„verband-ii“');
+    const other = check({ kind: 'formation', head: 'riesig' as never });
+    if (other.ok) return;
+    expect(other.issues[0]?.message).not.toContain('8.0');
   });
 
   it('antwortet mit der Treue der Zeichnung', () => {

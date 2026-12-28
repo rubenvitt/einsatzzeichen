@@ -101,12 +101,11 @@ describe('RULE_CATALOG: Vollständigkeit je Eintrag', () => {
       'function-role-label-metrics-required',
       'function-role-organization-mismatch',
       'technical-fill-token-invalid',
-      'technical-head-mark-not-measured',
       'top-left-anchor-within-body',
       'top-left-cap-height-positive',
       'top-left-lines-exactly-two',
     ]);
-    expect(fromWebsite).toHaveLength(18);
+    expect(fromWebsite).toHaveLength(17);
     // 37 seit ESZ-157 (`state-value-unknown`).
     expect(RULE_CATALOG.filter((rule) => rule.reasonSource === 'core')).toHaveLength(37);
   });
@@ -166,12 +165,13 @@ describe('RULE_CATALOG gegen den Quelltext von validate.ts', () => {
     );
   });
 
-  it('bleibt bei 58 Auslösestellen für 55 Kennungen', () => {
+  it('bleibt bei 57 Auslösestellen für 54 Kennungen', () => {
     // Bis zum 2. Oktober 2026 waren es 82 Stellen für 79 Kennungen; die Messsperren sind mit dem
     // Ableiten entfallen (docs/decisions/2026-10-02-ableiten-statt-messsperre.md). Seit ESZ-157
-    // eine mehr: `state-value-unknown`.
-    expect(pushedIds).toHaveLength(58);
-    expect(new Set(pushedIds).size).toBe(55);
+    // eine mehr: `state-value-unknown`; seit 8.0 eine weniger: `technical-head-mark-not-measured`
+    // (ESZ-165).
+    expect(pushedIds).toHaveLength(57);
+    expect(new Set(pushedIds).size).toBe(54);
     expect(RULE_CATALOG.filter((rule) => rule.sites > 1).map((rule) => rule.id)).toEqual([
       'function-role-requires-measured-kind',
       'function-role-requires-measured-layout',
@@ -493,8 +493,8 @@ describe('Einordnung fachlich gegen technisch', () => {
       'vehicle-category-requires-chassis-body',
       'vehicle-category-requires-vehicle',
     ]);
-    // 36 technische seit ESZ-157 (`state-value-unknown`).
-    expect(RULE_CATALOG.filter((rule) => rule.kind === 'engine')).toHaveLength(36);
+    // 36 technische seit ESZ-157 (`state-value-unknown`), 35 seit 8.0 (ESZ-165).
+    expect(RULE_CATALOG.filter((rule) => rule.kind === 'engine')).toHaveLength(35);
   });
 });
 

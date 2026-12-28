@@ -163,7 +163,7 @@ export const RULE_EVIDENCE: readonly RuleEvidence[] = Object.freeze([
     { kind: 'person', functionRole: 'fire-service-platoon-commander', strength: 'zug' },
     `Funktionsrolle ohne aufgelöste Fassung, also ohne Kontext (${VT}). Mit Katalogkontext ist die Fassung immer aufgelöst und vollständig; dann feuert die Regel nicht.`,
   ),
-  evidence('head-zone-conflict', { kind: 'formation', strength: 'gruppe', technicalHeadMark: 'single-vertical-bar' }, `Stärke und technische Kopfmarke zugleich (${VT}).`),
+  evidence('head-zone-conflict', { kind: 'formation', strength: 'gruppe', unitGrouping: 'verband-i' }, `Stärke und Verband zugleich (${VT}).`),
   evidence(
     'in-body-ink-requires-in-body-label',
     { kind: 'vehicle-air', bodyVariant: 'raised-hull', labels: { aboveLeft: 'CH-53', surfaceBelowRight: 'BW', inBodyInk: 'schwarz' } },
@@ -193,7 +193,6 @@ export const RULE_EVIDENCE: readonly RuleEvidence[] = Object.freeze([
   evidence('surface-label-foot-conflict', { kind: 'vehicle-air', bodyVariant: 'raised-hull', designation: 'A', labels: { surfaceBelowRight: 'B' } }, `Bezeichnung und Oberflächenlauf zugleich (${CT}).`),
   evidence('technical-fill-organization-conflict', runtime({ kind: 'person', organization: 'hilfsorganisation', technicalFill: 'weiss' }), `Technische Füllung und Organisation (${VT}).`),
   evidence('technical-fill-token-invalid', runtime({ kind: 'person', technicalFill: 'white' }), `Unbekannter Farbtoken; Laufzeitfall (${VT}).`),
-  evidence('technical-head-mark-not-measured', runtime({ kind: 'formation', technicalHeadMark: 'triple-vertical-bar' }), `Unbekannte Kopfmarke; Laufzeitfall (${VT}).`),
   evidence(
     'top-left-anchor-within-body',
     runtime({ kind: 'vehicle-land', labels: { topLeft: 'BTKombi', topLeftMetrics: { capHeightMm: 2.191447, baselineFromBodyTopMm: 5.249923, anchorFromBodyLeftMm: null } } }),

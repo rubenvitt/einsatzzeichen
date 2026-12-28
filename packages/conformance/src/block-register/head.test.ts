@@ -8,13 +8,11 @@ import type {
   BlockCategory,
   BlockEntry,
   StrengthId,
-  TechnicalHeadMarkId,
 } from '@einsatzzeichen/schema';
 import { administrativeHead } from '@einsatzzeichen/core/blocks';
 import { ALL_PICTOGRAMS } from '@einsatzzeichen/core/blocks';
 import { RECIPES } from '../recipes.js';
 import { strengthHead } from '@einsatzzeichen/core/blocks';
-import { technicalHeadMark } from '@einsatzzeichen/core/blocks';
 
 /**
  * Laufzeit-Gate des Bausteinregisters für die Kopfzone (LFH-564). Das Register nennt nur Fundorte
@@ -58,7 +56,7 @@ function definedAt(entry: BlockEntry): string {
 /**
  * Der Name, der im Fundort eines vermessenen Eintrags stehen muss. Die Konstanten heißen in
  * `catalog` nach dem Wert, aber in Großbuchstaben (`kreis` → `KREIS`,
- * `single-vertical-bar` → `SINGLE_VERTICAL_BAR`). Bei der Stärke gibt es keine Konstante je Wert:
+ * `verband-i` → `VERBAND_I`). Bei der Stärke gibt es keine Konstante je Wert:
  * `trupp`, `gruppe` und `zug` stehen als Schlüssel in `ROW_OCCUPANCY`, die Staffel als
  * `STACK_CY_FROM_TOP_MM`. Rutscht eine Zeile weg, fällt der Name aus dem Bereich.
  */
@@ -92,16 +90,6 @@ describe('Bausteinregister, Kopfzone: vermessene Einträge lösen sich zu Geomet
     }
   });
 
-  it('Technische Kopfmarke: technicalHeadMark liefert je vermessenem Wert Primitive', () => {
-    expect(measuredEntries('technical-head-mark').map((entry) => entry.valueId).sort()).toEqual(
-      ['double-vertical-bar', 'single-vertical-bar'],
-    );
-    for (const entry of measuredEntries('technical-head-mark')) {
-      const shape = technicalHeadMark(entry.valueId as TechnicalHeadMarkId);
-      expect(shape.primitives.length, entry.id).toBeGreaterThan(0);
-    }
-  });
-
   /**
    * Der Verband hat noch keinen öffentlichen Resolver (`unitGroupingHead` ist nicht exportiert,
    * LFH-577). Ob seine Einträge zu Geometrie auflösen, prüft `core/src/blocks/head.test.ts`; hier
@@ -112,7 +100,6 @@ describe('Bausteinregister, Kopfzone: vermessene Einträge lösen sich zu Geomet
       'strength',
       'unit-grouping',
       'administrative-level',
-      'technical-head-mark',
     ];
     const problems = categories
       .flatMap(measuredEntries)
@@ -134,8 +121,7 @@ describe('Bausteinregister, Kopfzone: Lücken lösen sich nicht auf', () => {
 
   /**
    * Seit LFH-577 sind Verband I und II am Körper vermessen (`core/src/geometry/unit-groupings.ts`);
-   * sie sind dieselbe Zeichnung wie `single-vertical-bar` und `double-vertical-bar`, und
-   * `core/src/geometry/unit-groupings.test.ts` hält das fest. Offen bleibt Verband III: kein
+   * bis 8.0 trug die technische Kopfmarke dieselbe Zeichnung (ESZ-165). Offen bleibt Verband III: kein
    * Original zeigt ihn am Körper. Geprüft wird, dass kein Rezept und kein Piktogramm eine der
    * Kapiteldateien 5.5.1–5.5.3 nachbaut und kein Katalogmodul außerhalb der Tests die Kennung der
    * Lücke nennt. **Grenze:** eine Geometrie mit drei Balken unter anderem Namen fängt das nicht.
@@ -193,13 +179,12 @@ describe('Bausteinregister, Kopfzone: benannte Ausnahmen', () => {
    * an eine Funktionsfassung. Seitdem steht der Verwaltungskopf in der allgemeinen Kopfzone, und
    * keine Kopfangabe trägt mehr eine Kombinationsbindung.
    */
-  it('führt Stärke, Verband, Verwaltungsstufe und technische Kopfmarke ohne Kombinationsbindung', () => {
+  it('führt Stärke, Verband und Verwaltungsstufe ohne Kombinationsbindung', () => {
     expect(entries('administrative-level')).toHaveLength(6);
     const categories: readonly BlockCategory[] = [
       'strength',
       'unit-grouping',
       'administrative-level',
-      'technical-head-mark',
     ];
     const bound = categories.flatMap(entries).filter((entry) => entry.combinationBinding !== undefined);
     expect(bound.map((entry) => entry.id)).toEqual([]);
@@ -210,7 +195,6 @@ describe('Bausteinregister, Kopfzone: benannte Ausnahmen', () => {
       'strength',
       'unit-grouping',
       'administrative-level',
-      'technical-head-mark',
     ];
     const problems = categories
       .flatMap(entries)

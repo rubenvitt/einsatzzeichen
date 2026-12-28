@@ -176,20 +176,16 @@ describe('coverage CLI', () => {
     // Seit ESZ-110 getrennt daneben die 11 Regeln der freistehenden Zeichen
     // (`FREESTANDING_RULE_IDS`, festgenagelt in `rule-coverage.test.ts`).
     expect(lines).toContain(
-      'Regelabdeckung:      12/18 Achsen vollständig belegt; 55 Validierungsregeln der SymbolSpec ' +
+      'Regelabdeckung:      12/17 Achsen vollständig belegt; 54 Validierungsregeln der SymbolSpec ' +
         'und 11 der freistehenden Zeichen (Testfall je Regel durch core-Test erzwungen)',
     );
-    // ESZ-112: die technischen Kopfmarken sind veraltet und stehen nicht mehr unter den Lücken,
-    // sondern in einer eigenen Zeile.
+    // ESZ-165 (8.0): die technischen Kopfmarken sind entfernt, ihre Achse mit ihnen.
     expect(lines).toContain(
       '  Achsen mit Lücke:  ' +
         'unitGrouping 2/3 (verband-iii); administrativeLevel 3/6 (gemeinde, bezirk, bundesland); ' +
         'functionRole 25/26 (leader); vehicleCategory 7/8 (amphibienfahrzeug); bodyMarks 49/50 (circle-solid-cap-4mm)',
     );
-    expect(lines).toContain(
-      '  Bewusst ungenutzt: technicalHeadMark 0/2 (single-vertical-bar, double-vertical-bar; ' +
-        'veraltet seit ESZ-112, ersetzt durch unitGrouping)',
-    );
+    expect(lines.some((line) => line.includes('Bewusst ungenutzt'))).toBe(false);
     // LFH-786: sechs neue belegte Signaturen (71 → 77) und eine technische Körpermarke mehr
     // (`track-chevron-top`, 132 → 133); LFH-586: acht statt neun Organisationen (300960 → 270864
     // enumeriert, 964 → 868 gültig). Seit dem 2. Oktober 2026 (Ableiten statt Messsperre)
@@ -203,10 +199,11 @@ describe('coverage CLI', () => {
     // Beleg), die Wellen über der Raute aus C.1.15 als Körpermarke 137 (bodyMarks 48/49). Teil 2:
     // zwei Signaturen mehr (Wechsellader und Landfahrzeug mit Fußband in Feuerwehrfarbe, 96,
     // 10956 ohne Beleg), die Kappe der Führungsfahrzeuge als Körpermarke 138 (bodyMarks 49/50).
+    // 8.0 (ESZ-165): ohne die technischen Kopfmarken 7830 gültig, 361746 enumeriert, 7734 ohne Beleg.
     expect(lines).toContain(
-      'Generative Reichweite (Stufe 1): 11052 gültige Kompositionen aus kind × Körpervariante × ' +
-        'Organisation × Kopfzone × Fahrwerk (413424 enumeriert), davon 96 in der Referenz belegt — ' +
-        '10956 erzeugbar ohne Referenzbeleg, 0 Rezeptsignaturen außerhalb der Stufe ' +
+      'Generative Reichweite (Stufe 1): 7830 gültige Kompositionen aus kind × Körpervariante × ' +
+        'Organisation × Kopfzone × Fahrwerk (361746 enumeriert), davon 96 in der Referenz belegt — ' +
+        '7734 erzeugbar ohne Referenzbeleg, 0 Rezeptsignaturen außerhalb der Stufe ' +
         '(dokumentiert, kein Gate); nicht enumeriert: 88 Fähigkeiten, ' +
         '138 Körpermarken, 26 Funktionsrollen, freie Bezeichnung',
     );

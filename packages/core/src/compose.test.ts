@@ -71,9 +71,6 @@ const catalog: CatalogPorts = {
   strengthHead: () => {
     throw new Error('Für diesen Test nicht aufgerufen.');
   },
-  technicalHeadMark: () => {
-    throw new Error('Für diesen Test nicht aufgerufen.');
-  },
   functionRole: () => {
     throw new Error('Für diesen Test nicht aufgerufen.');
   },
@@ -350,49 +347,6 @@ describe('compose() — weiße Innenkontur', () => {
   });
 });
 
-describe('compose() — technische Kopfmarke', () => {
-  it('setzt den relativen Einzelbalken über placeHead absolut auf y = 1…5 mm', () => {
-    const technicalCatalog: CatalogPorts = {
-      ...catalog,
-      technicalHeadMark: () => ({
-        heightMm: 4,
-        primitives: [{
-          type: 'rect',
-          role: 'head',
-          x: 15.25,
-          y: 0,
-          width: 1.5,
-          height: 4,
-          style: { fill: 'schwarz', stroke: 'none' },
-        }],
-      }),
-    };
-
-    const drawing = compose({
-      kind: 'formation',
-      technicalHeadMark: 'single-vertical-bar',
-    }, technicalCatalog);
-
-    expect(drawing.children[0]).toEqual({
-      type: 'group',
-      role: 'head',
-      transform: { translate: { dxMm: 0, dyMm: 1 } },
-      children: [{
-        type: 'rect',
-        role: 'head',
-        x: 15.25,
-        y: 0,
-        width: 1.5,
-        height: 4,
-        style: { fill: 'schwarz', stroke: 'none' },
-      }],
-    });
-    expect(drawing.children[1]).toMatchObject({
-      type: 'rect', role: 'body', x: 1, y: 6, width: 30, height: 20,
-    });
-  });
-});
-
 describe('compose() — Verband (LFH-577)', () => {
   const bar = (x: number): Primitive => ({
     type: 'rect',
@@ -409,7 +363,7 @@ describe('compose() — Verband (LFH-577)', () => {
       id === 'verband-iii' ? undefined : { heightMm: 4, primitives: [bar(15.25)] },
   };
 
-  it('setzt den Verband über placeHead wie die technische Kopfmarke auf y = 1…5 mm', () => {
+  it('setzt den Verband über placeHead auf y = 1…5 mm', () => {
     const drawing = compose({ kind: 'formation', unitGrouping: 'verband-i' }, unitCatalog);
     expect(drawing.children[0]).toEqual({
       type: 'group',
@@ -420,15 +374,6 @@ describe('compose() — Verband (LFH-577)', () => {
     expect(drawing.children[1]).toMatchObject({
       type: 'rect', role: 'body', x: 1, y: 6, width: 30, height: 20,
     });
-  });
-
-  it('zeichnet dasselbe wie die gleichgebaute technische Kopfmarke', () => {
-    const technical: CatalogPorts = {
-      ...unitCatalog,
-      technicalHeadMark: () => ({ heightMm: 4, primitives: [bar(15.25)] }),
-    };
-    expect(compose({ kind: 'formation', unitGrouping: 'verband-i' }, technical).children)
-      .toEqual(compose({ kind: 'formation', technicalHeadMark: 'single-vertical-bar' }, technical).children);
   });
 
   it('meldet Verband III als nicht vermessenen Wert', () => {

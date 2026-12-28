@@ -16,7 +16,6 @@ import {
   type SymbolKind,
   type SymbolSpec,
   type TechnicalFillToken,
-  type TechnicalHeadMarkId,
 } from '@einsatzzeichen/schema';
 import { stateCarriersOf, stateValueGroup, unknownStateMessage } from './blocks/state-groups.js';
 import { isAllowedBodyVariant } from './derive/body-variant-pairs.js';
@@ -149,10 +148,6 @@ function record(value: unknown): value is Record<string, unknown> {
 
 function strengthId(value: unknown): value is StrengthId {
   return value === 'trupp' || value === 'staffel' || value === 'gruppe' || value === 'zug';
-}
-
-function technicalHeadMarkId(value: unknown): value is TechnicalHeadMarkId {
-  return value === 'single-vertical-bar' || value === 'double-vertical-bar';
 }
 
 function administrativeLevelId(value: unknown): value is AdminLevelId {
@@ -582,8 +577,8 @@ function validatePreparedSpec(
   // `surface-label-foot-conflict` ab.
   if (
     spec.labels?.aboveLeft !== undefined &&
-    (spec.strength !== undefined || spec.technicalHeadMark !== undefined ||
-      spec.unitGrouping !== undefined || spec.administrativeLevel !== undefined ||
+    (spec.strength !== undefined || spec.unitGrouping !== undefined ||
+      spec.administrativeLevel !== undefined ||
       // Der Giebel („ortsgebunden“) steht im selben Streifen über dem Körper.
       spec.bodyVariant === 'raised-gable')
   ) {
@@ -620,19 +615,8 @@ function validatePreparedSpec(
     });
   }
 
-  if (
-    spec.technicalHeadMark !== undefined &&
-    !technicalHeadMarkId(spec.technicalHeadMark)
-  ) {
-    issues.push({
-      rule: 'technical-head-mark-not-measured',
-      message:
-        `Die technische Kopfmarke "${String(spec.technicalHeadMark)}" ist nicht vermessen.`,
-    });
-  }
-
-  // Deckt Stärke, Verwaltungsstufe und technische Kopfmarke gegeneinander sowie die technische
-  // Kopfmarke gegen eine Funktionsfassung mit eigenem Kopf ab. Eine Funktionsfassung ist
+  // Deckt Stärke, Verwaltungsstufe und Verband gegeneinander sowie den Verband gegen eine
+  // Funktionsfassung mit eigenem Kopf ab. Eine Funktionsfassung ist
   // nicht pauschal eine weitere Kopfquelle: bestehende Rollen binden selbst genau eine Stärke,
   // Verwaltungsstufe oder kopflose Fassung und müssen unverändert gültig bleiben.
   // Die Entscheidungsnotiz vom
@@ -649,22 +633,21 @@ function validatePreparedSpec(
   // wird.
   //
   // Seit LFH-577 belegt auch der Verband (`unitGrouping`) die Kopfzone. Kein Original setzt seine
-  // Balken zusammen mit Stärkepunkten, Verwaltungssternen, einer technischen Kopfmarke oder einer
-  // Funktionsfassung (`docs/decisions/2026-09-29-lfh-577-verband-5-5.md` §2); er zählt deshalb
-  // wie die technische Kopfmarke, auch gegen die Funktionsfassung.
+  // Balken zusammen mit Stärkepunkten, Verwaltungssternen oder einer Funktionsfassung
+  // (`docs/decisions/2026-09-29-lfh-577-verband-5-5.md` §2); er zählt deshalb auch gegen die
+  // Funktionsfassung. Bis 8.0 galt das ebenso für die technische Kopfmarke (ESZ-165).
   const explicitHeadOccupants = [
     spec.strength,
     spec.administrativeLevel,
-    spec.technicalHeadMark,
     spec.unitGrouping,
   ].filter((value) => value !== undefined).length;
   // Eine Funktion ohne eigenen Kopf (`expectedHead: 'none'`) lässt die Kopfzone frei; dort
-  // stehen Kopfmarke oder Verband wie am normalen Körper (Entscheidung vom 2. Oktober 2026).
+  // steht der Verband wie am normalen Körper (Entscheidung vom 2. Oktober 2026).
   const functionRoleLeavesHeadFree = resolvedFunctionRole && record(definitionValue) &&
     definitionValue.expectedHead === 'none';
   if (
     explicitHeadOccupants > 1 ||
-    ((spec.technicalHeadMark !== undefined || spec.unitGrouping !== undefined) &&
+    (spec.unitGrouping !== undefined &&
       spec.functionRole !== undefined && !functionRoleLeavesHeadFree)
   ) {
     issues.push({

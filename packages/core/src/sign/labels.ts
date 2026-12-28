@@ -6,20 +6,17 @@ import type {
   StateId,
   StrengthId,
   TechnicalFillToken,
-  TechnicalHeadMarkId,
   UnitGroupingId,
 } from '@einsatzzeichen/schema';
 import {
   ADMIN_LEVEL_IDS,
   STRENGTH_IDS,
-  TECHNICAL_HEAD_MARK_IDS,
   UNIT_GROUPING_IDS,
 } from '@einsatzzeichen/schema';
 import { stateGroup, stateValueGroup } from '../blocks/state-groups.js';
 import {
   ADMIN_LEVEL_LABELS,
   STRENGTH_LABELS,
-  TECHNICAL_HEAD_MARK_LABELS,
   UNIT_GROUPING_LABELS,
 } from '../geometry/labels.js';
 import { pictogram } from '../geometry/pictograms/index.js';
@@ -53,27 +50,24 @@ export const FREESTANDING_KIND_LABELS: Readonly<Record<FreestandingKind, string>
   pictogram: 'Piktogramm',
 });
 
-/** Die vier Arten einer Kopfangabe, nach der Liste, aus der der Wert stammt. */
-export type SignHeadGroup = 'strength' | 'unit-grouping' | 'administrative-level' | 'technical-head-mark';
+/** Die drei Arten einer Kopfangabe, nach der Liste, aus der der Wert stammt. */
+export type SignHeadGroup = 'strength' | 'unit-grouping' | 'administrative-level';
 
 export const HEAD_GROUP_LABELS: Readonly<Record<SignHeadGroup, string>> = Object.freeze({
   strength: 'Stärke',
   'unit-grouping': 'Verband',
   'administrative-level': 'Verwaltungsstufe',
-  'technical-head-mark': 'Technische Kopfmarke',
 });
 
 const STRENGTH_SET: ReadonlySet<string> = new Set(STRENGTH_IDS);
 const UNIT_GROUPING_SET: ReadonlySet<string> = new Set(UNIT_GROUPING_IDS);
 const ADMIN_LEVEL_SET: ReadonlySet<string> = new Set(ADMIN_LEVEL_IDS);
-const TECHNICAL_HEAD_MARK_SET: ReadonlySet<string> = new Set(TECHNICAL_HEAD_MARK_IDS);
 
-/** Alle Kopfwerte in Auswahlreihenfolge: Stärke, Verband, Verwaltungsstufe, technische Kopfmarke. */
+/** Alle Kopfwerte in Auswahlreihenfolge: Stärke, Verband, Verwaltungsstufe. */
 export const SIGN_HEAD_VALUES: readonly SignHead[] = Object.freeze([
   ...STRENGTH_IDS,
   ...UNIT_GROUPING_IDS,
   ...ADMIN_LEVEL_IDS,
-  ...TECHNICAL_HEAD_MARK_IDS,
 ]);
 
 /** Aus welcher Liste ein Kopfwert stammt; `undefined` für einen unbekannten Wert. */
@@ -81,7 +75,6 @@ export function headGroupOf(value: string): SignHeadGroup | undefined {
   if (STRENGTH_SET.has(value)) return 'strength';
   if (UNIT_GROUPING_SET.has(value)) return 'unit-grouping';
   if (ADMIN_LEVEL_SET.has(value)) return 'administrative-level';
-  if (TECHNICAL_HEAD_MARK_SET.has(value)) return 'technical-head-mark';
   return undefined;
 }
 
@@ -93,8 +86,6 @@ export function headLabel(value: SignHead): string {
       return UNIT_GROUPING_LABELS[value as UnitGroupingId];
     case 'administrative-level':
       return ADMIN_LEVEL_LABELS[value as AdminLevelId];
-    case 'technical-head-mark':
-      return TECHNICAL_HEAD_MARK_LABELS[value as TechnicalHeadMarkId];
     default:
       return value;
   }

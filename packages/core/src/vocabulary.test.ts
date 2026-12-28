@@ -60,7 +60,6 @@ describe('SPEC_FIELD_VALUES', () => {
         'organization',
         'strength',
         'technicalFill',
-        'technicalHeadMark',
         'vehicleCategory',
         'whiteInnerContour',
         'unitGrouping',

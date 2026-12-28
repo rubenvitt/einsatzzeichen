@@ -653,7 +653,7 @@ export const ANHANG_E_C_RECIPES = {
    * Die Referenz trägt an der Stelle der Kopfzone **keinen Stärkegrad**, sondern zwei senkrechte
    * Balken: je 1,5 × 4 mm bei cx 12 und 20 mm, y 1…5 mm. Alle vier Stärkegrade sind aus Kreisen
    * r 1,5 mm gebaut, `StrengthId` passt nicht. Bis zum Fachreview vom 19.09.2026 ohne Kopfzone,
-   * danach als technische Kopfmarke `double-vertical-bar`; **seit LFH-577 Verband II**
+   * danach als technische Kopfmarke (mit 8.0 entfallen); **seit LFH-577 Verband II**
    * (`unitGrouping`): die Marke aus `5.5.2_Bereitschaft (Verband II).svg`, am Körper im selben
    * Verhältnis 0,375 verkleinert wie die Stärkepunkte aus 5.4, das Bild unverändert
    * (`docs/decisions/2026-09-29-lfh-577-verband-5-5.md`). Der Balkenpfad steht byteweise gleich

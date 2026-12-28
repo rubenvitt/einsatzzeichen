@@ -15,7 +15,6 @@ import {
   STRENGTH_IDS,
   SYMBOL_KINDS,
   TECHNICAL_BODY_MARK_IDS,
-  TECHNICAL_HEAD_MARK_IDS,
   TENDENCY_IDS,
   UNIT_GROUPING_IDS,
   VEHICLE_CATEGORY_IDS,
@@ -183,6 +182,16 @@ function pair(item: Reader): Reader {
 }
 
 /**
+ * Felder, die ein Major entfernt hat, mit dem Ersatz. Gespeicherte Specs tragen sie womöglich
+ * noch; der Fehler sagt dann, was stattdessen gilt, statt nur „unbekannt“.
+ */
+const REMOVED_FIELD_HINTS: Readonly<Record<string, string>> = Object.freeze({
+  technicalHeadMark:
+    'die technische Kopfmarke fiel mit 8.0 weg; `unitGrouping` zeichnet dasselbe ' +
+    '(`single-vertical-bar` → `verband-i`, `double-vertical-bar` → `verband-ii`)',
+});
+
+/**
  * Objekt mit geschlossener Feldmenge. Unbekannte Felder werden abgelehnt, nicht übergangen: ein
  * Tippfehler wie `organisation` fiele sonst still weg, und das Zeichen sähe anders aus als gemeint.
  * Das Ergebnis trägt die Schlüssel alphabetisch; `undefined` zählt als fehlend.
@@ -195,7 +204,8 @@ function record(fields: Readonly<Record<string, Reader>>, required: readonly str
     }
     for (const key of Object.keys(value)) {
       if (!Object.hasOwn(fields, key)) {
-        throw new SpecParseError(fieldPath(path, key), `unbekanntes Feld „${key}“ in ${what}.`);
+        const removed = Object.hasOwn(REMOVED_FIELD_HINTS, key) ? `; ${REMOVED_FIELD_HINTS[key]}` : '';
+        throw new SpecParseError(fieldPath(path, key), `unbekanntes Feld „${key}“ in ${what}${removed}.`);
       }
     }
     for (const key of required) {
@@ -304,7 +314,6 @@ const SPEC_FIELDS: FieldTable<SymbolSpec> = {
   technicalFill: oneOf(COLOR_TOKENS, 'PALETTE (Farbtokens)'),
   whiteInnerContour: literalTrue,
   strength: oneOf(STRENGTH_IDS, 'STRENGTH_IDS'),
-  technicalHeadMark: oneOf(TECHNICAL_HEAD_MARK_IDS, 'TECHNICAL_HEAD_MARK_IDS'),
   administrativeLevel: oneOf(ADMIN_LEVEL_IDS, 'ADMIN_LEVEL_IDS'),
   unitGrouping: oneOf(UNIT_GROUPING_IDS, 'UNIT_GROUPING_IDS'),
   vehicleCategory: oneOf(VEHICLE_CATEGORY_IDS, 'VEHICLE_CATEGORY_IDS'),
