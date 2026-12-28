@@ -12,6 +12,17 @@ overrides:
   # css-select sind selbst ESM. Reine Bauzeit der Website. Entfällt, sobald svgo css-what >= 8.1
   # verlangt. Gleicher Stand wie in rubenvitt/lifeline-hub (website/).
   'css-what@<8.1.0': ^8.1.0
+  # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr (high), GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762,
+  # GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp (moderate), 23.12.2026, ESZ-167: domutils <= 4.0.2
+  # rechnet bei tief geschachtelten oder breiten Dokumenten übermäßig lange oder läuft in einen
+  # Stapelüberlauf und vervielfacht Medienobjekte in getFeed. Kette: @astrojs/starlight → astro →
+  # svgo 4.1.0 → css-select 6.0.0 → domutils 3.2.2. css-select 6 verlangt domutils ^3, svgo 4.1.0
+  # bleibt bei css-select ^6, und für 3.x gibt es keinen Fix. BEWUSST EIN MAJOR-SPRUNG: svgo reicht
+  # css-select einen eigenen Adapter für seinen Baum, die Standardfunktionen aus domutils laufen
+  # beim SVG-Optimieren nicht; 4 ist nur noch ESM wie svgo und css-select. Reine Bauzeit der
+  # Website. Entfällt, sobald svgo eine css-select mit domutils >= 4.1 verlangt. Gleicher Stand wie
+  # in rubenvitt/lifeline-hub (website/).
+  'domutils@<4.1.0': ^4.1.2
 
 packageExtensions:
   # `@astrojs/astro2tsx` (über `@astrojs/check`) bringt `@emnapi/core@1.11.3` mit, lässt die
