@@ -1,3 +1,27 @@
+## [8.0.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.7.1...v8.0.0) (2026-12-28)
+
+### ⚠️ Breaking Changes
+
+- **Technische Kopfmarke entfernt:** `technicalHeadMark`, `TECHNICAL_HEAD_MARK_IDS`, `TechnicalHeadMarkId`, `TECHNICAL_HEAD_MARK_LABELS`, die Blockkategorie `technical-head-mark` sowie die Kopfwerte `single-vertical-bar` und `double-vertical-bar` entfallen. Sie zeichneten dieselben Balken wie `unitGrouping` (Verband I/II) und waren seit 7.x veraltet.
+  **Migration:** Statt `single-vertical-bar` den Kopfwert `verband-i` und statt `double-vertical-bar` den Kopfwert `verband-ii` verwenden (bzw. `unitGrouping` nutzen). Die Zeichnung bleibt identisch. Imports der entfernten Exporte müssen gelöscht werden.
+- **Profilfeld `measuredCenterAnchorFromBodyLeftMm` entfernt:** Das veraltete Einzelanker-Feld entfällt.
+  **Migration:** Stattdessen `measuredCenterAnchorsFromBodyLeftMm` verwenden.
+- **Regelabdeckung: `RuleAxis.unused` und `unusedReason` entfernt:** Die Achsenart „bewusst ungenutzt“ gab es nur für die Kopfmarke.
+  **Migration:** Code, der `RuleAxis.unused` oder `unusedReason` auswertet, muss angepasst bzw. entfernt werden.
+
+### Schema, Core, CLI und Conformance
+
+- Die technische Kopfmarke und das Einzelanker-Profilfeld sind aus Schema, Core, CLI, Conformance und Website entfernt.
+- Alte Baupläne werden nicht stillschweigend verworfen: `parseSpec`, `check` und `codemod:7` nennen jeweils den passenden Ersatz und erleichtern so die Umstellung.
+
+### Website
+
+- Die Website folgt der Entfernung der technischen Kopfmarke.
+
+### Abhängigkeiten
+
+- Aktualisiert wurden u.a. `astro` (7.5.3), `vite` (8.4.6), `maplibre-gl` (6.23.1), `@astrojs/react` (7.1.11), `@astrojs/starlight` (0.43.4) und `@vitejs/plugin-react` (6.4.0).
+
 ## [7.7.1](https://github.com/rubenvitt/einsatzzeichen/compare/v7.7.0...v7.7.1) (2026-12-28)
 
 ### Website
