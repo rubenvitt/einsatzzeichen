@@ -1,3 +1,10 @@
+## [7.7.1](https://github.com/rubenvitt/einsatzzeichen/compare/v7.7.0...v7.7.1) (2026-12-28)
+
+### Website
+
+- **Sicherheitsupdate der Build-Abhängigkeiten:** `domutils` wird in der Website per Override auf Version 4.1.2 angehoben. Damit sind sechs bekannte Sicherheitshinweise (zwei mit hohem, vier mit moderatem Schweregrad) in der Build-Kette der Website behoben. Eine Korrektur innerhalb von 3.x gibt es nicht, deshalb ist der Sprung auf die nächste Major-Version bewusst gewählt.
+- **Nur Bauzeit:** Die betroffene Abhängigkeit wird ausschließlich beim Erstellen der Website genutzt. Der Website-Build liefert vor und nach der Änderung dasselbe Ergebnis. Es ändert sich lediglich der Zeitstempel `generatedAt` im Katalog-Schnappschuss.
+
 ## [7.7.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.6.0...v7.7.0) (2026-12-24)
 
 ### Konformität
