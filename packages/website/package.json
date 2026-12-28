@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@astrojs/react": "7.1.10",
-    "@astrojs/starlight": "0.43.3",
+    "@astrojs/starlight": "0.43.4",
     "@einsatzzeichen/conformance": "workspace:*",
     "@einsatzzeichen/core": "workspace:*",
     "@einsatzzeichen/maplibre": "workspace:*",
