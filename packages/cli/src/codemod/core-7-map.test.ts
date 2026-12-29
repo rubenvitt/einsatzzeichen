@@ -43,7 +43,7 @@ describe('Tabelle des Codemods für 7.0 (ESZ-151)', () => {
 
   it('jeder Name steht an seinem Ziel', () => {
     const missing = Object.entries(CORE_7_MOVES)
-      .filter(([name]) => !(name in CORE_8_REMOVED))
+      .filter(([name]) => !Object.hasOwn(CORE_8_REMOVED, name))
       .filter(([name, subpath]) => !names.get(subpath)!.has(name))
       .map(([name, subpath]) => `${name} → ${subpath || 'Wurzel'}`);
     expect(missing).toEqual([]);
@@ -84,7 +84,7 @@ describe('Tabelle des Codemods für 7.0 (ESZ-151)', () => {
 
   it('die neue Wurzel hat nur einen Namen, den 6.x nicht an der Wurzel hatte: den Typ Drawing', () => {
     expect(
-      [...names.get('')!].filter((name) => !(name in CORE_7_MOVES) && !ADDED_AFTER_7_0.includes(name)),
+      [...names.get('')!].filter((name) => !Object.hasOwn(CORE_7_MOVES, name) && !ADDED_AFTER_7_0.includes(name)),
     ).toEqual(['Drawing']);
   });
 });
