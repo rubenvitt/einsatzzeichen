@@ -145,6 +145,29 @@ describe('codemod:7 (ESZ-151)', () => {
     expect(text).toContain("import { drawSymbol } from '@einsatzzeichen/core/exact';");
   });
 
+  it('hält Namen von Object.prototype nicht für Einträge der Tabellen (ESZ-168)', () => {
+    const names = ['__proto__', 'constructor', 'toString', 'valueOf', 'hasOwnProperty'];
+    const strings = [
+      "import { renderSvg } from '@einsatzzeichen/core';",
+      ...names.map((name) => `const ${name.replace(/_/gu, '')}Key = '${name}';`),
+    ].join('\n');
+    expect(rewrite(strings)).toEqual({ text: strings, changed: false, warnings: [] });
+
+    const subpath = `import { ${names.join(', ')} } from '@einsatzzeichen/core/blocks';\n`;
+    expect(rewrite(subpath)).toEqual({ text: subpath, changed: false, warnings: [] });
+
+    // An der Wurzel sind es unbekannte Namen: melden und stehen lassen, nicht verschlucken.
+    const root = `import { ${names.join(', ')}, drawSymbol } from '@einsatzzeichen/core';\n`;
+    const { text, warnings } = rewrite(root);
+    expect(warnings.map((warning) => warning.message)).toEqual(
+      names.map((name) => `\`${name}\` war 6.x nicht an der Wurzel von core; bleibt stehen.`),
+    );
+    expect(text).toBe(
+      `import { ${names.join(', ')} } from '@einsatzzeichen/core';\n` +
+        "import { drawSymbol } from '@einsatzzeichen/core/exact';\n",
+    );
+  });
+
   it('schreibt Dateien nur mit write und überspringt node_modules', () => {
     const dir = mkdtempSync(join(tmpdir(), 'codemod-7-'));
     const file = join(dir, 'a.ts');

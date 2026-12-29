@@ -29,6 +29,14 @@ const SCOPE = '@einsatzzeichen/';
 const ORDER: readonly Core7Subpath[] = ['', 'exact', 'blocks', 'sketch', 'gates'];
 const MAX_LINE = 100;
 
+/**
+ * Schlägt nur eigene Einträge einer Tabelle nach. Ein einfacher Zugriff träfe auch die Namen von
+ * `Object.prototype` (`constructor`, `toString`, `__proto__` …) und meldete sie falsch (ESZ-168).
+ */
+function entryOf<T>(table: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.hasOwn(table, key) ? table[key] : undefined;
+}
+
 const SCRIPT_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs']);
 const MARKUP_EXTENSIONS = new Set(['.astro', '.vue', '.svelte']);
 const MARKDOWN_EXTENSIONS = new Set(['.md', '.mdx']);
@@ -164,7 +172,7 @@ function rewriteDeclaration(
   const groups = new Map<Core7Subpath, string[]>();
   for (const element of elements) {
     const imported = (element.propertyName ?? element.name).getText(source);
-    const target = CORE_7_MOVES[imported];
+    const target = entryOf(CORE_7_MOVES, imported);
     if (target === undefined) {
       report(element, `\`${imported}\` war 6.x nicht an der Wurzel von core; bleibt stehen.`);
     }
@@ -219,7 +227,7 @@ export function rewriteCoreImports(text: string, fileName: string): RewriteResul
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && isScoped(node.moduleSpecifier)) {
         for (const element of namedElements(node)) {
           const imported = (element.propertyName ?? element.name).getText(source);
-          const replacement = CORE_8_REMOVED[imported];
+          const replacement = entryOf(CORE_8_REMOVED, imported);
           if (replacement !== undefined) {
             report(element, `\`${imported}\` gibt es seit 8.0 nicht mehr: ${replacement} nehmen.`);
           }
@@ -232,11 +240,11 @@ export function rewriteCoreImports(text: string, fileName: string): RewriteResul
       ) {
         report(node, FIELD_HINT);
       }
-      if (ts.isStringLiteralLike(node) && CORE_8_HEAD_VALUES[node.text] !== undefined) {
-        report(
-          node,
-          `\`${node.text}\` gibt es seit 8.0 nicht mehr: \`${CORE_8_HEAD_VALUES[node.text]}\` zeichnet dasselbe.`,
-        );
+      if (ts.isStringLiteralLike(node)) {
+        const headValue = entryOf(CORE_8_HEAD_VALUES, node.text);
+        if (headValue !== undefined) {
+          report(node, `\`${node.text}\` gibt es seit 8.0 nicht mehr: \`${headValue}\` zeichnet dasselbe.`);
+        }
       }
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && isCore(node.moduleSpecifier)) {
         const replacement = rewriteDeclaration(node, source, report);
