@@ -1,3 +1,10 @@
+## [8.0.1](https://github.com/rubenvitt/einsatzzeichen/compare/v8.0.0...v8.0.1) (2026-12-29)
+
+### CLI
+
+- `codemod:7` meldet keine Namen aus `Object.prototype` (`__proto__`, `constructor`, `toString`, `valueOf`, `hasOwnProperty`) mehr fälschlich als „seit 8.0 entfernt“. Der Codemod schlägt Namen jetzt nur noch in den eigenen Einträgen seiner Tabellen nach.
+- Importe mit einem solchen Namen an der Wurzel von `@einsatzzeichen/core` blieben beim Umschreiben nicht erhalten, sondern verschwanden. Das ist behoben.
+
 ## [8.0.0](https://github.com/rubenvitt/einsatzzeichen/compare/v7.7.1...v8.0.0) (2026-12-28)
 
 ### ⚠️ Breaking Changes
