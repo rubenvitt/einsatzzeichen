@@ -75,6 +75,18 @@ export default defineConfig({
       locales: { root: { label: 'Deutsch', lang: 'de' } },
       // Die Zeichenschrift kommt aus core (LFH-832), wie bei jedem anderen Verbraucher auch.
       customCss: ['@einsatzzeichen/core/fonts/text.css', './src/styles/theme.css'],
+      // Seitenaufrufe ohne Cookies und Wiedererkennung (Liwan); für die übrigen Seiten in BaseLayout.
+      head: [
+        {
+          tag: 'script',
+          attrs: {
+            type: 'module',
+            src: 'https://puls.rubeen.dev/script.js',
+            'data-entity': 'einsatzzeichen',
+            'data-exit': 'false',
+          },
+        },
+      ],
       // Eigener Seitenfuß: Starlights Vorgabefuß plus der KI-Hinweis aus Spec §3. Der frühere
       // Hero-Override ist mit der eigenständigen Landingpage (`src/pages/index.astro`) entfallen.
       components: {
