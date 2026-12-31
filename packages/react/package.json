@@ -1,6 +1,6 @@
 {
   "name": "@einsatzzeichen/react",
-  "version": "8.12.0",
+  "version": "8.13.0",
   "type": "module",
   "description": "React-Komponenten für Einsatzzeichen",
   "license": "MIT",

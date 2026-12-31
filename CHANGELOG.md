@@ -1,3 +1,11 @@
+## [8.13.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.12.0...v8.13.0) (2026-12-31)
+
+### Website
+
+- **Zeichen beim Bauen immer im Blick:** Sobald ein Zeichen in Arbeit ist, klappt die Vorlagenauswahl zu einer einzelnen Suchzeile zusammen. Das schafft mehr Platz für den Editor.
+- **Vorschau und Export bleiben sichtbar:** Auf breiten Bildschirmen bleiben Vorschau und Export dauerhaft im Bild. Auf schmalen Bildschirmen erscheint eine kleine Vorschauleiste, sobald die große Vorschau aus dem sichtbaren Bereich gescrollt ist.
+- **Neuer Export-Bereich:** Der Export-Bereich fragt zuerst nach dem gewünschten Format und bietet dann einen einzigen Download-Button.
+
 ## [8.12.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.11.1...v8.12.0) (2026-12-31)
 
 ### Website
