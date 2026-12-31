@@ -33,7 +33,13 @@ describe('codeSamplesFor', () => {
   it('kein Beispiel braucht das Prüfpaket (LFH-580)', () => {
     for (const sample of Object.values(samples)) {
       expect(sample).not.toContain('@einsatzzeichen/conformance');
-      expect(sample).toMatch(/import \{[^}]*\bdrawSymbol\b[^}]*\} from '@einsatzzeichen\/core';/u);
+    }
+  });
+
+  it('importiert drawSymbol aus core/exact, wo es seit 7.0 steht', () => {
+    for (const sample of Object.values(samples)) {
+      expect(sample).toMatch(/import \{[^}]*\bdrawSymbol\b[^}]*\} from '@einsatzzeichen\/core\/exact';/u);
+      expect(sample).not.toMatch(/import \{[^}]*\bdrawSymbol\b[^}]*\} from '@einsatzzeichen\/core';/u);
     }
   });
 
@@ -49,7 +55,7 @@ describe('codeSamplesFor mit einem freistehenden Zeichen (ESZ-135)', () => {
 
   it('zeichnet über drawAnySpec und nennt den Typ FreestandingSpec', () => {
     for (const sample of Object.values(freestanding)) {
-      expect(sample).toMatch(/import \{[^}]*\bdrawAnySpec\b[^}]*\} from '@einsatzzeichen\/core';/u);
+      expect(sample).toMatch(/import \{[^}]*\bdrawAnySpec\b[^}]*\} from '@einsatzzeichen\/core\/exact';/u);
       expect(sample).toContain('const spec: FreestandingSpec = ');
       expect(sample).not.toMatch(/\bdrawSymbol\b/u);
     }

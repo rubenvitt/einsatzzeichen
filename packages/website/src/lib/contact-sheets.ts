@@ -93,8 +93,8 @@ function describeSheet(name: string, source: string): string {
   }
   if (title.endsWith(MULTI_SIZE_TITLE_SUFFIX)) {
     return (
-      `Kontaktbogen ${name}: dieselbe Zeichnung in 16, 24, 32, 64, 128 und 256 px im ` +
-      'Referenztheme, darunter in accessible-light und print-monochrome.'
+      `Kontrollbogen ${name}: dieselbe Zeichnung in 16, 24, 32, 64, 128 und 256 px im Profil ` +
+      'Referenz, darunter in Kontraststark hell und Druck monochrom.'
     );
   }
   const texts = textsOf(source);
@@ -103,7 +103,7 @@ function describeSheet(name: string, source: string): string {
   const size = / · (\d+)px$/u.exec(themeRows[0] ?? '')?.[1];
   const themes = themeRows.map((row) => row.replace(/ · \d+px$/u, '')).join(', ');
   return (
-    `Kontaktbogen ${name}: ${title}. ${labels.size} Einträge in ${themeRows.length} Themes ` +
+    `Kontrollbogen ${name}: ${title}. ${labels.size} Einträge in ${themeRows.length} Themes ` +
     `(${themes})${size === undefined ? '' : ` bei ${size} px`}.`
   );
 }

@@ -1,144 +1,110 @@
 ---
-title: Grundlage
-description: Worauf sich die Zeichen stützen, welche Quellen dahinterstehen und was an ihnen geprüft wurde — die Antwort auf die Frage, ob man einem Zeichen trauen darf.
+title: Wie verlässlich sind die Zeichen?
+description: Woher die Zeichen stammen, was an ihnen geprüft ist und was das für ihre Verbindlichkeit heißt.
 ---
 
 import StatusPair from '../../../components/StatusPair.astro';
 import { loadSnapshot } from '../../../lib/snapshot';
-import { bulkDomainApprovalOfRows, reviewSummary } from '../../../lib/review-summary';
+import { bulkDomainApproval, reviewSummary } from '../../../lib/review-summary';
 import { formatReviewDate } from '../../../components/StatusPair.tsx';
 
 export const snapshot = loadSnapshot();
+export const domain = reviewSummary(snapshot.symbols).domain;
+export const bulkApproval = bulkDomainApproval(snapshot.symbols);
 export const profiles = [...new Set(snapshot.symbols.map((symbol) => symbol.profile))].sort();
 export const openProfileReviews = snapshot.coverage.blockers.filter(
   (blocker) => blocker.kind === 'profil-review-offen',
 );
 export const clarifiedSources = snapshot.sources.filter((source) => source.status === 'clarified');
 export const sourceReview = reviewSummary(snapshot.sources);
-export const openDomainTotal = snapshot.coverage.openDomainReviewsByArea.reduce(
-  (sum, area) => sum + area.count,
-  0,
-);
 export const example = snapshot.symbols.find((symbol) => symbol.id === 'recipe.E.1.1') ?? snapshot.symbols[0];
-export const exampleDomain = example.review.domain;
-// Herkunft der fachlichen Freigabe aus den Daten — kein Datum von Hand im Satz. Diese Seite baut
-// ihren eigenen Satz statt den Halbsatz aus `bulkApprovalClause`, weil sie die Sammelfreigabe zum
-// Hauptsatz macht und nicht anhängt.
-export const bulkApproval = bulkDomainApprovalOfRows(snapshot.coverage.matrix);
-export const bulkApprovalSentence =
-  bulkApproval === undefined
-    ? ''
-    : ` Es stammt aus einer Sammelfreigabe des Projektinhabers, ${bulkApproval.reviewer}, vom ${formatReviewDate(bulkApproval.date)} — ein Prüfer, ein Datum.`;
 
-Wer ein Zeichen aus diesem Projekt in eine Lage, eine Unterlage oder eine Ausbildung einträgt,
-sollte drei Dinge wissen: woher es stammt, was daran geprüft wurde und was das über seine
-Verbindlichkeit sagt. Diese Seite beantwortet alle drei — mit den Zahlen aus dem Katalog, nicht
-mit einer Zusammenfassung davon.
+Bevor du ein Zeichen in eine Lagekarte oder Unterlage übernimmst, solltest du wissen, woher es
+stammt und wer es geprüft hat.
 
-## Der Stand der Vorlage
+## Die Vorlage
 
-<div class="ez-note">
-<span class="ez-note__title">Wortlaut aus der README des Projekts</span>
+Die Zeichen folgen der Fachinformation „Taktische Zeichen im Bevölkerungsschutz – Empfehlungen zur
+Einführung einer FwDV 102/DV 102“ des BBK, erste Auflage Mai 2024. Hier heißt sie kurz „die
+Vorlage“. Der Ausschuss für Feuerwehrangelegenheiten, Katastrophenschutz und zivile Verteidigung
+(AFKzV) der Innenministerkonferenz hat sie im März 2024 den Ländern empfohlen.
 
-`bbk-babz-2025` ist die **projektinterne Coverage-Baseline**. Der Name bezeichnet den
-versionierten Referenzstand des Projekts, keine geltende eigenständige Dienstvorschrift. Der AFKzV
-hob in seiner 57. Sitzung am 13./14.03.2025 die vorläufige Anwendung der Empfehlungen auf. Die
-BABZ führt das Ergebnis der Überarbeitungsgruppe bis zu einer künftigen FwDV 102/DV 102 als
-Diskussionsgrundlage; weitere Veröffentlichung und Verbreitung sind bis zum Abschluss der
-Beratungen ausgesetzt. Maßgeblich für diesen am 06.08.2026 geprüften Status ist die
-[offizielle BABZ-Seite](https://lernplattform-babz-bund.de/goto.php?target=cat_109540).
+In seiner 57. Sitzung am 13./14.03.2025 hat der AFKzV die vorläufige Anwendung wieder aufgehoben.
+Die BABZ führt die Überarbeitung bis zu einer künftigen FwDV 102/DV 102 als Diskussionsgrundlage.
+Weitere Veröffentlichung und Verbreitung sind bis zum Abschluss der Beratungen ausgesetzt.
+Nachzulesen ist das auf der
+[Seite der BABZ](https://lernplattform-babz-bund.de/goto.php?target=cat_109540), zuletzt geprüft am
+06.08.2026.
 
-TAKTIK verwendet den bereits lokal vorhandenen Arbeitsstand weiterhin reproduzierbar für Coverage
-und Vergleiche, behauptet damit aber weder normative Geltung noch fachliche Freigabe.
+Für dich heißt das: Die Vorlage ist zurzeit keine geltende Vorschrift. Ein Zeichen von hier gibt
+einen dokumentierten Arbeitsstand wieder. Sag das dazu, wenn es darauf ankommt.
 
-</div>
+Auf der Seite jedes Zeichens steht seine **Fundstelle**: wo es in der Vorlage steht, mit Kapitel
+oder Anhang und Abschnitt. So kannst du es im Original nachschlagen.
 
-In eigenen Worten: die Vorlage, aus der diese Zeichen stammen, ist zurzeit keine geltende
-Vorschrift, sondern ein Arbeitsstand. Ihre vorläufige Anwendung wurde aufgehoben, ihre Verbreitung
-ist bis zum Abschluss der Beratungen ausgesetzt. Wer ein Zeichen von hier verwendet, verwendet
-also keine gültige Norm, sondern einen nachvollziehbar dokumentierten Stand. Sag das dazu, wenn es
-darauf ankommt.
+## Technisch und fachlich geprüft
 
-## Die zwei Marken an jedem Zeichen
+An jedem Zeichen stehen zwei Angaben:
 
-Deshalb steht an jedem Zeichen nicht eine Marke, sondern zwei. Sie sagen Verschiedenes:
+- **Technisch geprüft** heißt: Das Bild stimmt mit der Vorlage überein. Form, Farben und Schrift
+  sind an der Vorlage nachgemessen, und Tests prüfen das bei jeder Änderung neu.
+- **Fachlich geprüft** heißt: Jemand aus der Fachwelt hat bestätigt, dass es das richtige Zeichen
+  für diese Bedeutung ist. Name und Datum stehen dabei.
 
-- **Technisch geprüft** heißt: das Bild stimmt mit der Vorlage überein. Geometrie, Farben und
-  Schrift sind maschinell gegen die Vorlage gemessen, und die Messung läuft bei jeder Änderung
-  erneut.
-- **Fachlich geprüft** heißt: jemand hat bestätigt, dass es das richtige Zeichen für diese
-  Bedeutung ist. Das ist ein menschliches Urteil, keine Messung — und es steht mit Name und Datum
-  am Zeichen.
+Steht dort **noch nicht geprüft**, hat das bisher niemand bestätigt. **Mit Abweichung** heißt: Das
+Zeichen weicht bewusst von der Vorlage ab, und der Grund steht am Zeichen.
 
-So sieht das an {example.title} aus, {example.chapter} der Vorlage:
+So sieht das bei {example.title} aus, {example.chapter} der Vorlage:
 
 <p>
   <StatusPair technical={example.review.technical} domain={example.review.domain} />
 </p>
 
 <p>
-  {exampleDomain.status === 'approved' && exampleDomain.reviewer !== undefined && exampleDomain.date !== undefined
-    ? `Die rechte Marke nennt hier ${exampleDomain.reviewer} und den ${formatReviewDate(exampleDomain.date)}. Beide Marken sind gleich wichtig, und die rechte ist die, die man leicht übersieht: eine Bestätigung der Bedeutung ist etwas anderes als eine Messung des Bildes.`
-    : 'Beide Marken sind gleich wichtig, und die rechte ist die, die man leicht übersieht: eine Bestätigung der Bedeutung ist etwas anderes als eine Messung des Bildes.'}
+  {domain.approved === 0
+    ? `Fachlich geprüft ist heute keines der ${domain.total} Zeichen.`
+    : domain.approved === domain.total
+      ? `Fachlich geprüft sind alle ${domain.total} Zeichen.`
+      : `Fachlich geprüft sind ${domain.approved} von ${domain.total} Zeichen.`}
+  {domain.deviation > 0 &&
+    (domain.deviation === 1 ? ' Eines trägt eine fachliche Abweichung.' : ` ${domain.deviation} tragen eine fachliche Abweichung.`)}
+  {bulkApproval !== undefined &&
+    ` Die Freigaben stammen aus einer Sammelfreigabe des Projektinhabers ${bulkApproval.reviewer} vom ${formatReviewDate(bulkApproval.date)}.`}
+  {' '}Welcher Stand für ein Zeichen gilt, steht auf seiner Seite. Welche Einträge der Vorlage noch
+  offen sind, zeigt <a href="/docs/coverage/">Prüfstand im Detail</a>.
 </p>
-
-## Stand der fachlichen Prüfung
-
-<p>
-  {openDomainTotal === 0
-    ? `Für jeden der ${snapshot.coverage.matrix.length} geprüften Abschnitte steht ein fachliches Urteil im Katalog, mit Name, Datum und Notiz.${bulkApprovalSentence} Welches Urteil für ein bestimmtes Zeichen gilt, steht auf seiner Seite und in der Prüfliste unter „Stand der Prüfung".`
-    : `${openDomainTotal} von ${snapshot.coverage.matrix.length} geprüften Abschnitten warten noch auf ein fachliches Urteil, verteilt auf ${snapshot.coverage.openDomainReviewsByArea.length} Bereiche. Welcher Abschnitt in welchem Bereich, steht unter „Stand der Prüfung".`}
-</p>
-
-{snapshot.coverage.openDomainReviewsByArea.length > 0 && (
-  <div class="ez-table-scroll">
-    <table class="ez-table">
-      <thead>
-        <tr>
-          <th>Bereich</th>
-          <th>ausstehende Prüfungen</th>
-        </tr>
-      </thead>
-      <tbody>
-        {snapshot.coverage.openDomainReviewsByArea.map((area) => (
-          <tr>
-            <td class="ez-table__id">{area.area}</td>
-            <td class="ez-table__id">{area.count}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-)}
-
-Wie die Prüfung vorbereitet wurde und welche Fragen dabei zu beantworten waren, steht im
-Repository:
-[`docs/reviews/2026-08-06-domain-review-handoff.md`](https://github.com/rubenvitt/einsatzzeichen/blob/main/docs/reviews/2026-08-06-domain-review-handoff.md).
 
 <div class="ez-note">
-<span class="ez-note__title">Ein Urteil ersetzt die Vorlage nicht</span>
+<span class="ez-note__title">Ein fachliches „geprüft“ ersetzt keine Entscheidung</span>
 
-Ein fachliches „geprüft“ sagt: diese Person hält das für das richtige Zeichen dieser Bedeutung. Es
-macht die Vorlage nicht zur geltenden Vorschrift und ersetzt keine Entscheidung eurer eigenen
-Organisation. Wer die Zeichen verbindlich einsetzen will, klärt das dort, wo es verbindlich
-entschieden wird.
+Die Vorlage wird dadurch keine geltende Vorschrift. Ob ihr die Zeichen verbindlich einsetzt,
+entscheidet eure Organisation.
 
 </div>
 
+## Wie im Original oder nach den Regeln gebaut
+
+Nicht jedes Bild ist an einem Original nachgemessen. Wie ein Zeichen entstanden ist, zeigt der
+Filter **Art** unter [Zeichen finden](/docs/explorer/). Im Baukasten steht über der Vorschau eines
+von drei Wörtern:
+
+- **Wie im Original**: Das Bild deckt sich mit der Zeichnung in der Vorlage. In der Bibliothek
+  heißt das *vermessen*.
+- **Nach den Regeln gebaut**: Die Vorlage zeigt dieses Zeichen nicht. Es ist nach ihren Regeln aus
+  Teilen anderer Zeichen zusammengesetzt. In der Bibliothek heißt das *abgeleitet*.
+- **Nicht alles im Bild**: Ein Teil lässt sich nicht zeichnen und fehlt. Was fehlt, steht daneben.
+  In der Bibliothek heißt das *vereinfacht*.
+
+Ein nach den Regeln gebautes Bild ist nicht falsch, denn die Vorlage zeigt längst nicht jede
+erlaubte Kombination. Die Lage einzelner Teile kann aber leicht abweichen.
+
 ## Woher die Zeichen stammen
 
-{snapshot.sources.length} Quellen, jede mit ihrer Nutzungsgrundlage und ihrem eigenen Prüfstand.
-Die Nutzungsgrundlage steht als eigene Angabe im Register und nicht nur im Fließtext:
-{clarifiedSources.length} Quellen sind geklärt, bei den übrigen
-{snapshot.sources.length - clarifiedSources.length} ist die Lage offen. Für die BABZ-Bestände ist
-sie offen — und die Folge daraus ist, dass dieses Projekt abgeleitete Zeichen und Kennzahlen zeigt
-und keine Dateien aus der Vorlage.
-
-<p>
-  {sourceReview.domain.approved === snapshot.sources.length
-    ? `Auch die Quellen selbst tragen beide Marken, und beide stehen bei allen ${snapshot.sources.length} auf „geprüft“.`
-    : `Auch die Quellen selbst tragen beide Marken. Fachlich geprüft sind ${sourceReview.domain.approved} von ${snapshot.sources.length}.`}
-</p>
+Der Katalog stützt sich auf {snapshot.sources.length} Quellen. Ob das Projekt eine Quelle nutzen
+darf, ist bei {clarifiedSources.length} geklärt und bei
+{snapshot.sources.length - clarifiedSources.length} offen, auch bei der Vorlage selbst. Deshalb gibt
+es hier nachgezeichnete Zeichen und keine Dateien aus der Vorlage. Fachlich geprüft sind
+{sourceReview.domain.approved} von {snapshot.sources.length} Quellen.
 
 <div class="ez-table-scroll">
   <table class="ez-table">
@@ -146,7 +112,7 @@ und keine Dateien aus der Vorlage.
       <tr>
         <th>Kennung</th>
         <th>Quelle</th>
-        <th>Nutzungsgrundlage</th>
+        <th>Nutzung</th>
         <th>Prüfstand</th>
       </tr>
     </thead>
@@ -177,25 +143,20 @@ und keine Dateien aus der Vorlage.
 
 ## Zeichenprofile
 
-Ein Zeichenprofil ist ein benannter Satz Maßregeln — es legt fest, wie groß welcher Teil eines
-Zeichens gezeichnet wird. Der bundesweite Kern ist selbst das erste eingetragene Profil, damit
-„kein Profil angegeben“ nicht mit „gehört zum Kern“ verwechselt werden kann.
-
-Im Katalog steht derzeit {profiles.length === 1 ? 'genau ein Profil' : `${profiles.length} Profile`}:
-{profiles.map((profile) => <code class="ez-mono">{profile}</code>)}. Alle
-{snapshot.symbols.length} Zeichen dieser Website gehören dazu.
-{openProfileReviews.length > 0 && (
-  <> Die fachliche Prüfung des Profils steht noch aus; sie ist als offener Punkt vermerkt.</>
-)}
+Ein Zeichenprofil legt fest, wie groß welcher Teil eines Zeichens gezeichnet wird. Im Katalog
+{profiles.length === 1 ? 'steht ein Profil' : `stehen ${profiles.length} Profile`}:{' '}
+{profiles.map((profile, index) => (
+  <>
+    {index > 0 && ', '}
+    <code class="ez-mono">{profile}</code>
+  </>
+))}.
+{profiles.length === 1 && ` Alle ${snapshot.symbols.length} Zeichen gehören dazu.`}
+{openProfileReviews.length > 0 && ' Die fachliche Prüfung des Profils steht noch aus.'}
 
 ## Für Entwicklerinnen und Entwickler
 
-`CatalogEntry.profile` ist ein Pflichtfeld — deshalb kann ein Eintrag nicht ohne Profil im Katalog
-stehen. Kern und Profile tragen eigene Datenversionen, unabhängig von den Paketversionen: der Kern
-steht gerade auf <code class="ez-mono">{snapshot.coreVersion}</code>, der Vorlagenstand auf
-<code class="ez-mono">{snapshot.baseline}</code>.
-
-Die Reviewstände sind Daten, keine Prosa: `MANIFEST_DOMAIN_REVIEWS`, `SOURCE_DOMAIN_REVIEWS` und
-`PROFILE_DOMAIN_REVIEWS` in `packages/conformance/src/domain-reviews.ts` führen je Träger ein eigenes
-Reviewobjekt mit Status, Prüfer, Datum und Notiz; ein Test erzwingt die Deckungsgleichheit mit dem
-Manifest in beide Richtungen. Alle Zahlen dieser Seite sind daraus gezählt, nicht hingeschrieben.
+Der Vorlagenstand heißt im Katalog <code class="ez-mono">{snapshot.baseline}</code>, der Kern
+steht auf <code class="ez-mono">{snapshot.coreVersion}</code>. Die Prüfstände liegen als Daten im
+Paket [conformance](/docs/pakete/conformance/). Wie die fachliche Prüfung vorbereitet wurde, steht
+im [Übergabedokument](https://github.com/rubenvitt/einsatzzeichen/blob/main/docs/reviews/2026-08-06-domain-review-handoff.md).

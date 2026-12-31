@@ -1,116 +1,72 @@
 ---
 title: qgis
-description: QGIS-Stilbibliothek und SVG-Verzeichnis aus fertigen Zeichnungen — ohne Dateisystemzugriff, ohne param()-Umfärbung.
+description: Erzeugt eine QGIS-Stilbibliothek oder ein SVG-Verzeichnis aus fertigen Zeichnungen.
 ---
 
-Diese Seite richtet sich an Entwicklerinnen und Entwickler. Wer ein Zeichen nur finden,
-herunterladen, drucken oder auf eine Karte legen möchte, braucht sie nicht — dafür gibt es
-die [Anleitungen](/docs/anleitungen/).
-
-`@einsatzzeichen/qgis` erzeugt zwei Dinge für QGIS: eine **Stilbibliothek** als XML
-(`<!DOCTYPE qgis_style>`, Version 2) mit einem `SvgMarker` je Zeichen, dessen SVG als
-`base64:`-Inline-Daten in der Datei steht, und wahlweise ein **SVG-Verzeichnis** als Dateiliste.
-
-Beide Funktionen sind rein: sie geben Zeichenketten zurück und fassen das Dateisystem nicht an.
-Wohin geschrieben wird, entscheidet die Anwendung.
-
-Bewusst **keine** `param()`-Umfärbung. QGIS könnte SVG-Marker über Parameter einfärben — für
-taktische Zeichen wäre das falsch: die Farben sind semantisch festgelegt, Blau bedeutet THW und
-nicht „eine Farbe, die zur Karte passt“.
+`@einsatzzeichen/qgis` macht aus Zeichnungen eine QGIS-Stilbibliothek (XML mit einem SVG-Marker je
+Zeichen, das SVG eingebettet) oder eine Liste von SVG-Dateien. Beide Funktionen geben nur Strings
+zurück. Wohin geschrieben wird, entscheidest du.
 
 ## Installation
 
-<div class="ez-note">
-<span class="ez-note__title">Nicht veröffentlicht</span>
-
-`private: true`, `main` zeigt auf `./src/index.ts`. Im Workspace:
-
-```json
-{ "dependencies": { "@einsatzzeichen/qgis": "workspace:*" } }
+```bash
+npm install @einsatzzeichen/qgis @einsatzzeichen/core
 ```
 
-</div>
+## Beispiel
 
-## Hauptexporte
+```ts
+import { writeFileSync } from 'node:fs';
+import { drawSymbol } from '@einsatzzeichen/core/exact';
+import { qgisSymbolLibrary, type QgisSymbolEntry } from '@einsatzzeichen/qgis';
+
+const entries: QgisSymbolEntry[] = [
+  {
+    name: 'Bergungsgruppe THW',
+    drawing: drawSymbol(
+      { kind: 'formation', whiteInnerContour: true, organization: 'thw', strength: 'gruppe', labels: { center: 'B', bottomRight: 'THW' } },
+      { title: 'Bergungsgruppe' },
+    ),
+  },
+  {
+    name: 'Löschgruppe',
+    drawing: drawSymbol(
+      { kind: 'formation', organization: 'feuerwehr', strength: 'gruppe', bodyMarks: ['fire-fighting'] },
+      { title: 'Löschgruppe' },
+    ),
+  },
+];
+
+writeFileSync('einsatzzeichen.xml', qgisSymbolLibrary(entries, { sizeMm: 10 }), 'utf8');
+```
+
+In QGIS: **Einstellungen → Stilverwaltung → Importieren/Exportieren → Objekte importieren**, Datei
+wählen. Die Marker sind in Millimetern bemessen, auf der Karte wie im Druck. Viele Zeichen auf
+einmal liefert `SIGN_CATALOG` aus [`core/catalog`](/docs/pakete/core/#benannte-zeichen-corecatalog),
+je Eintrag `drawSymbol(entry.spec, { title: entry.name })`. Die Schritte in QGIS zeigt die
+[Anleitung](/docs/anleitungen/qgis/).
+
+Soll QGIS die Dateien selbst finden, schreibst du `qgisSvgFiles(entries)` als einzelne Dateien
+(`path`, `content`) in ein Verzeichnis und trägst es unter **Einstellungen → Optionen → System →
+SVG-Pfade** ein.
+
+## Exporte
 
 | Export | Was es tut |
 |---|---|
-| `qgisSymbolLibrary(entries, options)` | die Stilbibliothek als XML-String |
-| `qgisSvgFiles(entries, options)` | `{ path, content }` je Zeichen für ein SVG-Verzeichnis |
-| `QgisSymbolEntry` | `{ name, drawing }`; `name` muss in der Bibliothek eindeutig sein |
-| `QgisLibraryOptions` | `theme`, `sizeMm` (Vorgabe 10), `idPrefix` |
-| `encodeBase64Utf8(text)` | die Base64-Kodierung, die die Bibliothek benutzt |
+| `qgisSymbolLibrary(entries, options?)` | die Stilbibliothek als XML-String |
+| `qgisSvgFiles(entries, options?)` | `{ path, content }` je Zeichen |
+| `QgisSymbolEntry` | `{ name, drawing }`; `drawing` ist eine fertige `Drawing`, keine Beschreibung |
+| `QgisLibraryOptions` | `theme`, `idPrefix`, `sizeMm` (Vorgabe 10, nur für die Bibliothek) |
+| `QgisSvgFile`, `encodeBase64Utf8(text)` | Dateityp und die Base64-Kodierung der Bibliothek |
 
-Doppelte Namen und eine `sizeMm` unterhalb der Schreibgenauigkeit werfen — beides würde in QGIS
-sonst still ein falsches oder unsichtbares Symbol ergeben.
+## Fallstricke
 
-Jeder Marker sitzt mit der **Mitte seiner Grundfläche** auf dem Punkt. Bei den meisten Zeichen
-ist das die Mitte des SVG, der Versatz bleibt `0,0`. Ein Hinweis „?“ oder „!“ links neben Person
-oder Verband macht die Zeichenfläche 36 statt 32 mm breit; die Bibliothek schreibt dann einen
-`offset`, der das Zeichen um die halbe Randbreite zurückschiebt (bei `sizeMm: 10` −0,556 mm in x).
-Die SVG-Dateien aus `qgisSvgFiles` tragen keinen Versatz; wer sie von Hand in eine Symbolebene
-lädt, setzt ihn dort selbst (`anchorOf` aus `core` nennt den Punkt).
-
-## Zeichen nach QGIS bringen
-
-1. Bibliothek erzeugen und schreiben:
-
-   ```ts
-   import { writeFileSync } from 'node:fs';
-   import { drawSymbol } from '@einsatzzeichen/core/exact';
-   import { qgisSymbolLibrary } from '@einsatzzeichen/qgis';
-
-   const entries = [
-     {
-       name: 'Bergungsgruppe THW',
-       drawing: drawSymbol(
-         {
-           kind: 'formation',
-           whiteInnerContour: true,
-           organization: 'thw',
-           strength: 'gruppe',
-           labels: { center: 'B', bottomRight: 'THW' },
-         },
-         { title: 'Bergungsgruppe' },
-       ),
-     },
-     {
-       name: 'Löschgruppe',
-       drawing: drawSymbol(
-         { kind: 'formation', organization: 'feuerwehr', strength: 'gruppe', bodyMarks: ['fire-fighting'] },
-         { title: 'Löschgruppe' },
-       ),
-     },
-   ];
-
-   writeFileSync('einsatzzeichen.xml', qgisSymbolLibrary(entries, { sizeMm: 10 }), 'utf8');
-   ```
-
-   Alle nachgebauten Zeichen des Katalogs auf einmal liefert die Liste `RECIPES` aus dem
-   Prüfpaket (nur in Node); das Beispiel dafür steht in der
-   [Anleitung für QGIS](/docs/anleitungen/qgis/).
-
-2. In QGIS: **Einstellungen → Stilverwaltung → Importieren/Exportieren → Objekte importieren**,
-   die Datei wählen, Symbole übernehmen.
-
-3. Die Symbole stehen danach als Marker-Symbole zur Verfügung und lassen sich einer Punktebene
-   zuweisen. Die Markergröße kommt aus `sizeMm` und ist in Millimetern definiert — auf der Karte
-   wie im Druck.
-
-Alternativ als SVG-Verzeichnis, wenn QGIS die Dateien selbst finden soll:
-
-```ts
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { qgisSvgFiles } from '@einsatzzeichen/qgis';
-
-mkdirSync('qgis-svg', { recursive: true });
-for (const file of qgisSvgFiles(entries)) {
-  writeFileSync(join('qgis-svg', file.path), file.content, 'utf8');
-}
-```
-
-Das Verzeichnis wird in QGIS unter **Einstellungen → Optionen → System → SVG-Pfade** eingetragen.
-
-Eine Live-Vorführung gibt es nicht: QGIS ist eine Desktop-Anwendung, und ein nachgebautes
-Kartenfenster im Browser wäre eine Behauptung statt eines Belegs.
+- Leere oder doppelte Namen werfen. Für Dateinamen wird alles außer `A–Z`, `a–z`, `0–9`, `.`, `_`
+  und `-` zu `_` (`Löschgruppe` → `L_schgruppe.svg`). Ergeben zwei Namen dieselbe Datei, wirft es.
+- `sizeMm` unter 0,000001 wirft. QGIS bekäme sonst ein unsichtbares Symbol.
+- Die Bibliothek setzt jeden Marker mit der Mitte seiner Grundfläche auf den Punkt. Bei einem
+  Hinweis „?“ oder „!“ neben Person oder Verband schreibt sie dafür einen Versatz (bei
+  `sizeMm: 10` −0,556 mm in x). Die SVG-Dateien tragen keinen. Lädst du sie von Hand, setz ihn
+  selbst, `anchorOf` aus `core` nennt den Punkt.
+- Die Farben lassen sich in QGIS nicht über `param()` umfärben. Das ist Absicht: Blau heißt THW.

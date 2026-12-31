@@ -1,85 +1,24 @@
 ---
 title: conformance
-description: Das Prüfpaket — Rezepte, Coverage-Manifest, Quellen- und Profilregister, fachliche Reviews, Fingerprints und die Schrift für die Rasterung. Für die Nutzung der Zeichen nicht erforderlich.
+description: Rezepte, Quellen und Prüfstand, mit denen du die Zeichen in Node nachprüfst; zum Zeichnen nicht nötig.
 ---
 
-Diese Seite richtet sich an Entwicklerinnen und Entwickler. Wer ein Zeichen nur finden,
-herunterladen, drucken oder auf eine Karte legen möchte, braucht sie nicht — dafür gibt es
-die [Anleitungen](/docs/anleitungen/).
-
-`@einsatzzeichen/conformance` ist das Prüfpaket. Hier liegt, woran sich die Zeichen messen lassen
-müssen: die Rezepte, die die Vorlagen nachbauen, aus welcher Quelle ein Zeichen stammt, was daran
-geprüft ist und was noch offen steht. Die Zeichen selbst — Grundzeichen, Farben, Kopfmarken,
-Piktogramme, Themes — liegen in [`core`](/docs/pakete/core/). Wer Zeichen nur anzeigen will,
-braucht dieses Paket nicht.
-
-Bis Version 1.5 hieß das Paket `@einsatzzeichen/catalog` und enthielt auch die Geometrie. Wer
-umsteigt, ändert zwei Dinge: den Paketnamen, und die Herkunft der Bausteine — `baseDrawing`,
-`RENDER_THEMES`, `PRINT_MONOCHROME_THEME`, `pictogram`, `describeSymbolSpec`,
-`TEXT_FONT_METRICS` und ihre Nachbarn kommen jetzt aus `@einsatzzeichen/core/blocks`; der Index dieses
-Pakets führt sie nicht mehr.
-
-Hier liegt auch das Coverage-Manifest: eine Zeile je Abschnitt der Baseline, mit Titel,
-Implementierung, Art, Profil, Testnachweis und beiden Reviews. Die Zahlen dieser Website kommen
-aus denselben Funktionen, die `pnpm cli coverage` aufruft — es gibt keinen zweiten Rechenweg.
-
-Eine Einschränkung für den Browser: `fonts.ts` importiert `node:url`, und der Index re-exportiert
-es. Ein Import über den Index scheitert deshalb in einem Browser-Bundle. Diese Website umgeht das
-mit einem Snapshot, der zur Buildzeit in Node entsteht.
-
-## Wofür man es braucht — und wofür nicht
-
-Zum Zeichnen nicht. Der Weg von einer `SymbolSpec` zur Zeichnung ist `drawSymbol()` aus
-[`core`](/docs/pakete/core/#beispiel); alle Beispiele auf den Kanalseiten kommen ohne dieses Paket
-aus. Gebraucht wird es, wer prüfen will, was die Zeichen belegen: die Rezepte in `RECIPES` als
-Nachbauten der Vorlagen, Quellen, Reviews, Abdeckung und Herkunft.
-
-`composeFromCatalog(spec, title?)` gibt es hier weiterhin, damit bestehender Code nicht bricht. Es
-ruft nur noch `drawSymbol()` auf; neuer Code nimmt direkt `drawSymbol()` aus `core`.
+`@einsatzzeichen/conformance` hält die Belege: Rezepte, die die Beispiele der Vorlage nachbauen,
+Quellen, Profile, fachliche Prüfungen, das Coverage-Manifest und die Schriftdateien für die
+Rasterung in Node. Zum Zeichnen brauchst du es nicht, dafür reicht [`core`](/docs/pakete/core/).
 
 ## Installation
 
-Das Paket liegt öffentlich auf npm. Wer nur Zeichen zeichnen will, braucht es nicht, dafür reicht
-`@einsatzzeichen/core`.
-
 ```bash
-npm install @einsatzzeichen/conformance
+npm install @einsatzzeichen/conformance @einsatzzeichen/core
 ```
 
-<div class="ez-note">
-<span class="ez-note__title">Im Workspace</span>
-
-Innerhalb dieses Repositorys zeigt `main` auf `./src/index.ts`, ohne Build-Schritt:
-
-```json
-{ "dependencies": { "@einsatzzeichen/conformance": "workspace:*" } }
-```
-
-Im Browser nur über einen Subpfad-Import oder über vorher erzeugte Daten — nicht über den Index.
-
-</div>
-
-## Hauptexporte
-
-| Export | Was es ist |
-|---|---|
-| `RECIPES`, `GRAMMAR_FIXTURES` | die Rezepte je Abschnitt: je eine `SymbolSpec`, deren Zeichnung einer Vorlage entspricht |
-| `composeFromCatalog(spec, title?)` | Hülle um `drawSymbol()` aus `core`, bleibt für bestehenden Code |
-| `ELEMENTS`, `resolveElement(...)`, `PICTOGRAM_ELEMENT_KINDS` | das Elementregister |
-| `SOURCE_REGISTRY`, `isRegisteredSource(id)` | das Quellenregister |
-| `PROFILES`, `profileFor(id)` | das Profilregister (nicht zu verwechseln mit dem Layoutprofil gleichen Namens in `core`) |
-| `COVERAGE_MANIFEST`, `checkCoverage()`, `releaseBlockers()`, `sortedDomainReviewOpenByArea()` | Manifest und Coverage-Gate |
-| `drawingForManifestEntry(entry)` | die Zeichnung zu einer Manifestzeile — auch für Merkmale, die erst auf einem Trägerzeichen sichtbar werden, etwa eine Organisationsfarbe auf einer Formation; dasselbe Bild sehen Fachreview und Pixelvergleich |
-| `MANIFEST_DOMAIN_REVIEWS`, `SOURCE_DOMAIN_REVIEWS`, `PROFILE_DOMAIN_REVIEWS` | die fachlichen Reviews |
-| `referenceInventory()`, `fingerprintFor(...)` | Referenzinventar und abgeleitete Kennzahlen der Vorlagen |
-| `ruleCoverage()`, `validationRuleCoverage()`, `generativeReach()`, `RULE_EVIDENCE` | Regelabdeckung und Regelbelege |
-| `combinationProvenance(...)`, `NAMED_EXCEPTIONS`, `COMPARISON_EXCEPTIONS` | Herkunft je Kombination, benannte und Vergleichsausnahmen |
-| `resvgFontOptions()`, `TEXT_FONT_PATH` | die Schrift für die Rasterung (nur Node) |
+Das Paket läuft nur in Node. Sein Index lädt die Schriftdateien über `node:url`, ein Browser-Bundle
+scheitert daran.
 
 ## Beispiel
 
-Jedes Rezept mit dem Einstieg aus `core` zeichnen, etwa um alle nachgebauten Zeichen im
-Schwarz-Weiß-Profil auszugeben:
+Alle Rezepte im Schwarz-Weiß-Profil ausgeben:
 
 ```ts
 import { RECIPES } from '@einsatzzeichen/conformance';
@@ -87,10 +26,35 @@ import { renderSvg, renderTheme } from '@einsatzzeichen/core';
 import { drawSymbol } from '@einsatzzeichen/core/exact';
 
 const svgs = Object.entries(RECIPES).map(([section, recipe]) => ({
-  section,
+  section, // Abschnitt der Vorlage, etwa 'E.1.1'
   svg: renderSvg(drawSymbol(recipe.spec, { title: recipe.title }), {
     size: 128,
     theme: renderTheme('print-monochrome'),
   }),
 }));
 ```
+
+## Exporte
+
+| Export | Was es ist |
+|---|---|
+| `RECIPES`, `GRAMMAR_FIXTURES` | Rezepte je Abschnitt: `{ title, referenceAsset, spec }`, deren Zeichnung dem Original entspricht |
+| `TYPICAL_SYMBOLS` | typische Einsatzmittel ohne Beispiel in der Vorlage; für Anwendungen besser [`core/catalog`](/docs/pakete/core/#benannte-zeichen-corecatalog) |
+| `COVERAGE_MANIFEST`, `checkCoverage()`, `releaseBlockers()`, `sortedDomainReviewOpenByArea()` | Manifest und Prüfung des Prüfstands |
+| `drawingForManifestEntry(entry)` | die Zeichnung zu einer Manifestzeile, auch für Teile wie eine Organisationsfarbe, die man erst auf einem Trägerzeichen sieht |
+| `MANIFEST_DOMAIN_REVIEWS`, `SOURCE_DOMAIN_REVIEWS`, `PROFILE_DOMAIN_REVIEWS` | fachliche Prüfungen |
+| `SOURCE_REGISTRY`, `isRegisteredSource(id)` | Quellen |
+| `PROFILES`, `profileFor(id)` | Profile wie `bund`; nicht das gleichnamige Layoutprofil in `core/blocks` |
+| `ELEMENTS`, `resolveElement(…)`, `PICTOGRAM_ELEMENT_KINDS` | Elementregister |
+| `referenceInventory()`, `fingerprintFor(…)` | Kennzahlen der Originaldateien |
+| `ruleCoverage()`, `validationRuleCoverage()`, `generativeReach()`, `RULE_EVIDENCE` | welche Regel wo belegt ist |
+| `combinationProvenance(…)`, `NAMED_EXCEPTIONS`, `COMPARISON_EXCEPTIONS` | Herkunft je Kombination und benannte Ausnahmen |
+| `resvgFontOptions()`, `TEXT_FONT_PATH` … | Schriftdateien für `@resvg/resvg-js`, ohne Systemschriften |
+| `composeFromCatalog(spec, title?)` | alter Name für `drawSymbol()`; neuer Code nimmt `drawSymbol` aus `core/exact` |
+
+## Umstieg von `@einsatzzeichen/catalog`
+
+Bis Version 1.5 hieß das Paket `catalog` und enthielt auch die Geometrie. Ändere den Paketnamen.
+Die Bausteine (`baseDrawing`, `pictogram`, `describeSymbolSpec`, `TEXT_FONT_METRICS` …) kommen aus
+`@einsatzzeichen/core/blocks`, die Themes (`RENDER_THEMES`, `PRINT_MONOCHROME_THEME` …) aus
+`@einsatzzeichen/core`.

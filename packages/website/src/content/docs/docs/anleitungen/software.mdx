@@ -1,136 +1,72 @@
 ---
-title: Zeichen in eigene Software einbauen
-description: Für Entwicklerinnen und Entwickler — die acht Pakete, die vier Ausgabewege und der kürzeste Weg zum ersten Zeichen auf dem Bildschirm.
+title: In eigene Software einbauen
+description: Welches Paket für welchen Weg, worauf du beim Einbau achten musst und warum der Prüfstand mit auf den Bildschirm gehört.
 ---
 
-import { loadSnapshot } from '../../../../lib/snapshot';
-import { bulkApprovalClause, bulkDomainApproval, reviewSummary } from '../../../../lib/review-summary';
+Hier steht, welches Paket du für welchen Weg brauchst und worauf du beim Einbau achten musst. Ein
+lauffähiges Beispiel für jeden Weg steht im [Quickstart](/docs/quickstart/).
 
-export const snapshot = loadSnapshot();
-export const review = reviewSummary(snapshot.symbols);
-export const bulkApproval = bulkApprovalClause(bulkDomainApproval(snapshot.symbols));
+Der Weg ist immer derselbe. Aus einer Beschreibung (`Sign`) macht `draw()` eine Zeichnung, aus einem
+Bauplan (`SymbolSpec`) macht es `drawSymbol()`. Die Zeichnung gibt `renderSvg()` als SVG aus oder
+`renderCanvas()` auf ein Canvas. Alle Maße der Zeichnung sind Millimeter. In Pixel rechnet erst der
+Renderer.
 
-Diese Seite richtet sich an Menschen, die Software bauen. Wer selbst nicht programmiert, aber ein
-Zeichen in eine Anwendung bekommen möchte, kann sie einer entwickelnden Person weiterreichen — sie
-findet hier alles, was sie braucht, und die [übrigen Anleitungen](/docs/anleitungen/) beschreiben die
-Wege ohne Programmierung.
+## Die Pakete
 
-## Der Kern in einem Satz
-
-Aus einer semantischen Beschreibung eines Zeichens (`SymbolSpec`) wird über einen
-Kompositionsmotor eine Zeichnung (`Drawing`), und aus der Zeichnung ein SVG. Alle Längen sind
-Millimeter; umgerechnet wird erst am Renderer.
-
-```ts
-import { renderSvg } from '@einsatzzeichen/core';
-import { drawSymbol } from '@einsatzzeichen/core/exact';
-import type { SymbolSpec } from '@einsatzzeichen/schema';
-
-// E.1.1 „Bergungsgruppe" des THW
-const spec: SymbolSpec = {
-  kind: 'formation',
-  whiteInnerContour: true,
-  organization: 'thw',
-  strength: 'gruppe',
-  labels: { center: 'B', bottomRight: 'THW' },
-};
-
-const svg = renderSvg(drawSymbol(spec, { title: 'Bergungsgruppe' }), { size: 64 });
-```
-
-Alles dafür kommt aus `core` und `schema`; das Prüfpaket `conformance` ist nicht nötig. Mehr zu
-`drawSymbol()` und zum Austausch einzelner Bausteine steht auf der
-[Seite zu `core`](/docs/pakete/core/#beispiel).
-
-Vollständige, lauffähige Beispiele in allen vier Kanälen stehen im
-[Quickstart](/docs/quickstart/); sie werden aus derselben Vorlage erzeugt wie die Beispiele auf jeder
-Zeichenseite und können daher nicht veralten.
-
-## Die vier Ausgabewege
-
-| Weg | Paket | Kernaufruf |
-|---|---|---|
-| TypeScript, ohne Rahmenwerk | `@einsatzzeichen/core` | `renderSvg(drawing, { size, theme, idPrefix })` |
-| React | `@einsatzzeichen/react` | `<Einsatzzeichen drawing={drawing} size={64} />` |
-| Web Component | `@einsatzzeichen/web-component` | `defineEinsatzzeichenElement()`, dann `<einsatzzeichen-symbol>` |
-| Karte | `@einsatzzeichen/maplibre` | `addSymbolImage(map, id, drawing, { size, pixelRatio })` |
-
-`@einsatzzeichen/react` bringt zusätzlich `useEinsatzzeichenSvg(drawing, options)`, wenn du das
-Markup selbst platzieren willst. Das Web-Component-Element beobachtet `size`, `id-prefix` und
-`min-stroke-width`; `defineEinsatzzeichenElement()` ist idempotent und lässt sich gefahrlos
-mehrfach aufrufen.
-
-## Die acht Pakete
+Alle Pakete liegen auf npm, zum Beispiel `npm install @einsatzzeichen/core`.
 
 | Paket | Wofür |
 |---|---|
-| [`schema`](/docs/pakete/schema/) | Typen, Palette, Millimeter-Helfer (`mmToUnits`, `unitsToMm`) |
-| [`core`](/docs/pakete/core/) | das Produkt: Grundzeichen, Farben, Kopfmarken, Piktogramme, Themes, Kompositionsmotor, Regelvalidierung, Renderer, Kontrast- und viewBox-Gates |
-| [`conformance`](/docs/pakete/conformance/) | das Prüfpaket: Rezepte, Coverage-Manifest, Quellen- und Profilregister, fachliche Reviews, Fingerprints; für die Nutzung nicht erforderlich (bis 1.5 `catalog`) |
-| [`react`](/docs/pakete/react/) | React-Komponente und Hook |
-| [`web-component`](/docs/pakete/web-component/) | Custom Element ohne Rahmenwerk |
-| [`maplibre`](/docs/pakete/maplibre/) | Zeichen als Bild im Kartenstil |
-| [`qgis`](/docs/pakete/qgis/) | Stilbibliothek und SVG-Verzeichnis für QGIS |
-| [`cli`](/docs/pakete/cli/) | `coverage`, `export`, `audit:reference`, `verify:repository`, `review-dossier`, `visual-proof` |
+| [`schema`](/docs/pakete/schema/) | Typen wie `Sign`, `SymbolSpec` und `Drawing`, Millimeter-Helfer |
+| [`core`](/docs/pakete/core/) | Zeichnen und Ausgeben: `draw()`, `drawSymbol()`, `renderSvg()`, `renderCanvas()`, Farbprofile |
+| [`react`](/docs/pakete/react/) | Komponente `<Einsatzzeichen>` und Hook `useEinsatzzeichenSvg()` |
+| [`web-component`](/docs/pakete/web-component/) | Custom Element `<einsatzzeichen-symbol>` ohne Framework |
+| [`maplibre`](/docs/pakete/maplibre/) | `addSymbolImage()` legt ein Zeichen als Bild in den Kartenstil |
+| [`qgis`](/docs/pakete/qgis/) | Stilbibliothek und SVG-Dateien für QGIS |
+| [`cli`](/docs/pakete/cli/) | Kommandozeile `einsatzzeichen`: Export, Kennzahlen, Prüfungen |
+| [`conformance`](/docs/pakete/conformance/) | Prüfpaket mit Rezepten, Quellen, Prüfständen und Abdeckung. Zum Zeichnen nicht nötig. Bis 1.5 hieß es `catalog`. |
 
-Alle Pakete sind `private: true` und zeigen mit `main` auf `./src/index.ts`; es gibt keinen
-Build-Schritt und keine Veröffentlichung auf einer Registry. Im Workspace läuft die Einbindung
-über `workspace:*`.
+## Die vier Ausgabewege
 
-## Zwei Fallstricke
+| Weg | Paket | Aufruf |
+|---|---|---|
+| TypeScript | `@einsatzzeichen/core` | `renderSvg(drawing, { size, theme, idPrefix })` |
+| React | `@einsatzzeichen/react` | `<Einsatzzeichen sign={sign} size={64} />` |
+| Web Component | `@einsatzzeichen/web-component` | `defineEinsatzzeichenElement()`, dann `<einsatzzeichen-symbol>` |
+| Karte | `@einsatzzeichen/maplibre` | `addSymbolImage(map, id, sign, { size, pixelRatio })` |
 
-**`@einsatzzeichen/conformance` ist nicht browsertauglich, wenn es über den Index geladen wird.**
-`fonts.ts` importiert `node:url`, und der Index re-exportiert es. Zum Zeichnen braucht es das
-Prüfpaket nicht: `core`, `schema`, `react`, `web-component` und `maplibre` sind frei von `node:*`,
-und was ein Browser zum Zeichnen braucht — `drawSymbol()`, Themes und Bausteine — liegt in `core`.
-Wer Prüfdaten im Browser zeigen will, erzeugt sie wie diese Website zur Bauzeit als Datendatei.
+React, Web Component und MapLibre nehmen eine fertige Zeichnung (`drawing`) oder direkt eine
+Beschreibung (`sign`) und zeichnen sie selbst.
 
-**Die Schrift gehört zum Zeichen.** `renderSvg()` schreibt `font-family="Einsatzzeichen Sans"` in jedes Zeichen
-mit Kürzel. Ohne ausgelieferte Schriftdatei setzt der Browser eine Ersatzschrift mit anderen
-Vorschubbreiten, und das Kürzel steht nicht mehr dort, wo die Geometrie es vorsieht. `core`
-liefert die Schrift als WOFF2 mit (SIL OFL 1.1, Lizenztext in `fonts/OFL.txt`). Eine Kopie ins
-eigene Repository brauchst du nicht:
+## Worauf du achten musst
+
+**Die Schrift gehört zum Zeichen.** `renderSvg()` schreibt `font-family="Einsatzzeichen Sans"` in
+jedes Zeichen mit Kürzel. Fehlt die Schrift, nimmt der Browser eine Ersatzschrift mit anderen
+Buchstabenbreiten, und das Kürzel sitzt nicht mehr an seinem Platz. `core` liefert die Schrift als
+WOFF2 mit (SIL OFL 1.1, Lizenz in `fonts/OFL.txt`). Diese Zeile bindet alle Schnitte ein, die die
+Zeichen nutzen:
 
 ```ts
 import '@einsatzzeichen/core/fonts/text.css';
 ```
 
-Die Datei erklärt alle vier Stufen als `@font-face`: 400, 500, 700 und 500 kursiv. Der Katalog
-setzt allen Text in 500. Ein einziger Lauf steht schräg, die „Bezeichnung“ der Befehlsstelle
-(D.1.1); ohne die kursive Datei neigte der Browser die aufrechte Schrift selbst. Brauchst du nur
-eine Datei, etwa für eigenes CSS, holst du sie unter Vite als URL:
-`import url from '@einsatzzeichen/core/fonts/text-medium.woff2?url'`. Für `renderCanvas()` lade
-die Schrift vorher mit `document.fonts.load()`, ein Canvas wartet nicht auf `@font-face`.
+Brauchst du eine einzelne Datei für eigenes CSS, holst du sie unter Vite als URL:
+`import url from '@einsatzzeichen/core/fonts/text-medium.woff2?url'`. Für `renderCanvas()` lädst du
+die Schrift vorher mit `document.fonts.load()`. Ein Canvas wartet nicht auf `@font-face`.
 
-## Was du in deiner Oberfläche mitführen solltest
+**`@einsatzzeichen/conformance` läuft nicht im Browser,** wenn du es über den Index lädst. Der Index
+exportiert `fonts.ts`, und das importiert `node:url`. Zum Zeichnen brauchst du das Paket nicht.
+`core`, `schema`, `react`, `web-component` und `maplibre` kommen ohne `node:*` aus. Willst du
+Prüfdaten im Browser zeigen, erzeuge sie beim Build in Node als Datendatei. So macht es diese
+Website.
 
-Zu jedem der {snapshot.symbols.length} Zeichen gehören zwei Prüfstände.
+## Prüfstand mit anzeigen
 
-export const technicalSentence = [
-  `Technisch tragen ${review.technical.approved} der ${review.technical.total} Zeichen ein „geprüft“`,
-  review.technical.deviation > 0
-    ? `, ${review.technical.deviation} eine dokumentierte Abweichung`
-    : '',
-  review.technical.pending > 0 ? `, ${review.technical.pending} stehen offen` : '',
-  '.',
-].join('');
-export const domainSentence =
-  review.domain.approved === 0
-    ? `Fachlich steht keines der ${review.domain.total} Zeichen auf „geprüft“.`
-    : review.domain.approved === review.domain.total
-      ? `Fachlich stehen inzwischen alle ${review.domain.total} Zeichen auf „geprüft“${bulkApproval}.`
-      : [
-          `Fachlich stehen ${review.domain.approved} der ${review.domain.total} Zeichen auf „geprüft“`,
-          review.domain.pending > 0 ? `, bei ${review.domain.pending} steht die Prüfung aus` : '',
-          review.domain.deviation > 0
-            ? `, ${review.domain.deviation} tragen eine dokumentierte Abweichung`
-            : '',
-          '.',
-        ].join('');
+Zu jedem Zeichen gehören zwei Prüfstände, technisch und fachlich. Zeigst du Zeichen in einer
+Anwendung, zeig diesen Stand mit an. Wer ein Zeichen nutzt, das fachlich noch niemand bestätigt hat,
+soll das sehen können. Was die beiden Angaben bedeuten, steht unter
+[Wie verlässlich sind die Zeichen?](/docs/grundlage/)
 
-<p>{`${technicalSentence} ${domainSentence}`}</p>
-
-Wer die Zeichen in einer Anwendung anzeigt, sollte diesen Stand mit anzeigen und nicht
-wegoptimieren — er ist die zentrale Aussage des Projekts, nicht eine Fußnote. Lies ihn je Zeichen
-aus `review.technical` und `review.domain` und nicht aus einer Zahl, die du dir gemerkt hast; den
-Gesamtstand zeigt der [Stand der Prüfung](/docs/coverage/).
+Die Prüfstände liefert `@einsatzzeichen/conformance`, zum Beispiel `COVERAGE_MANIFEST.entries` mit
+`review.technical` und `review.domain` je Eintrag. Lies sie dort aus und schreib keine Zahl ab. Den
+Stand des ganzen Katalogs zeigt [Prüfstand im Detail](/docs/coverage/).

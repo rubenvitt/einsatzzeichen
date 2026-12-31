@@ -1,0 +1,166 @@
+---
+title: So ist ein Zeichen aufgebaut
+description: Taktische Zeichen lesen und selbst bauen lernen, Schritt für Schritt mit Bildern aus dem Katalog.
+---
+
+import ZeichenReihe from '../../../../components/ZeichenReihe.astro';
+
+Ein taktisches Zeichen zeigt auf einer Lagekarte oder einem Bildschirm, wer oder was im Einsatz
+ist: eine Einheit, ein Fahrzeug, eine Person, eine Stelle, eine Gefahr. Es ist nach einem
+Baukasten aufgebaut. Wenn du die Teile kennst, kannst du jedes Zeichen lesen, auch eines, das du
+noch nie gesehen hast.
+
+Grundlage ist die Fachinformation „Taktische Zeichen im Bevölkerungsschutz“ des BBK von 2024. Ein
+Ausschuss der Innenministerkonferenz hat sie im März 2024 den Ländern empfohlen und die vorläufige
+Anwendung 2025 wieder aufgehoben. Eine geltende Vorschrift ist sie also zurzeit nicht, mehr dazu
+unter [Wie verlässlich sind die Zeichen?](/docs/grundlage/#die-vorlage) Den Aufbau eines Zeichens
+erklärt sie trotzdem gut: in sechs Schritten. Diese Seite folgt ihnen. Alle Bilder sind echte
+Zeichen dieser Website. Ein Klick auf ein Katalogzeichen öffnet seine Seite.
+
+## 1. Das Grundzeichen: Was ist es?
+
+Die Form sagt, um welche Art von Sache es geht.
+
+<ZeichenReihe
+  id="grundzeichen"
+  items={[
+    { slug: 'base-formation', label: 'Taktische Formation', note: 'Eine Einheit, vom Trupp bis zum Verband, oder eine Dienststelle.' },
+    { slug: 'base-person', label: 'Person', note: 'Einsatzkräfte und andere Personen.' },
+    { slug: 'base-vehicle-land', label: 'Landfahrzeug', note: 'Fahrzeuge an Land, mit oder ohne eigenen Antrieb.' },
+    { slug: 'base-vehicle-air', label: 'Luftfahrzeug', note: 'Hubschrauber und Flugzeuge.' },
+    { slug: 'base-vehicle-water', label: 'Wasserfahrzeug', note: 'Boote und Schiffe.' },
+    { slug: 'base-post', label: 'Stelle, Platz, Einrichtung', note: 'Meist vorübergehend und an einen Ort gebunden, etwa ein Behandlungsplatz.' },
+    { slug: 'base-building', label: 'Gebäude', note: 'Ein festes Bauwerk.' },
+    { slug: 'base-hazard', label: 'Gefahr', note: 'Gefahren werden grundsätzlich rot gezeichnet.' },
+  ]}
+/>
+
+Dazu kommen Zeichen für Räume, Behälter und Funkgeräte, Gebiete, Maßnahmen, markante Punkte, Ereignisse
+und Spontanhelfer. Alle stehen im [Katalog](/zeichen/).
+
+## 2. Die Farbe: Wer ist es?
+
+Die Farbe zeigt, zu welcher Organisation eine Einheit gehört.
+
+<ZeichenReihe
+  id="farbe"
+  items={[
+    { spec: { kind: 'formation', organization: 'feuerwehr' }, label: 'Rot: Feuerwehr', note: 'Öffentliche und private Feuerwehren. Kürzel Fw.' },
+    { spec: { kind: 'formation', organization: 'hilfsorganisation' }, label: 'Weiß: Hilfsorganisationen', note: 'ASB, DRK, JUH, MHD, DLRG, Rettungsdienst und andere. Kürzel HiOrg.' },
+    { spec: { kind: 'formation', organization: 'thw' }, label: 'Blau: THW', note: 'Technisches Hilfswerk.' },
+    { spec: { kind: 'formation', organization: 'fuehrung-leitung' }, label: 'Gelb: Führung und Leitung', note: 'Stellen, die der eigenen Führung direkt unterstehen, egal wer sie betreibt.' },
+    { spec: { kind: 'formation', organization: 'polizei' }, label: 'Grün: Polizei', note: 'Landes- und Bundespolizei, BKA, LKA, Zoll. Kürzel Pol.' },
+    { spec: { kind: 'formation', organization: 'bundeswehr' }, label: 'Braun: Bundeswehr', note: 'Bundeswehr und andere militärische Kräfte. Kürzel Bw.' },
+    { spec: { kind: 'formation', organization: 'sonstige-gefahrenabwehr' }, label: 'Orange: sonstige Gefahrenabwehr', note: 'Etwa Regieeinheiten, Kreise, Gemeinden, beauftragte Firmen. Kürzel Sonst.' },
+    { spec: { kind: 'formation', organization: 'zivile-einheiten' }, label: 'Grau: zivile Kräfte', note: 'Privatfirmen, Zivilpersonen, Spontanhelfer. Kürzel ZIV.' },
+  ]}
+/>
+
+Ohne Farbe, etwa im Schwarz-Weiß-Druck, steht die Organisation als Kürzel unten rechts im Zeichen.
+Auf vorbereiteten Zeichen wie Magnetplättchen wird die ganze Fläche gefärbt. Bei einer Skizze von
+Hand reicht ein Rand in der Farbe.
+
+## 3. Besondere Eigenschaften: Führung oder Versorgung?
+
+Ein schwarzer Balken oben heißt: Hier liegt der Schwerpunkt auf Führung und Leitung, etwa bei
+einer Führungskraft oder einem Führungsfahrzeug. Bei einer Person ist es ein schwarzes Dreieck an
+der oberen Spitze. Ein schwarzer Balken unten, das Fußband, heißt: Schwerpunkt Versorgung,
+Entsorgung oder Logistik.
+
+<ZeichenReihe
+  id="eigenschaft"
+  items={[
+    { slug: 'sanitaet-truppfuehrer-sanitaetstrupp', label: 'Truppführer Sanitätstrupp', note: 'Person mit Führungsaufgabe: Dreieck oben.' },
+    { slug: 'g-1', label: 'Versorgung mit Verbrauchsgütern', note: 'Logistik: Fußband unten.' },
+    { slug: 'g-5', label: 'Versorgung mit Verpflegung', note: 'Ebenfalls Fußband, dazu das Zeichen für Verpflegung.' },
+  ]}
+/>
+
+Weitere Ergänzungen dieser Art kennzeichnen Drohnen und unbemannte Fahrzeuge (ein stilisiertes V)
+sowie Zweiräder.
+
+## 4. Die Fähigkeit: Was kann es?
+
+Ein Symbol im Inneren nennt die Aufgabe, für die eine Einheit ausgerüstet und ausgebildet ist.
+
+<ZeichenReihe
+  id="faehigkeit"
+  items={[
+    { spec: { kind: 'formation', organization: 'feuerwehr', bodyMarks: ['fire-fighting'] }, label: 'Brandbekämpfung' },
+    { spec: { kind: 'formation', organization: 'hilfsorganisation', bodyMarks: ['medical-service'] }, label: 'Sanitätswesen', note: 'Ein Kreuz aus zwei Linien.' },
+    { spec: { kind: 'formation', organization: 'hilfsorganisation', bodyMarks: ['care'] }, label: 'Betreuung' },
+    { spec: { kind: 'formation', organization: 'hilfsorganisation', bodyMarks: ['water-rescue'] }, label: 'Wasserrettung' },
+    { spec: { kind: 'formation', organization: 'thw', bodyMarks: ['information-communications'] }, label: 'Information und Kommunikation' },
+  ]}
+/>
+
+Die Vorlage ordnet die Fähigkeiten in zehn Gruppen: ABC-Schutz, Betreuung, Brandschutz, Erkunden
+und Suchen, Retten und Bergen, Sanitäts- und Gesundheitswesen, Technische Hilfe, Versorgung und
+Logistik, Information und Kommunikation, Veterinärwesen. Eine Einheit kann mehrere Fähigkeiten
+tragen.
+
+## 5. Zusatzzeichen: Wie bewegt es sich?
+
+Unter einem Fahrzeug zeigt das Fahrwerk, wo es fahren kann. Die Vorlage unterscheidet drei
+Kategorien von Kraftfahrzeugen:
+
+<ZeichenReihe
+  id="fahrwerk"
+  items={[
+    { spec: { kind: 'vehicle-land', organization: 'thw', vehicleCategory: 'kfz-kategorie-1' }, label: 'Kategorie 1: straßenfähig', note: 'Fährt auf befestigten Wegen. Zwei Räder.' },
+    { spec: { kind: 'vehicle-land', organization: 'thw', vehicleCategory: 'kfz-kategorie-2' }, label: 'Kategorie 2: geländefähig', note: 'Fährt auf allen Wegen, bedingt im Gelände. Drei Räder.' },
+    { spec: { kind: 'vehicle-land', organization: 'thw', vehicleCategory: 'kfz-kategorie-3' }, label: 'Kategorie 3: geländegängig', note: 'Fährt auf allen Wegen und im Gelände. Drei verbundene Räder.' },
+    { spec: { kind: 'vehicle-land', organization: 'thw', vehicleCategory: 'kettenfahrzeug' }, label: 'Kettenfahrzeug' },
+  ]}
+/>
+
+Weitere Fahrwerke gibt es für Amphibien- und Schienenfahrzeuge und für Anhänger mit einem oder
+zwei Rädern. Andere Zusatzzeichen zeigen Richtung und Bewegung, etwa den Beginn oder das Ende
+eines Marsches.
+
+## 6. Erweiterte Angaben: Wie groß, wie viele, welche?
+
+**Größenordnung.** Ein Zusatz über dem Zeichen sagt, wie groß die Einheit ist.
+
+<ZeichenReihe
+  id="groesse"
+  items={[
+    { spec: { kind: 'formation', organization: 'thw', strength: 'trupp' }, label: 'Trupp' },
+    { spec: { kind: 'formation', organization: 'thw', strength: 'staffel' }, label: 'Staffel' },
+    { spec: { kind: 'formation', organization: 'thw', strength: 'gruppe' }, label: 'Gruppe' },
+    { spec: { kind: 'formation', organization: 'thw', strength: 'zug' }, label: 'Zug' },
+    { spec: { kind: 'formation', organization: 'thw', unitGrouping: 'verband-i' }, label: 'Bereitschaft (Verband I)', note: 'Größere Verbände sind Abteilung (Verband II) und Großverband (Verband III).' },
+  ]}
+/>
+
+**Stärkeangabe.** Unter dem Zeichen steht, wie viele Kräfte die Einheit hat: bis zu fünf Zahlen,
+getrennt durch Schrägstriche. Die Zahlen nennen der Reihe nach die Führer von Verbänden, die
+Zugführer, die Unterführer (Gruppen- und Staffelführer, Führer selbstständiger Trupps), die
+Einsatzkräfte ohne Führungsaufgabe und zuletzt die Gesamtstärke, die unterstrichen wird. Fehlt eine Funktion, steht dort eine Null. Ein Zug mit
+einem Verbandsführer, einem Zugführer, sechs Unterführern und 40 Helfern hat die Stärke
+1/1/6/40/<u>48</u>. Je nach Lage reicht auch nur die Gesamtstärke. Besondere Fähigkeiten wie
+Atemschutzgeräteträger oder Ärzte können dahinter stehen, etwa „(davon 6 × AGT)“.
+
+**Beschriftung.** Um das Zeichen herum und darin ist Platz für Text: eine Kurzbezeichnung in der
+Mitte, die Organisation unten rechts, Herkunft, Zeitangaben, Erreichbarkeit. Abkürzungen nur, wenn
+alle Beteiligten sie kennen.
+
+**Verwaltungsstufe.** Ein Zusatz kann zeigen, ob eine Stelle zur Gemeinde, zum Kreis, zum Bezirk
+oder zum Land gehört.
+
+## Alles zusammen: Zeichen lesen
+
+So setzen sich die Teile zu Zeichen aus dem Katalog zusammen:
+
+<ZeichenReihe
+  id="lesen"
+  items={[
+    { slug: 'e-1-1', label: 'Bergungsgruppe', note: 'Formation, blau (THW), Größenordnung Gruppe, B für Bergung, THW unten rechts.' },
+    { slug: 'c-1-3', label: 'Löschzug', note: 'Formation, rot (Feuerwehr), Größenordnung Zug, Symbol Brandbekämpfung.' },
+    { slug: 'f-2-3', label: 'RTW', note: 'Landfahrzeug, weiß (Hilfsorganisation), Symbol Sanitätswesen, Kürzel RTW.' },
+    { slug: 'd-3-3', label: 'Leitender Notarzt', note: 'Person, gelb (Führung), Kürzel LNA, Zusatz für die Verwaltungsstufe Kreis.' },
+  ]}
+/>
+
+Selbst ausprobieren kannst du es im [Baukasten](/builder/): Dort setzt du ein Zeichen in denselben
+Schritten zusammen und siehst sofort, was entsteht.

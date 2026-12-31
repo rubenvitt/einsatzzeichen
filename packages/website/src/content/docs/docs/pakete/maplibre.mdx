@@ -1,123 +1,96 @@
 ---
 title: maplibre
-description: Zeichen als Symbol Layer auf einer MapLibre-Karte — rastert über den Canvas-Renderer von core, ohne Abhängigkeit zu maplibre-gl.
+description: Legt Zeichen als Bilder in den Stil einer MapLibre-Karte, scharf auch in kleinen Größen.
 ---
 
-Diese Seite richtet sich an Entwicklerinnen und Entwickler. Wer ein Zeichen nur finden,
-herunterladen, drucken oder auf eine Karte legen möchte, braucht sie nicht — dafür gibt es
-die [Anleitungen](/docs/anleitungen/).
-
-`@einsatzzeichen/maplibre` bringt ein Zeichen in den Stil einer MapLibre-Karte: es rastert die
-Zeichnung über den Canvas-Renderer von `core` zu `{ width, height, data }` und registriert das
-Ergebnis mit `map.addImage`.
-
-Das Paket hängt **nicht** von `maplibre-gl` ab. Karte und Leinwand sind strukturell typisiert
-(`MapLike`, `CanvasLike`) — es passt damit auf jede Karte mit `hasImage`/`addImage` und lässt sich
-in Node gegen eine Attrappe testen.
-
-Eine bereits belegte Bild-ID ist ein Fehler und keine Warnung: MapLibre selbst würde `addImage`
-still übergehen, und der Aufrufer sähe unter dem neuen Namen das alte Bild.
+`@einsatzzeichen/maplibre` rastert ein Zeichen über `renderCanvas` aus `core` und registriert es
+mit `map.addImage` als Bild für einen Symbol Layer. Das Paket hängt nicht von `maplibre-gl` ab. Es
+passt auf jede Karte mit `hasImage` und `addImage`.
 
 ## Installation
 
-<div class="ez-note">
-<span class="ez-note__title">Nicht veröffentlicht</span>
-
-`private: true`, `main` zeigt auf `./src/index.ts`. Im Workspace:
-
-```json
-{ "dependencies": { "@einsatzzeichen/maplibre": "workspace:*" } }
+```bash
+npm install @einsatzzeichen/maplibre @einsatzzeichen/core maplibre-gl
 ```
-
-`maplibre-gl` gehört in die Anwendung, nicht in dieses Paket.
-
-</div>
-
-## Hauptexporte
-
-| Export | Was es tut |
-|---|---|
-| `addSymbolImage(map, id, drawing, options)` | rastert und registriert das Bild; wirft, wenn `id` belegt ist |
-| `createStyleImage(drawing, options)` | nur rastern: `{ width, height, data }` |
-| `SymbolImageOptions` | `size` (CSS-Pixel), `pixelRatio`, `theme`, `minStrokeWidthPx` (Vorgabe 1 Gerätepixel, `null` schaltet ab), `anchor` (Vorgabe `'base-area'`, sonst `'canvas'`), `createCanvas` |
-| `MapLike`, `CanvasLike`, `StyleImageData` | die strukturellen Typen |
-
-`size × pixelRatio` muss ganzzahlig sein — ein Bildpuffer kennt keine Bruchteile von Pixeln, und
-stilles Runden würde die CSS-Größe verfälschen.
-
-## Kräftigere Striche in kleinen Symbolen
-
-Kartensymbole sind immer Bilder aus einzelnen Bildpunkten, und meist kleine. Die feinen Striche der
-Vorlage (0,5 mm) wären darin schmaler als ein Bildpunkt und erschienen nur als blassgraue Spur.
-Deshalb zeichnet dieses Paket jeden Strich **standardmäßig mindestens einen Bildpunkt breit**. Die
-Zeichendaten bleiben dabei unverändert; nur das gerasterte Bild wird kräftiger. Wie die Untergrenze
-rechnet, steht auf der [Seite zu `core`](/docs/pakete/core/#kräftigere-striche-in-kleinen-bildern).
-
-| `minStrokeWidthPx` | Wirkung |
-|---|---|
-| nicht gesetzt | 1 Gerätepixel (`RASTER_MIN_STROKE_WIDTH_PX` aus `core`) |
-| Zahl, z. B. `0.75` | diese Breite in Gerätepixeln |
-| `null` | keine Untergrenze: die unveränderte Rasterung des Katalogs |
-
-Die Untergrenze gilt in **Gerätepixeln**, also in `size × pixelRatio`. Ein 32-px-Symbol mit
-`pixelRatio: 2` wird 64 Gerätepixel breit gezeichnet; dort sind die 0,5-mm-Striche schon einen
-Bildpunkt breit, und das Bild ändert sich nicht. Sichtbar kräftiger werden Symbole unter
-64 Gerätepixeln Breite.
-
-```ts
-// Vorgabe: Striche mindestens 1 Gerätepixel breit
-addSymbolImage(map, 'ez-e-1-1', drawing, { size: 24 });
-
-// abgeschaltet: genau die Rasterung ohne Untergrenze
-addSymbolImage(map, 'ez-e-1-1-fein', drawing, { size: 24, minStrokeWidthPx: null });
-```
-
-## Die Grundfläche auf den Ort setzen
-
-MapLibre setzt die **Mitte des Bildes** auf den Ort. Bei den meisten Zeichen ist das die Mitte des
-Zeichens. Ein Hinweis „?“ oder „!“ links neben Person oder Verband macht die Zeichenfläche aber
-36 statt 32 mm breit; die Grundfläche liegt dann bei x 4…36, ihre Mitte 2 mm rechts der Bildmitte.
-Seit 7.5 bekommt das Bild deshalb auf der kürzeren Seite einen durchsichtigen Rand, sodass die
-Mitte der Grundfläche in der Bildmitte liegt (`anchor: 'base-area'`, die Vorgabe). Das wirkt mit
-jeder `icon-anchor`-Einstellung und braucht keinen Ausdruck je Feature.
-
-```ts
-addSymbolImage(map, 'ez-person-vermutet', { kind: 'person', states: ['suspected-situation'] }, {
-  size: 36, // Bild 40 px breit, Grundfläche mittig
-});
-```
-
-`size` bleibt die Breite der Zeichnung ohne Rand; der Rand kommt hinzu und wird auf ganze
-Gerätepixel gerundet. Zeichen, deren Grundfläche die ganze Fläche ist, bleiben unverändert. Wer
-das Bild wie bis 7.4 ohne Rand braucht (Mitte der ganzen Fläche), setzt `anchor: 'canvas'`. Wo die
-Grundfläche liegt, sagen `drawing.baseArea` und `anchorOf(drawing)` aus `core`.
 
 ## Beispiel
 
 ```ts
-import { drawSymbol } from '@einsatzzeichen/core/exact';
+import '@einsatzzeichen/core/fonts/text.css';
+import { TEXT_FONT_FAMILY_ATTR, type Sign } from '@einsatzzeichen/core';
 import { addSymbolImage } from '@einsatzzeichen/maplibre';
-import type { SymbolSpec } from '@einsatzzeichen/schema';
+import * as maplibregl from 'maplibre-gl';
 
-// E.1.1 „Bergungsgruppe" des THW
-const spec: SymbolSpec = {
+// E.1.1 Bergungsgruppe des THW
+const bergungsgruppe: Sign = {
   kind: 'formation',
-  whiteInnerContour: true,
   organization: 'thw',
-  strength: 'gruppe',
-  labels: { center: 'B', bottomRight: 'THW' },
+  head: 'gruppe',
+  text: { center: 'B', bottomRight: 'THW' },
+  exact: { whiteInnerContour: true },
 };
-const drawing = drawSymbol(spec, { title: 'Bergungsgruppe' });
 
-addSymbolImage(map, 'ez-e-1-1', drawing, { size: 32, pixelRatio: 2 });
+const map = new maplibregl.Map({ container: 'map', style: 'https://example.org/style.json' });
 
-map.addLayer({
-  id: 'einheiten',
-  type: 'symbol',
-  source: 'einheiten',
-  layout: { 'icon-image': 'ez-e-1-1', 'icon-allow-overlap': true },
+map.on('load', async () => {
+  // Erst die Schrift laden, sonst rastert das Kürzel in einer Ersatzschrift.
+  await document.fonts.load(`500 16px "${TEXT_FONT_FAMILY_ATTR}"`);
+  addSymbolImage(map, 'ez-bergungsgruppe', bergungsgruppe, { size: 32, pixelRatio: 2 });
+
+  map.addSource('einheiten', {
+    type: 'geojson',
+    data: { type: 'Feature', geometry: { type: 'Point', coordinates: [10.0, 53.55] }, properties: {} },
+  });
+  map.addLayer({
+    id: 'einheiten',
+    type: 'symbol',
+    source: 'einheiten',
+    layout: { 'icon-image': 'ez-bergungsgruppe', 'icon-allow-overlap': true },
+  });
 });
 ```
 
-Wie sich das anfühlt, steht in der [Karte](/docs/maplibre-lab/) — mit echter Karte, Größe,
-Pixel Ratio und Theme zum Durchprobieren.
+Ausprobieren kannst du Größe, Pixel Ratio und Theme in der [Kartenansicht](/docs/maplibre-lab/).
+
+## Exporte
+
+| Export | Was es tut |
+|---|---|
+| `addSymbolImage(map, id, input, options)` | rastert `input` (`Drawing` oder Beschreibung), registriert das Bild und gibt die Bilddaten zurück |
+| `createStyleImage(input, options)` | nur rastern: `{ width, height, data }` |
+| `MapLike`, `CanvasLike`, `StyleImageData`, `SymbolImageOptions` | die Typen |
+
+| Option | Vorgabe | Bedeutung |
+|---|---|---|
+| `size` | Pflicht | Breite der Zeichnung in CSS-Pixeln |
+| `pixelRatio` | `1` | Gerätepixel je CSS-Pixel; geht auch an `addImage` |
+| `theme` | Referenzfarben | ein Theme aus `core` |
+| `minStrokeWidthPx` | `1` | Mindeststrichbreite in Gerätepixeln; `null` schaltet sie ab |
+| `anchor` | `'base-area'` | `'base-area'` setzt die Mitte der Grundfläche auf den Ort, `'canvas'` die Mitte der ganzen Zeichenfläche |
+| `createCanvas` | `OffscreenCanvas`, sonst `document` | eigene Leinwand, etwa in Node mit `@napi-rs/canvas` |
+
+## Kräftigere Striche in kleinen Symbolen
+
+Kartensymbole sind klein, die 0,5-mm-Striche der Vorlage wären darin blassgrau. Deshalb zeichnet
+das Paket jeden Strich mindestens 1 Gerätepixel breit. Sichtbar wird das unter 64 Gerätepixeln
+(`size × pixelRatio`). Ein 32-px-Symbol mit `pixelRatio: 2` bleibt unverändert. Mehr bei
+[core](/docs/pakete/core/#kräftigere-striche-in-kleinen-bildern).
+
+## Die Grundfläche auf den Ort setzen
+
+MapLibre setzt die Mitte des Bildes auf den Ort. Ein Hinweis „?“ oder „!“ links neben Person oder
+Verband macht die Zeichenfläche aber 36 statt 32 mm breit, die Grundfläche sitzt dann 2 mm rechts
+der Mitte. Mit `anchor: 'base-area'` (Vorgabe) bekommt das Bild einen durchsichtigen Rand, bis die
+Grundfläche mittig liegt. Das wirkt mit jedem `icon-anchor`. `size` bleibt die Breite der
+Zeichnung, der Rand kommt dazu.
+
+## Fallstricke
+
+- Eine schon belegte Bild-ID wirft. MapLibre würde `addImage` sonst still übergehen, und unter der
+  ID stünde das alte Bild. Entferne es vorher mit `map.removeImage`.
+- `size × pixelRatio` muss eine ganze Zahl ergeben, sonst wirft es. Bei einem `devicePixelRatio`
+  wie 1,25 wähle `size` passend oder runde das Verhältnis.
+- Die Leinwand nimmt die Schrift, die beim Rastern gerade geladen ist. Fehlt „Einsatzzeichen Sans“
+  noch, steht das Kürzel in einer Ersatzschrift im Bild, und das bleibt so, bis du das Bild neu
+  registrierst. Lade die Schrift vorher wie im Beispiel.
+- In Node gibt es weder `OffscreenCanvas` noch `document`. Ohne `createCanvas` wirft es dort.

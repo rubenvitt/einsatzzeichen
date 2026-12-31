@@ -1,121 +1,74 @@
 ---
 title: cli
-description: Kennzahlen aus der lokalen Referenz, Coverage-Gate, Repository-Policy-Gate und SVG-Export — die Kommandos, aus denen die Zahlen dieser Website stammen.
+description: Kommandozeile für SVG-Export, Prüfstand, Vergleich mit den Originalen und den Umstieg auf neue Versionen.
 ---
 
-Diese Seite richtet sich an Entwicklerinnen und Entwickler. Wer ein Zeichen nur finden,
-herunterladen, drucken oder auf eine Karte legen möchte, braucht sie nicht — dafür gibt es
-die [Anleitungen](/docs/anleitungen/).
-
-`@einsatzzeichen/cli` ist das Werkzeug am Rand: es liest die lokale Referenz, rechnet Kennzahlen
-aus, prüft Gates und schreibt SVG-Dateien. Es ist das einzige Paket mit einer Fremdabhängigkeit
-zum Rastern (`@resvg/resvg-js`) und das einzige, das auf das Dateisystem zugreift.
-
-Die Zahlen dieser Website und die Zahlen von `pnpm cli coverage` stammen aus denselben Funktionen
-im Katalog. Wer nachrechnen will, ruft das Kommando auf und vergleicht.
+`@einsatzzeichen/cli` exportiert alle Zeichen als SVG, gibt den Prüfstand aus, vergleicht die
+eigenen Bilder mit den Originaldateien und schreibt Importe beim Versionswechsel um. Es läuft in
+Node, rastert für Vergleiche mit `@resvg/resvg-js` und ist das einzige Paket, das Dateien schreibt.
 
 ## Installation
 
-<div class="ez-note">
-<span class="ez-note__title">Nicht veröffentlicht</span>
-
-Aufruf im Repository über das Root-Skript:
-
 ```bash
-pnpm cli coverage
+npm install -D @einsatzzeichen/cli
+npx einsatzzeichen coverage
 ```
 
-</div>
+Im Repository heißt der Aufruf `pnpm cli <kommando>`.
+
+## Beispiel
+
+```bash
+# Alle Zeichen als 256-px-SVG im Druckprofil
+npx einsatzzeichen export --out ./out/svg --size 256 --theme print-monochrome
+```
 
 ## Kommandos
 
 | Kommando | Was es tut |
 |---|---|
-| `coverage` | die drei Coverage-Achsen, die Blocker und den Stand der fachlichen Reviews |
-| `verify:repository` | Repository-Policy: keine Referenzassets im Git-Index, keine verletzte Paketgrenze |
-| `audit:reference [--filter <präfix>] [--print]` | Kennzahlen aus dem lokalen Referenzbestand |
-| `review-dossier [--out <md-pfad>]` | Dossier der fachlichen Reviews als Markdown |
-| `export [--out <pfad>] [--size <px>] [--theme <reference\|accessible-light\|print-monochrome\|dark>]` | alle Zeichen als SVG-Dateien |
-| `visual-proof --reference-root <pfad> [--out <png-pfad>]` | Sichtprüfungsblatt als PNG |
-| `reference-diff --reference-root <pfad> [--out <verzeichnis>] [--filter <präfix>] [--sheets] [--json]` | Pixelvergleich Referenz ↔ eigene Darstellung je Manifestzeile |
-| `codemod:7 <pfad…> [--write]` | schreibt Importe aus der 6.x-Wurzel von `core` auf die Subpfade von 7.0 um und meldet, was 8.0 entfernt hat; ohne `--write` nur die Liste |
+| `export [--out <pfad>] [--size <px>] [--theme <id>]` | Grundzeichen und alle nachgebauten Zeichen als SVG. Vorgaben: `out`, `64`, `reference`; Themes `reference`, `accessible-light`, `print-monochrome`, `dark` |
+| `coverage` | der [Prüfstand](/docs/coverage/): Abdeckung, Blocker, offene fachliche Prüfungen, Kontrastausnahmen |
+| `review-dossier [--out <md-pfad>]` | Unterlagen für die fachliche Prüfung als Markdown; ohne `--out` auf die Standardausgabe |
+| `codemod:7 <pfad…> [--write]` | schreibt Importe auf die Subpfade von 7.0 um und meldet, was 8.0 entfernt hat; ohne `--write` nur die Liste |
+| `audit:reference [--filter <präfix>] [--print]` | Kennzahlen der Originaldateien im Ordner `taktische-zeichen` |
+| `reference-diff --reference-root <pfad> [--out <verzeichnis>] [--filter <präfix>] [--sheets] [--json]` | Pixelvergleich mit den Originalen, siehe unten |
+| `visual-proof`, `provenance:table`, `verify:repository` | nur für die Arbeit im Repository: Sichtprüfungsblatt für Anhang G, Herkunftstabelle in `core`, Prüfung von Git-Index und Paketgrenzen |
 
-## Beispiel
-
-```bash
-# Coverage mit denselben Zahlen wie auf der Seite „Stand der Prüfung“ dieser Website
-pnpm cli coverage
-
-# Alle Zeichen als 256-px-SVG im Druckprofil
-pnpm cli export --out ./out/svg --size 256 --theme print-monochrome
-```
-
-Das Repository-Gate läuft vor allem anderen und bricht mit Klartext ab, wenn eine Regel verletzt
-ist:
-
-```bash
-pnpm cli verify:repository
-# Repository-Gate bestanden.
-```
+Die Originaldateien der Vorlage liegen nie im Repository. Kommandos, die sie brauchen, brechen ohne
+sie mit einer Meldung ab.
 
 ## Umstieg auf 7.0
 
-In 7.0 trägt die Wurzel von `@einsatzzeichen/core` nur noch die Beschreibung und ihre Ausgabe
-(siehe [core](/docs/pakete/core/#einstiege)). `codemod:7` liest Skriptdateien, die Skriptteile
-von `.astro`, `.vue` und `.svelte` und die Codeblöcke in Markdown und verteilt jeden Import aus
-`@einsatzzeichen/core` auf den Subpfad, in dem der Name jetzt steht:
-
-```ts
-// vorher
-import { drawSymbol, renderSvg, RULE_CATALOG } from '@einsatzzeichen/core';
-// nachher
-import { renderSvg } from '@einsatzzeichen/core';
-import { drawSymbol } from '@einsatzzeichen/core/exact';
-import { RULE_CATALOG } from '@einsatzzeichen/core/gates';
-```
-
-`import * as core`, `import()` und `require` schreibt er nicht um; er meldet sie mit Zeile.
+Seit 7.0 trägt die Wurzel von `@einsatzzeichen/core` nur Beschreibung und Ausgabe. `codemod:7`
+verteilt jeden Import auf den richtigen [Subpfad](/docs/pakete/core/#subpfade), etwa `drawSymbol`
+nach `core/exact` und `RULE_CATALOG` nach `core/gates`. Es liest Skriptdateien, die Skriptteile von
+`.astro`, `.vue` und `.svelte` und Codeblöcke in Markdown. `import * as core`, `import()` und
+`require` schreibt es nicht um, es meldet sie mit Zeile.
 
 ## Umstieg auf 8.0
 
-8.0 entfernt die technische Kopfmarke. `unitGrouping` zeichnet dasselbe:
-`single-vertical-bar` wird `verband-i`, `double-vertical-bar` wird `verband-ii`. `codemod:7`
-meldet jede betroffene Stelle mit Zeile und Ersatz, schreibt sie aber nicht um, weil der Ersatz
-eine andere Bedeutung trägt (Verband statt Balken):
+8.0 entfernt die technische Kopfmarke. Dieselben Balken zeichnet der Verband: `single-vertical-bar`
+wird `verband-i`, `double-vertical-bar` wird `verband-ii`. `codemod:7` meldet jede Stelle mit
+Ersatz, schreibt sie aber nicht um, weil der Ersatz etwas anderes bedeutet. Gemeldet werden Importe
+von `technicalHeadMark`, `TECHNICAL_HEAD_MARK_LABELS`, `TECHNICAL_HEAD_MARK_IDS` und
+`TechnicalHeadMarkId`, das Feld `technicalHeadMark` und die beiden alten Werte.
 
-- Importe von `technicalHeadMark`, `TECHNICAL_HEAD_MARK_LABELS` (`core/blocks`),
-  `TECHNICAL_HEAD_MARK_IDS` und `TechnicalHeadMarkId` (`schema`),
-- das Feld `technicalHeadMark` in Objekten,
-- die Werte `single-vertical-bar` und `double-vertical-bar`, etwa als `head` einer Beschreibung.
+Gespeicherte Daten melden sich zur Laufzeit: `parse` lehnt das Feld `technicalHeadMark` mit Ersatz
+ab, `check` meldet einen alten Kopfwert als `sign-head-unknown`.
 
-Gespeicherte Daten melden sich zur Laufzeit: `parse` lehnt das Feld `technicalHeadMark` mit
-Pfad und Ersatz ab, `check` meldet einen alten Kopfwert als `sign-head-unknown` und nennt den
-Verband, der dasselbe zeichnet.
+## Pixelvergleich mit den Originalen
 
-## Pixelvergleich mit der Referenz
-
-`reference-diff` legt jede Zeile des Coverage-Manifests neben ihre Datei aus dem lokalen
-Referenzbestand. Beide Bilder werden gleich groß gerastert (512 px Breite, weißer Grund, dieselben
-Schriftdateien wie im Export) und Pixel für Pixel verglichen. Ein Pixel weicht ab, wenn sich ein
-Farbkanal um mehr als 32 von 255 unterscheidet. Heraus kommen zwei Kennzahlen je Zeile:
-
-- **Fläche:** abweichende Pixel geteilt durch alle Pixel. Höchstens 1 % gilt als deckungsgleich.
-- **Strichanteil:** abweichende Pixel geteilt durch die Pixel, auf denen in mindestens einem der
-  beiden Bilder etwas gezeichnet ist. Diese Kennzahl ist bei dünnen Piktogrammen strenger.
-
-Die Schwellen sortieren nur vor. Ob eine Darstellung stimmt, entscheidet der Blick auf das Bild.
-Dafür schreibt `--sheets` Kontaktbögen mit Referenz, eigener Darstellung und Überlagerung. In der
-Überlagerung ist rot nur in der Referenz gezeichnet, blau nur in der eigenen Darstellung, orange
-in beiden, aber in anderer Farbe.
+`reference-diff` rastert jede Zeile des Coverage-Manifests und ihre Originaldatei auf 512 px Breite
+und vergleicht Pixel für Pixel (Abweichung: mehr als 32 von 255 in einem Farbkanal). Je Zeile gibt es die
+**Fläche** (abweichende Pixel durch alle, bis 1 % deckungsgleich) und den **Strichanteil**
+(abweichende durch gezeichnete Pixel, strenger bei dünnen Piktogrammen). Die Schwellen sortieren
+nur vor. `--sheets` schreibt Kontaktbögen mit Überlagerung: Rot nur im Original, Blau nur im
+eigenen Bild, Orange in beiden mit anderer Farbe.
 
 ```bash
-# Alle Manifestzeilen; Bericht nach out/reference-diff/report.json und report.md
-pnpm cli reference-diff --reference-root ./taktische-zeichen
-
-# Nur Anhang C, mit Kontaktbögen
-pnpm cli reference-diff --reference-root ./taktische-zeichen --filter C. --sheets --out out/reference-diff-c
+npx einsatzzeichen reference-diff --reference-root ./taktische-zeichen --filter C. --sheets --out out/reference-diff-c
 ```
 
-Die Ausgabe liegt immer unter `out/` und enthält weder Zeitstempel noch den Pfad des
-Referenzordners. Zwei Läufe auf demselben Stand liefern dieselben Dateien. Der Referenzbestand
-wird nie eingecheckt; ohne ihn bricht der Befehl mit einer Meldung ab.
+Der Bericht (`report.json`, `report.md`) landet in `out/reference-diff/`. `--out` muss unter `out/`
+liegen. Zwei Läufe auf demselben Stand ergeben dieselben Dateien.

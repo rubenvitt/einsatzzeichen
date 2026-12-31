@@ -199,7 +199,7 @@ describe('bulkDomainApproval', () => {
 describe('bulkApprovalClause', () => {
   it('hängt Prüfer und deutsches Datum an', () => {
     expect(bulkApprovalClause({ reviewer: 'Ruben Vitt', date: '2026-08-28' })).toBe(
-      ' — als Sammelfreigabe des Projektinhabers, Ruben Vitt, 28.08.2026',
+      ', als Sammelfreigabe von Ruben Vitt am 28.08.2026',
     );
   });
 

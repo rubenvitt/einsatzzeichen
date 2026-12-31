@@ -1,44 +1,16 @@
 ---
 title: web-component
-description: Custom Element einsatzzeichen-symbol mit offenem Shadow DOM — dasselbe SVG, ohne Framework.
+description: Das Element einsatzzeichen-symbol zeigt ein Zeichen in jeder Webseite, ohne Framework.
 ---
 
-Diese Seite richtet sich an Entwicklerinnen und Entwickler. Wer ein Zeichen nur finden,
-herunterladen, drucken oder auf eine Karte legen möchte, braucht sie nicht — dafür gibt es
-die [Anleitungen](/docs/anleitungen/).
-
-`@einsatzzeichen/web-component` stellt `<einsatzzeichen-symbol>` bereit: ein Custom Element mit
-offenem Shadow DOM, das dieselbe Zeichnung über `renderSvg` ausgibt wie jeder andere Kanal. Kein
-Framework, keine Build-Voraussetzung im Zielprojekt.
-
-Die Aufteilung folgt der Natur der Werte: `drawing` und `theme` sind **Properties**, weil Objekte
-sich nicht sinnvoll als Attribut tragen lassen; `size`, `id-prefix` und `min-stroke-width` sind
-**Attribute**, weil sie Strings sind und aus dem Markup kommen sollen. Die Registrierung ist idempotent und ohne
-`customElements` folgenlos — der Import scheitert also auch in Node nicht.
+`@einsatzzeichen/web-component` stellt das Custom Element `<einsatzzeichen-symbol>` bereit. Es
+zeichnet über `renderSvg` aus `core` in ein offenes Shadow DOM.
 
 ## Installation
 
-<div class="ez-note">
-<span class="ez-note__title">Nicht veröffentlicht</span>
-
-`private: true`, `main` zeigt auf `./src/index.ts`. Im Workspace:
-
-```json
-{ "dependencies": { "@einsatzzeichen/web-component": "workspace:*" } }
+```bash
+npm install @einsatzzeichen/web-component
 ```
-
-</div>
-
-## Hauptexporte
-
-| Export | Was es ist |
-|---|---|
-| `defineEinsatzzeichenElement(tagName?)` | registriert das Element; Vorgabe `einsatzzeichen-symbol` |
-| `EinsatzzeichenElement` | die Klasse selbst |
-| `DEFAULT_TAG_NAME`, `OBSERVED_ATTRIBUTES` | `'einsatzzeichen-symbol'` und `['size', 'id-prefix', 'min-stroke-width']` |
-| `renderElementMarkup(drawing, options)` | das Markup ohne DOM — für Serverausgabe und Tests |
-| `parseSizeAttribute(value)` | wirft bei einem ungültigen `size`, statt still zu raten |
-| `parseMinStrokeWidthAttribute(value)` | dasselbe für `min-stroke-width`, mit Nachkommastellen (`"0.75"`) |
 
 ## Beispiel
 
@@ -48,50 +20,57 @@ import {
   defineEinsatzzeichenElement,
   type EinsatzzeichenElement,
 } from '@einsatzzeichen/web-component';
-import { drawSymbol } from '@einsatzzeichen/core/exact';
-import type { SymbolSpec } from '@einsatzzeichen/schema';
 
 defineEinsatzzeichenElement();
 
-// E.1.1 „Bergungsgruppe" des THW
-const spec: SymbolSpec = {
-  kind: 'formation',
-  whiteInnerContour: true,
-  organization: 'thw',
-  strength: 'gruppe',
-  labels: { center: 'B', bottomRight: 'THW' },
-};
-// `createElement` kennt das eigene Element nicht; die Zusicherung macht `drawing` als Property
-// verfügbar, ohne `HTMLElementTagNameMap` global zu erweitern.
 const element = document.createElement(DEFAULT_TAG_NAME) as EinsatzzeichenElement;
-element.drawing = drawSymbol(spec, { title: 'Bergungsgruppe' });
 element.setAttribute('size', '64');
-element.setAttribute('id-prefix', 'ez-e-1-1');
+element.setAttribute('id-prefix', 'ez-bergungsgruppe');
+// E.1.1 Bergungsgruppe des THW
+element.sign = {
+  kind: 'formation',
+  organization: 'thw',
+  head: 'gruppe',
+  text: { center: 'B', bottomRight: 'THW' },
+  exact: { whiteInnerContour: true },
+};
 document.body.append(element);
 ```
 
-```html
-<einsatzzeichen-symbol size="64" id-prefix="ez-e-1-1"></einsatzzeichen-symbol>
-```
-
-## Kräftigere Striche in kleinen Zeichen
-
-Bei kleinen Zeichen, etwa 16 oder 24 Pixel breit, sind die feinen Striche der Vorlage schmaler als
-ein Bildpunkt und wirken blassgrau. Das Attribut `min-stroke-width` zeichnet sie mindestens so
-breit wie angegeben. Die Zeichendaten bleiben unverändert; nur das Bild in dieser Größe wird
-kräftiger. Hintergrund und Zahlen stehen auf der
-[Seite zu `core`](/docs/pakete/core/#kräftigere-striche-in-kleinen-bildern).
-
-| Attribut | Werte | Vorgabe |
-|---|---|---|
-| `min-stroke-width` | positive Pixelzahl, auch mit Nachkommastellen (`1`, `0.75`) | nicht gesetzt: aus |
-
-`min-stroke-width` wirkt nur zusammen mit `size`. Fehlt `size`, ist das Zeichen frei skalierbar, und
-es steht nicht fest, wie breit ein Bildpunkt wird; `core` wirft dann einen `RangeError`. Ein
-ungültiger Wert wie `0` oder `"dünn"` wirft ebenfalls, statt still übergangen zu werden. Wer die
-Attribute per Skript an einem Element setzt, das schon im Dokument steht, setzt deshalb `size`
-zuerst — jedes Attribut löst sofort ein neues Zeichnen aus.
+Im Markup stehen die Attribute. `sign` oder `drawing` setzt du per Skript dazu:
 
 ```html
 <einsatzzeichen-symbol size="24" id-prefix="ez-e-1-1" min-stroke-width="1"></einsatzzeichen-symbol>
 ```
+
+## Properties und Attribute
+
+| Name | Art | Werte |
+|---|---|---|
+| `sign` | Property | eine Beschreibung, gezeichnet mit `draw` |
+| `drawing` | Property | eine fertige Zeichnung, etwa aus `drawSymbol()`; hat Vorrang vor `sign` |
+| `theme` | Property | ein Theme aus `core`, Vorgabe Referenzfarben |
+| `size` | Attribut | Breite in Pixeln, nur Ziffern (`"64"`). Ohne skaliert das SVG frei. |
+| `id-prefix` | Attribut | Präfix der Element-IDs, Vorgabe `ez` |
+| `min-stroke-width` | Attribut | [Mindeststrichbreite](/docs/pakete/core/#kräftigere-striche-in-kleinen-bildern) in px, auch mit Nachkommastellen (`"0.75"`). Verlangt `size`. |
+
+Ohne `sign` und `drawing` bleibt das Element leer.
+
+## Exporte
+
+| Export | Was es ist |
+|---|---|
+| `defineEinsatzzeichenElement(tagName?)` | registriert das Element, Vorgabe `einsatzzeichen-symbol` |
+| `EinsatzzeichenElement` | die Klasse |
+| `DEFAULT_TAG_NAME`, `OBSERVED_ATTRIBUTES` | `'einsatzzeichen-symbol'` und `['size', 'id-prefix', 'min-stroke-width']` |
+| `renderElementMarkup(input, options)` | dasselbe Markup ohne DOM, für Serverausgabe |
+| `parseSizeAttribute`, `parseMinStrokeWidthAttribute` | lesen die Attribute streng und werfen `RangeError` |
+
+## Fallstricke
+
+- Ungültige Attribute wie `size="64px"`, `size="1e2"`, `min-stroke-width="0"` werfen `RangeError`.
+  Im Browser erscheint das als Fehler in der Konsole, `setAttribute` selbst wirft nicht.
+- Das Element zeichnet bei jeder Änderung neu, sobald es im Dokument steht. Setzt du per Skript
+  `min-stroke-width` vor `size`, wirft schon der erste Durchgang. Setz `size` zuerst.
+- `defineEinsatzzeichenElement()` darfst du mehrfach aufrufen. Ohne `customElements` (Node, SSR)
+  tut es nichts, der Import scheitert also nicht.

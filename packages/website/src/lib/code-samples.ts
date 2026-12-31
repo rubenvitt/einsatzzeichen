@@ -4,7 +4,8 @@ import { isFreestandingSpec, type AnySpec, type Sign } from '@einsatzzeichen/sch
  * Codebeispiele für die vier Ausgabekanäle eines Symbols. Reine Template-Strings — keine
  * Codegenerator-Bibliothek — damit jedes Snippet Zeile für Zeile lesbar bleibt und mit den
  * Paket-APIs Schritt hält, statt sie nachzubilden. Seit LFH-580 zeichnen alle vier mit
- * `drawSymbol()` aus `core`; das Prüfpaket kommt in keinem Beispiel mehr vor.
+ * `drawSymbol()` aus `core/exact` (seit 7.0 nicht mehr an der Wurzel); das Prüfpaket kommt in
+ * keinem Beispiel mehr vor.
  */
 export interface CodeSamples {
   typescript: string;
@@ -28,10 +29,11 @@ export function codeSamplesFor(spec: AnySpec, id: string): CodeSamples {
   const draw = freestanding ? 'drawAnySpec' : 'drawSymbol';
   const specType = freestanding ? 'FreestandingSpec' : 'SymbolSpec';
 
-  const typescript = `import { ${draw}, renderSvg } from '@einsatzzeichen/core';
+  const typescript = `import { renderSvg } from '@einsatzzeichen/core';
+import { ${draw} } from '@einsatzzeichen/core/exact';
 import type { ${specType} } from '@einsatzzeichen/schema';
 
-// Spezifikation für ${idLiteral}
+// Bauplan für ${idLiteral}
 const spec: ${specType} = ${specLiteral};
 
 const drawing = ${draw}(spec);
@@ -39,10 +41,10 @@ const svg = renderSvg(drawing, { size: 64 });
 `;
 
   const react = `import { Einsatzzeichen } from '@einsatzzeichen/react';
-import { ${draw} } from '@einsatzzeichen/core';
+import { ${draw} } from '@einsatzzeichen/core/exact';
 import type { ${specType} } from '@einsatzzeichen/schema';
 
-// Spezifikation für ${idLiteral}
+// Bauplan für ${idLiteral}
 const spec: ${specType} = ${specLiteral};
 
 const drawing = ${draw}(spec);
@@ -57,10 +59,10 @@ export function Symbol() {
   defineEinsatzzeichenElement,
   type EinsatzzeichenElement,
 } from '@einsatzzeichen/web-component';
-import { ${draw} } from '@einsatzzeichen/core';
+import { ${draw} } from '@einsatzzeichen/core/exact';
 import type { ${specType} } from '@einsatzzeichen/schema';
 
-// Spezifikation für ${idLiteral}
+// Bauplan für ${idLiteral}
 const spec: ${specType} = ${specLiteral};
 
 // Registriert <einsatzzeichen-symbol> einmalig (ruft customElements.define auf).
@@ -71,12 +73,12 @@ element.drawing = ${draw}(spec);
 document.body.append(element);
 `;
 
-  const maplibre = `import maplibregl from 'maplibre-gl';
+  const maplibre = `import * as maplibregl from 'maplibre-gl';
 import { addSymbolImage } from '@einsatzzeichen/maplibre';
-import { ${draw} } from '@einsatzzeichen/core';
+import { ${draw} } from '@einsatzzeichen/core/exact';
 import type { ${specType} } from '@einsatzzeichen/schema';
 
-// Spezifikation für ${idLiteral}
+// Bauplan für ${idLiteral}
 const spec: ${specType} = ${specLiteral};
 
 const map = new maplibregl.Map({ container: 'map', style: 'https://example.org/style.json' });
@@ -141,7 +143,7 @@ element.sign = sign;
 document.body.append(element);
 `;
 
-  const maplibre = `import maplibregl from 'maplibre-gl';
+  const maplibre = `import * as maplibregl from 'maplibre-gl';
 import { addSymbolImage } from '@einsatzzeichen/maplibre';
 import type { Sign } from '@einsatzzeichen/core';
 

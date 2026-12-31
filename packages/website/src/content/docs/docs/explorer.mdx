@@ -1,6 +1,6 @@
 ---
-title: Zeichen suchen
-description: Alle Zeichen des Katalogs durchsuchen und nach Art, Organisation, Kapitel, Quelle und Prüfstand eingrenzen.
+title: Zeichen finden
+description: Alle Zeichen des Katalogs durchsuchen und nach Organisation, Fundstelle oder Prüfstand eingrenzen.
 ---
 
 import Explorer from '../../../components/islands/Explorer.tsx';
@@ -8,48 +8,45 @@ import { loadSnapshot } from '../../../lib/snapshot';
 
 export const snapshot = loadSnapshot();
 
-Hier findest du ein Zeichen, wenn du seine Bedeutung, seine Abkürzung oder seine Organisation
-kennst. Getippt wird ins Feld **Suche**; gesucht wird gleichzeitig im Namen des Zeichens, in
-seinen anderen Bezeichnungen, in seinen früheren Kennungen und in seiner Kennung. Ein Wortteil
-genügt, Groß- und Kleinschreibung ist egal.
+Unten stehen alle {snapshot.symbols.length} Zeichen des Katalogs als Kacheln. Tippe ins Feld
+**Suche**, was du brauchst: einen Namen wie „Bergungsgruppe“, eine Abkürzung wie „RTW“ oder die
+Fundstelle in der Vorlage wie „E.1.1“. Ein Wortteil reicht. Groß- und Kleinschreibung ist egal.
 
-Die Auswahlfelder daneben grenzen ein, wenn zu viel kommt: nach Art, nach Organisation, nach
-Kapitel oder Anhang der Vorlage, nach Quelle, nach Zeichenprofil und nach den beiden Prüfständen.
-Hinter jedem Eintrag steht, wie viele Zeichen darauf entfallen — so siehst du vor dem Klick, ob
-sich der Filter lohnt.
+Kommt zu viel, grenzt du mit den Auswahlfeldern daneben ein. Hinter jedem Eintrag steht in
+Klammern, wie viele Zeichen übrig bleiben.
 
-Die **Art** sagt, woher ein Zeichen kommt: aus der Vorlage vermessen, aus Grundzeichen
-zusammengesetzt, abgeleitet aus der Leitstelle, freistehend, ohne Grundzeichen, oder ein typisches
-Einsatzmittel. Die dritte Art sind Orte wie die Einsatzleitung, die die Vorlage nicht als eigenes
-Zeichen führt; sie stehen unter „Abgeleitete Orte“ und übernehmen ihre Teile von der Leitstelle. Die
-vierte Art steht für sich auf der Karte: Pfeile, Linien und Grenzen, Wetter, Zustände und
-Piktogramme wie die Faxübertragung. Die fünfte sind gängige Fahrzeuge, Einheiten und Personen, die
-die Vorlage nicht als Beispiel führt. Sie sind aus denselben Bausteinen nach der Bauart vermessener
-Zeichen zusammengesetzt, stehen je Sachgebiet unter „Typische Einsatzmittel: …“ und lassen sich auch
-über ihre Abkürzung finden.
+- **Art** sagt, wie das Bild entstanden ist:
+  - *Originalzeichnung der Vorlage*: an einem Zeichen der Vorlage nachgemessen.
+  - *aus Grundzeichen zusammengesetzt*: nach einem Eintrag der Vorlage aus Grundzeichen gebaut.
+    Grundzeichen sind die Grundformen, etwa das Rechteck einer Einheit oder das Fahrzeug.
+  - *aus Teilen der Leitstelle gebaut*: Orte wie die Einsatzleitung, die die Vorlage nicht als eigenes
+    Zeichen führt. Ihre Teile stammen von der Leitstelle. Sie stehen unter „Abgeleitete Orte“.
+  - *freistehend, ohne Grundzeichen*: Pfeile, Linien und Grenzen, Wetter, Zustände und einzelne
+    Piktogramme wie die Faxübertragung.
+  - *typisches Einsatzmittel, nach den Regeln gebaut*: gängige Fahrzeuge, Einheiten und
+    Personen, für die die Vorlage kein Beispiel hat. Sie sind nach dem Vorbild der Originale
+    gebaut und stehen unter „Typische Einsatzmittel: …“.
+- **Organisation**: Feuerwehr, THW, Polizei und die übrigen. Die Bundespolizei steht unter Polizei.
+- **Kapitel/Anhang**: wo das Zeichen in der Vorlage steht, etwa „Anhang E.1“.
+- **Quelle**: aus welchem Werk das Zeichen stammt.
+- **Profil**: nach welchen [Maßregeln](/docs/grundlage/#zeichenprofile) es gezeichnet ist.
+- **Technisch** und **Fachlich**: wie weit das Zeichen geprüft ist. Was das heißt, steht unter
+  [Wie verlässlich sind die Zeichen?](/docs/grundlage/)
 
-Ein Klick auf eine Kachel führt zum Zeichen: Vorschau in sechs Größen, Herkunft, Prüfstand und die
-Dateien zum Herunterladen. Deine Suche steht in der Adresszeile des Browsers; kopier sie, und wer
-den Link öffnet, sieht dieselbe Auswahl.
+Bleibt nichts übrig, steht dort **Kein Treffer**. **Alle Filter lösen** setzt alles zurück.
 
-Unter jeder Kachel stehen zwei Marken. **Technisch geprüft** heißt: das Bild stimmt mit der
-Vorlage überein. **Fachlich geprüft** heißt: jemand hat bestätigt, dass es das richtige Zeichen
-für diese Bedeutung ist. Schritt für Schritt erklärt das
-[Ein Zeichen finden](/docs/anleitungen/zeichen-finden/).
+Ein Klick auf eine Kachel öffnet die Seite des Zeichens. Dort findest du die Fundstelle, die
+Vorschau in sechs Größen auf hellem und dunklem Grund, den Prüfstand und die Dateien zum
+[Herunterladen](/docs/anleitungen/herunterladen/).
+
+Deine Suche steht in der Adresszeile des Browsers. Schick die Adresse weiter, dann sieht die andere
+Person dieselbe Auswahl.
 
 <Explorer client:load />
 
 ## Für Entwicklerinnen und Entwickler
 
-Die Auswahl steht vollständig in der Adresse: `?q=` für die Suche, dazu `art`, `org`, `kapitel`,
-`quelle`, `profil`, `technisch` und `fachlich` für die Facetten. Werte, die es in der jeweiligen
-Auswahlliste nicht gibt, werden beim Laden verworfen, statt einen unsichtbaren Filter zu setzen.
-
-Durchsucht werden die {snapshot.symbols.length} Zeichen des Katalog-Snapshots, den diese Website
-zur Bauzeit erzeugt — nicht der Katalog-Index, der `node:url` ins Browserbündel zöge. Die
-Suchlogik liegt DOM-frei in `src/lib/explorer-search.ts` (`searchSymbols`, `facetOptions`,
-`sanitizeFacets`) und ist dort getestet; `src/components/islands/Explorer.tsx` setzt nur die
-Oberfläche darüber. Eine externe Suchbibliothek kommt nicht zum Einsatz — bei dieser Menge genügt
-eine normalisierte Teilzeichenketten- und Tokensuche. Die Facettenwerte stammen aus den
-tatsächlich vorhandenen Zeichen und nicht aus der Liste der im Baukasten erlaubten Werte: die
-Suche zeigt nur, was wirklich vorkommt.
+Die Auswahl steht in der Adresse: `?q=` für die Suche, dazu `art`, `org`, `kapitel`, `quelle`,
+`profil`, `technisch` und `fachlich`. Unbekannte Werte werden beim Laden verworfen. Wie du den
+Katalog in eigener Software durchsuchst, steht unter
+[In eigene Software einbauen](/docs/anleitungen/software/).

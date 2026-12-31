@@ -1,115 +1,36 @@
 ---
 title: Dokumentation
-description: Anleitungen, Hintergrund und Paketdokumentation zu den taktischen Zeichen des Bevölkerungsschutzes — an jedem Zeichen steht seine Fundstelle und sein Prüfstand.
+description: Taktische Zeichen des Bevölkerungsschutzes finden, nutzen, lernen und in eigene Software einbauen.
 editUrl: false
 lastUpdated: false
 ---
 
 import { loadSnapshot } from '../../../lib/snapshot';
-import { bulkApprovalClause, bulkDomainApprovalOfRows, reviewSummaryOfRows } from '../../../lib/review-summary';
+import { reviewSummary } from '../../../lib/review-summary';
 
 export const snapshot = loadSnapshot();
-export const matrix = snapshot.coverage.matrix;
-// Zwei Zählmengen, bewusst getrennt (`review-summary.ts`): die Prüfliste zählt jeden geprüften
-// Abschnitt der Vorlage, also auch Bausteine ohne eigene Seite; `symbols` zählt die Zeichen mit
-// eigener Seite. Wer beides vermischt, nennt eine Zahl, die es nicht gibt.
-export const listed = reviewSummaryOfRows(matrix);
-// Die Zeilen der Prüfliste, die eine eigene Seite haben. Nicht `symbols.length`: dort stehen auch
-// die abgeleiteten Orte, die freistehenden Zeichen ohne Zeile (ESZ-146) und die typischen
-// Einsatzmittel (ESZ-147).
-export const rowsWithPage = matrix.filter((row) => row.slug !== undefined).length;
-export const clarifiedSources = snapshot.sources.filter((source) => source.status === 'clarified').length;
-// Die Herkunft der fachlichen Freigabe, aus den Daten belegt (`bulkDomainApproval`): ein Prüfer,
-// ein Datum, eine Notiz, die sie als Sammelfreigabe ausweist. Trifft das später nicht mehr zu,
-// fällt der Halbsatz weg, statt eine Herkunft zu behaupten, die es nicht gibt.
-export const bulkApproval = bulkApprovalClause(bulkDomainApprovalOfRows(matrix));
+// Gezählt werden die Zeichen mit eigener Seite, wie im Satz darunter.
+export const review = reviewSummary(snapshot.symbols);
 
-## Was hier steht
+Auf einsatzzeichen.dev findest du die taktischen Zeichen des Bevölkerungsschutzes, gezeichnet nach
+der Vorlage. Du kannst jedes Zeichen ansehen und herunterladen, eigene zusammensetzen oder die
+Zeichen über unsere Pakete in deine Software holen.
 
-Dieses Projekt baut die taktischen Zeichen des Bevölkerungsschutzes aus ihren Bestandteilen —
-Grundzeichen, Organisation, Stärke, Fähigkeiten — statt sie als fertige Bilddateien abzulegen.
-Für dich heißt das: du kannst jedes Zeichen ansehen, herunterladen und weiterverwenden, und du
-kannst dir eines zusammensetzen, das es als fertige Datei nirgends gibt.
-
-Zu jedem Zeichen steht seine Fundstelle in der Vorlage und sein Prüfstand. Der Prüfstand hat zwei
-Seiten, und sie sagen Verschiedenes: **technisch geprüft** heißt, das Bild stimmt mit der Vorlage
-überein. **Fachlich geprüft** heißt, jemand hat bestätigt, dass es das richtige Zeichen für diese
-Bedeutung ist.
-
-## Der Stand, in vier Zahlen
-
-<div class="ez-grid ez-grid--4">
-  <div class="ez-figure">
-    <span class="ez-figure__value">{matrix.length}</span>
-    <span class="ez-figure__label">geprüfte Abschnitte der Vorlage. {rowsWithPage} davon ergeben ein Zeichen mit eigener Seite; die übrigen sind Bausteine — Organisationsfarben, Stärken, Fahrwerke —, aus denen Zeichen zusammengesetzt werden.</span>
-    <span class="ez-figure__source">Prüfliste des Katalogs</span>
-  </div>
-  <div class="ez-figure">
-    <span class="ez-figure__value">{listed.technical.approved}<small> / {matrix.length}</small></span>
-    <span class="ez-figure__label">technisch geprüft: das Bild stimmt mit der Vorlage überein. {listed.technical.deviation === 0 ? 'Keiner weicht ab.' : `Die übrigen ${listed.technical.deviation} weichen an einer benannten Stelle ab — geprüft, aufgeschrieben, kein unbemerkter Fehler.`}</span>
-    <span class="ez-figure__source">Prüfliste des Katalogs</span>
-  </div>
-  <div class="ez-figure">
-    <span class="ez-figure__value">{listed.domain.approved}<small> / {matrix.length}</small></span>
-    <span class="ez-figure__label">
-      {listed.domain.approved === 0
-        ? 'fachlich geprüft: kein einziger. Fachlich noch nicht geprüft heißt: niemand aus der Fachwelt hat bestätigt, dass es das richtige Zeichen für diese Bedeutung ist.'
-        : listed.domain.approved === matrix.length
-          ? `fachlich geprüft: bestätigt, dass es das richtige Zeichen für diese Bedeutung ist${bulkApproval}. Wer wann geprüft hat, steht an jedem Zeichen einzeln.`
-          : [
-              'fachlich geprüft',
-              listed.domain.pending > 0 ? `. Bei ${listed.domain.pending} steht die Prüfung aus` : '',
-              listed.domain.deviation > 0 ? `, ${listed.domain.deviation} tragen eine dokumentierte Abweichung` : '',
-              '. Welcher Stand für ein bestimmtes Zeichen gilt, steht auf seiner Seite.',
-            ].join('')}
-    </span>
-    <span class="ez-figure__source">fachliche Prüfungen im Katalog</span>
-  </div>
-  <div class="ez-figure">
-    <span class="ez-figure__value">{clarifiedSources}<small> / {snapshot.sources.length}</small></span>
-    <span class="ez-figure__label">Quellen mit geklärter Nutzungsgrundlage. Bei den übrigen {snapshot.sources.length - clarifiedSources} ist die Rechtslage offen — deshalb zeigt diese Website abgeleitete Zeichen und keine Dateien aus der Vorlage.</span>
-    <span class="ez-figure__source">Quellenregister</span>
-  </div>
-</div>
-
-Die ersten drei Zahlen zählen Abschnitte der Vorlage, nicht Zeichen: ein Abschnitt kann ein
-Zeichen ergeben oder einen Baustein, der erst in einem Zeichen sichtbar wird. Eine eigene Seite
-haben nur die {snapshot.symbols.length} Zeichen. Wer eine Vollständigkeitsaussage liest, sollte
-wissen, worauf sie sich bezieht — deshalb stehen beide Zahlen hier und nicht eine gemittelte.
-
-## Wege auf dieser Website
-
-<div class="ez-grid ez-grid--2">
+<div class="ez-grid ez-grid--3">
   <a class="ez-card" href="/docs/anleitungen/">
-    <span class="ez-card__title">Anleitungen</span>
-    <span class="ez-card__text">Ein Zeichen finden, herunterladen, auf eine Karte legen, in ein Dokument setzen, drucken, selbst zusammensetzen oder in Software einbauen — Schritt für Schritt, ohne technisches Wissen vorauszusetzen.</span>
+    <span class="ez-card__title">Zeichen nutzen</span>
+    <span class="ez-card__text">Das richtige Zeichen finden, herunterladen, in Dokumente und auf Karten bringen oder selbst zusammensetzen.</span>
   </a>
-  <a class="ez-card" href="/docs/explorer/">
-    <span class="ez-card__title">Zeichen suchen</span>
-    <span class="ez-card__text">Alle {snapshot.symbols.length} Zeichen durchsuchen — nach Name, anderer Bezeichnung oder früherer Kennung — und nach Organisation, Kapitel, Quelle und Prüfstand eingrenzen.</span>
-  </a>
-  <a class="ez-card" href="/builder/">
-    <span class="ez-card__title">Baukasten</span>
-    <span class="ez-card__text">Ein Zeichen beschreiben und sofort sehen, wie es aussieht. Angeboten wird nur, was passt; was nicht passt, steht mit Grund daneben.</span>
-  </a>
-  <a class="ez-card" href="/docs/maplibre-lab/">
-    <span class="ez-card__title">Karte</span>
-    <span class="ez-card__text">Jedes Zeichen auf einer echten Landkarte ausprobieren: in der Größe, der Bildschärfe und dem Farbprofil, die ihr verwenden wollt — und auf jeder Zoomstufe.</span>
+  <a class="ez-card" href="/docs/lernen/aufbau/">
+    <span class="ez-card__title">Zeichen lernen</span>
+    <span class="ez-card__text">Wie ein Zeichen aufgebaut ist und wie du es liest. Schritt für Schritt, mit echten Zeichen aus dem Katalog.</span>
   </a>
   <a class="ez-card" href="/docs/quickstart/">
-    <span class="ez-card__title">Quickstart</span>
-    <span class="ez-card__text">Für Entwicklerinnen und Entwickler: ein Zeichen auf dem Bildschirm, in vier Kanälen — TypeScript, React, Web Component, MapLibre. Vollständige Beispiele mit einem Zeichen, das es im Katalog wirklich gibt.</span>
-  </a>
-  <a class="ez-card" href="/docs/coverage/">
-    <span class="ez-card__title">Stand der Prüfung</span>
-    <span class="ez-card__text">Wie weit der Katalog ausgebaut und wie weit er geprüft ist: drei Kennzahlen, die Prüfliste Abschnitt für Abschnitt und die Punkte, die vor der ersten Vollversion noch offen sind.</span>
+    <span class="ez-card__title">Entwickeln</span>
+    <span class="ez-card__text">Die Zeichen mit den npm-Paketen in eigene Software einbauen: TypeScript, React, Web Component, MapLibre und QGIS.</span>
   </a>
 </div>
 
-## Was daneben noch da ist
-
-- [Alle Zeichen](/zeichen/) — eine Seite je Zeichen, mit Vorschau in sechs Größen, Herkunft, Prüfstand und den Dateien zum Herunterladen.
-- [Grundlage](/docs/grundlage/) — der Stand der Vorlage im Wortlaut und das Register aller {snapshot.sources.length} Quellen mit ihrem Prüfstand.
-- [Belege](/docs/belege/) — die Kontrollbögen, mit denen das Projekt prüft, dass sich kein Zeichen unbemerkt ändert.
-- [Sources & Diffs](/docs/sources-und-diffs/) — der eine Einstieg, den es noch nicht gibt, mit der Auskunft, warum.
-- [Pakete](/docs/pakete/core/) — für Entwicklerinnen und Entwickler: acht Pakete, vier davon Ausgabewege, jedes mit seinen echten Exporten.
+Im Katalog stehen {snapshot.symbols.length} Zeichen. Davon sind {review.technical.approved}
+technisch und {review.domain.approved} fachlich geprüft. Was das heißt und wie weit du dich auf die
+Zeichen verlassen kannst, steht unter [Wie verlässlich sind die Zeichen?](/docs/grundlage/)

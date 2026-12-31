@@ -1,66 +1,46 @@
 ---
 title: schema
-description: Typen der internen Repräsentation, Einheiten und Farbpalette — das Vokabular, auf das sich alle anderen Pakete beziehen.
+description: Die Typen, Werte und Farben, auf die sich alle anderen Pakete beziehen.
 ---
 
-Diese Seite richtet sich an Entwicklerinnen und Entwickler. Wer ein Zeichen nur finden,
-herunterladen, drucken oder auf eine Karte legen möchte, braucht sie nicht — dafür gibt es
-die [Anleitungen](/docs/anleitungen/).
-
-`@einsatzzeichen/schema` ist das Vokabular des Projekts: die Typen der internen Repräsentation
-(IR), die Einheitenrechnung und die Farbpalette. Es rendert nichts, kennt keinen Katalog und hat
-**null Fremdabhängigkeiten** — reines TypeScript.
-
-Zwei Dinge werden hier festgelegt, die überall sonst gelten. Erstens die Millimeter-Regel: alle
-Längen in der IR und im Katalog sind Millimeter, umgerechnet wird erst an der Rendergrenze.
-Zweitens die Farbpalette: `PALETTE` bildet die vierzehn Farbtoken auf ihre Hexwerte ab. Zwei davon,
-`funktionslauf-kontrast` und `koerperlauf-kontrast`, sind Tinten für Läufe; eine Körperfläche
-füllen nur die übrigen zwölf aus `TECHNICAL_FILL_TOKENS`. Ein
-Zeichen benennt Farbe über den Token, nie über den Hexwert — deshalb kann ein Render-Theme sie
-austauschen, ohne dass die Zeichnung sich ändert.
+`@einsatzzeichen/schema` enthält die Typen und Wertelisten der Zeichen, die Farbpalette und die
+Umrechnung von Millimetern. Es zeichnet nichts und hat keine Abhängigkeiten.
 
 ## Installation
 
-<div class="ez-note">
-<span class="ez-note__title">Nicht veröffentlicht</span>
-
-Kein Paket dieses Projekts liegt auf npm; alle sind `private: true` und zeigen mit `main` auf
-`./src/index.ts`. Es gibt keinen Build-Schritt. Benutzt wird das Paket im Workspace:
-
-```json
-{ "dependencies": { "@einsatzzeichen/schema": "workspace:*" } }
+```bash
+npm install @einsatzzeichen/schema
 ```
-
-Wer außerhalb des Workspace baut, löst `@einsatzzeichen/*` per Alias auf die Quelldateien auf —
-so macht es auch diese Website (`vite.resolve.alias` in `astro.config.mjs`).
-
-</div>
-
-## Hauptexporte
-
-| Export | Was es ist |
-|---|---|
-| `SymbolSpec` | die semantische Beschreibung eines Zeichens — `kind`, `organization`, `strength`, `capabilities`, … |
-| `Drawing`, `Primitive`, `Style`, `Transform` | die IR: was gezeichnet wird, in Millimetern |
-| `PALETTE`, `ColorToken`, `RgbHex`, `ColorPalette` | die vierzehn Farbtoken und ihre Werte |
-| `TECHNICAL_FILL_TOKENS`, `TechnicalFillToken`, `InkToken` | die Farbtoken, die als `technicalFill` eine Körperfläche füllen dürfen, und die beiden Tinten, die es nicht dürfen |
-| `UNITS_PER_MM`, `mmToUnits`, `unitsToMm`, `unitsEqual`, `TOLERANCE_UNITS` | Einheitenrechnung und Vergleichstoleranz |
-| `SYMBOL_KINDS`, `ORGANIZATION_IDS`, `STRENGTH_IDS`, `CAPABILITY_IDS`, `STATE_IDS`, `COMMS_IDS`, `DAMAGE_IDS`, `WILDFIRE_IDS`, … | die erlaubten Werte je Feld der `SymbolSpec` |
-| `CatalogEntry`, `CoverageEntry`, `CoverageManifest` | Katalogeintrag und Manifestzeile |
-| `Review`, `ReviewSet`, `ReviewStatus`, `reviewIssues` | die Reviewform: technisch und fachlich, beide Pflicht |
-| `SourceRecord`, `Licence`, `LicenceStatus`, `ProfileRecord` | Quellen- und Profilregister |
 
 ## Beispiel
 
 ```ts
 import { PALETTE, mmToUnits, type SymbolSpec } from '@einsatzzeichen/schema';
 
-const spec: SymbolSpec = {
-  kind: 'formation',
-  organization: 'thw',
-  strength: 'gruppe',
-};
+const spec: SymbolSpec = { kind: 'formation', organization: 'thw', strength: 'gruppe' };
 
 PALETTE.blau; // '#003296'
-mmToUnits(32); // Millimeter in SVG-Einheiten, an der Rendergrenze
+mmToUnits(32); // 90,7…: 32 mm in SVG-Einheiten (1 mm = 72/25,4)
 ```
+
+## Exporte
+
+| Export | Was es ist |
+|---|---|
+| `Sign`, `BodySign`, `SymbolSpec`, `FreestandingSpec`, `AnySpec`, `isFreestandingSign` | Beschreibung, Bauplan und freistehende Zeichen |
+| `Drawing`, `Primitive`, `Style`, `Transform` | die Zeichnung, alle Längen in mm |
+| `SYMBOL_KINDS`, `ORGANIZATION_IDS`, `STRENGTH_IDS`, `CAPABILITY_IDS`, `STATE_IDS`, `COMMS_IDS`, `DAMAGE_IDS`, `WILDFIRE_IDS` … | die erlaubten Werte je Feld |
+| `PALETTE`, `ColorToken`, `RgbHex`, `ColorPalette` | 14 Farbtoken und ihre Hexwerte |
+| `TECHNICAL_FILL_TOKENS`, `TechnicalFillToken`, `InkToken` | die 12 Token, die eine Körperfläche füllen dürfen, und die 2 Schrifttinten, die es nicht dürfen |
+| `UNITS_PER_MM`, `mmToUnits`, `unitsToMm`, `unitsEqual`, `TOLERANCE_UNITS` | Umrechnung und Vergleich mit Toleranz 0,01 |
+| `CatalogEntry`, `Depiction`, `CoverageEntry`, `CoverageManifest` | Katalogeintrag mit Profil und Darstellungen, Zeile und Ganzes des Prüfstands |
+| `Review`, `ReviewSet`, `ReviewStatus`, `reviewIssues` | technische und fachliche Prüfung, beide Pflicht |
+| `SourceRecord`, `Licence`, `LicenceStatus`, `ProfileRecord` | Quellen und Profile |
+
+## Fallstricke
+
+- Ein Zeichen nennt Farben über den Token (`blau`), nie über den Hexwert. Nur so kann ein Theme sie
+  austauschen.
+- Rechne in Millimetern. In SVG-Einheiten rechnet erst der Renderer.
+- `CatalogEntry` hier ist ein Katalogeintrag mit Profil und Darstellungen. Die benannten Zeichen (RTW, Löschgruppe …)
+  haben einen eigenen `CatalogEntry` in [`core/catalog`](/docs/pakete/core/#benannte-zeichen-corecatalog).

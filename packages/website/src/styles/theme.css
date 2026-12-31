@@ -305,6 +305,10 @@
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 }
 
+.ez-grid--3 {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+
 .ez-grid--4 {
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
 }

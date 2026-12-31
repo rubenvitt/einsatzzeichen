@@ -19,13 +19,16 @@ import type { SymbolKind } from './snapshot-schema.js';
  * - `typical`: ein typisches Einsatzmittel aus `TYPICAL_SYMBOLS` (ESZ-147), ein gängiges Fahrzeug,
  *   eine Einheit oder Person ohne Beispiel in der Vorlage, aus den Bausteinen der Systematik nach
  *   der Bauart vermessener Rezepte zusammengesetzt. Keine Referenzdatei, keine Manifestzeile.
+ *
+ * Wortlaut nach ESZ-177/ESZ-178: „nach den Regeln gebaut" ist das Wort des Baukastens für
+ * „abgeleitet"; `catalog-entry` zeigt die nachgemessene Originalzeichnung aus der Quelle.
  */
 export const SYMBOL_KIND_LABELS: Readonly<Record<SymbolKind, string>> = Object.freeze({
-  'catalog-entry': 'aus der Vorlage vermessen',
+  'catalog-entry': 'Originalzeichnung der Vorlage',
   'composition-recipe': 'aus Grundzeichen zusammengesetzt',
-  'derived-place': 'abgeleitet aus der Leitstelle',
+  'derived-place': 'aus Teilen der Leitstelle gebaut',
   freestanding: 'freistehend, ohne Grundzeichen',
-  typical: 'typisches Einsatzmittel, ohne Vorlage zusammengesetzt',
+  typical: 'typisches Einsatzmittel, nach den Regeln gebaut',
 });
 
 /**

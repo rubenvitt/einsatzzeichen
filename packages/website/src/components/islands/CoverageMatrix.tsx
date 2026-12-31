@@ -108,7 +108,7 @@ function CoverageTable({ rows }: { rows: MatrixRow[] }) {
 
   return (
     <>
-      <form className="ez-coverage-matrix__filters" aria-label="Prüfliste filtern">
+      <form className="ez-coverage-matrix__filters" aria-label="Einträge filtern">
         <label>
           Bereich
           <select value={area} onChange={(event) => setArea(event.target.value)}>
@@ -230,18 +230,17 @@ export default function CoverageMatrix() {
     <div className="ez-coverage-matrix" data-pagefind-ignore>
       {state.status === 'loading' ? (
         <p className="ez-coverage-matrix__status" role="status">
-          Die Prüfliste wird geladen …
+          Die Tabelle wird geladen …
         </p>
       ) : null}
 
       {state.status === 'failed' ? (
         <div className="ez-note" role="alert">
-          <span className="ez-note__title">Prüfliste nicht verfügbar</span>
+          <span className="ez-note__title">Tabelle nicht verfügbar</span>
           <p>{state.message}</p>
           <p>
-            Der Text oben auf dieser Seite steht davon unabhängig fest — er kommt aus demselben
-            Lauf, nur zur Bauzeit. Fehlt hier die Tabelle, hilft ein Neuladen; bleibt sie aus, ist
-            der Katalog-Snapshot auf dem Server nicht erreichbar.
+            Die Zahlen oben auf der Seite sind davon nicht betroffen. Lade die Seite neu. Fehlt
+            die Tabelle dann immer noch, sind die Katalogdaten auf dem Server nicht erreichbar.
           </p>
         </div>
       ) : null}

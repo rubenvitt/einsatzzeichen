@@ -1,79 +1,61 @@
 ---
 title: react
-description: Hook und Komponente, die das SVG aus core bytegleich in den React-Baum tragen.
+description: Eine React-Komponente, die das SVG aus core unverändert in den Baum setzt.
 ---
 
-Diese Seite richtet sich an Entwicklerinnen und Entwickler. Wer ein Zeichen nur finden,
-herunterladen, drucken oder auf eine Karte legen möchte, braucht sie nicht — dafür gibt es
-die [Anleitungen](/docs/anleitungen/).
-
-`@einsatzzeichen/react` trägt das SVG aus `core` in den React-Baum — und zwar bytegleich. Die
-Komponente rendert nicht selbst: sie ruft `renderSvg`, zerlegt das Ergebnis in Wurzelattribute und
-Inhalt und setzt beides ein. Damit ist ausgeschlossen, dass React ein anderes Bild erzeugt als der
-Kanal daneben.
-
-Kein JSX-Build im Paket, `react` ist Peer-Abhängigkeit (`>=18`). Das Paket importiert `core` und
-`schema`, aber **nicht** das Prüfpaket `conformance` — die Zeichnung kommt über die Anwendung herein.
+`@einsatzzeichen/react` zeigt ein Zeichen als `<svg>` in React. Die Komponente zeichnet nicht
+selbst. Sie ruft `renderSvg` aus `core` und setzt das Ergebnis Byte für Byte ein, also sieht das
+Zeichen aus wie in jedem anderen Kanal.
 
 ## Installation
 
-<div class="ez-note">
-<span class="ez-note__title">Nicht veröffentlicht</span>
-
-`private: true`, `main` zeigt auf `./src/index.ts`. Im Workspace:
-
-```json
-{
-  "dependencies": { "@einsatzzeichen/react": "workspace:*" },
-  "peerDependencies": { "react": ">=18" }
-}
+```bash
+npm install @einsatzzeichen/react @einsatzzeichen/core
 ```
 
-</div>
-
-## Hauptexporte
-
-| Export | Was es tut |
-|---|---|
-| `Einsatzzeichen({ drawing, size, theme, idPrefix, minStrokeWidthPx, className, style })` | die Komponente; gibt ein `<svg>`-Element zurück |
-| `useEinsatzzeichenSvg(drawing, options)` | der Hook: liefert das SVG von `core` als String |
-| `splitSvgMarkup(svg)` | zerlegt Markup in Wurzelattribute und Inhalt |
-| `svgAttributeToReactProp(name)` | Attributnamen zu React-Props (`stroke-width` → `strokeWidth`) |
-
-`idPrefix` ist nicht optional gedacht, wenn mehrere Zeichen im selben Dokument stehen: die
-erzeugten Element-IDs müssen eindeutig bleiben.
-
-`minStrokeWidthPx` macht die Striche kleiner Zeichen kräftiger: Bei 16 oder 24 Pixeln Breite sind
-die feinen Striche der Vorlage schmaler als ein Bildpunkt und wirken blassgrau. Mit dem Wert werden
-sie mindestens so breit gezeichnet; die Zeichendaten bleiben unverändert. Die Prop ist
-standardmäßig aus, verlangt `size` (sonst `RangeError` aus `core`) und gilt ebenso für
-`useEinsatzzeichenSvg`. Empfohlen ist `RASTER_MIN_STROKE_WIDTH_PX` (1 px) aus `core`; Hintergrund
-auf der [Seite zu `core`](/docs/pakete/core/#kräftigere-striche-in-kleinen-bildern).
-
-```tsx
-import { RASTER_MIN_STROKE_WIDTH_PX } from '@einsatzzeichen/core';
-
-<Einsatzzeichen drawing={drawing} size={24} minStrokeWidthPx={RASTER_MIN_STROKE_WIDTH_PX} />;
-```
+`react` ab Version 18 ist Peer-Abhängigkeit.
 
 ## Beispiel
 
 ```tsx
-import { drawSymbol } from '@einsatzzeichen/core/exact';
+import type { Sign } from '@einsatzzeichen/core';
 import { Einsatzzeichen } from '@einsatzzeichen/react';
-import type { SymbolSpec } from '@einsatzzeichen/schema';
 
-// E.1.1 „Bergungsgruppe" des THW
-const spec: SymbolSpec = {
+// E.1.1 Bergungsgruppe des THW
+const bergungsgruppe: Sign = {
   kind: 'formation',
-  whiteInnerContour: true,
   organization: 'thw',
-  strength: 'gruppe',
-  labels: { center: 'B', bottomRight: 'THW' },
+  head: 'gruppe',
+  text: { center: 'B', bottomRight: 'THW' },
+  exact: { whiteInnerContour: true },
 };
-const drawing = drawSymbol(spec, { title: 'Bergungsgruppe' });
 
 export function Bergungsgruppe() {
-  return <Einsatzzeichen drawing={drawing} size={64} idPrefix="ez-e-1-1" />;
+  return <Einsatzzeichen sign={bergungsgruppe} size={64} idPrefix="ez-bergungsgruppe" />;
 }
 ```
+
+Statt `sign` (eine Beschreibung, gezeichnet mit `draw`) kannst du `drawing` übergeben, etwa aus
+`drawSymbol()` in `core/exact`. Eins von beiden ist Pflicht.
+
+## Exporte
+
+| Export | Was es tut |
+|---|---|
+| `Einsatzzeichen` | die Komponente. Props: `sign` oder `drawing`, dazu `size`, `idPrefix`, `theme`, `minStrokeWidthPx`, `className`, `style` |
+| `useEinsatzzeichenSvg(drawing, options)` | Hook: das SVG als String, memoisiert über die einzelnen Optionen |
+| `useSignDrawing(input)` | Hook: Zeichnung aus `Drawing` oder Beschreibung; eine Beschreibung wird über ihren Inhalt memoisiert |
+| `splitSvgMarkup(svg)` | zerlegt Markup in Wurzelattribute und Inhalt |
+| `svgAttributeToReactProp(name)` | SVG-Attribut zu React-Prop (`stroke-width` → `strokeWidth`) |
+
+Die Optionen sind die von [`renderSvg`](/docs/pakete/core/#ausgabe).
+
+## Fallstricke
+
+- Stehen mehrere Zeichen auf einer Seite, gib jedem ein eigenes `idPrefix`. Sonst kollidieren die
+  Element-IDs.
+- Für kleine Zeichen (16 oder 24 px) setz `minStrokeWidthPx={RASTER_MIN_STROKE_WIDTH_PX}` aus
+  `core`, sonst wirken die Striche blassgrau. Das verlangt `size`, ohne gibt es `RangeError`.
+  Mehr dazu bei [core](/docs/pakete/core/#kräftigere-striche-in-kleinen-bildern).
+- Eine Beschreibung, die bei jedem Render neu entsteht, aber gleich bleibt, zeichnet nicht neu.
+  Eine `drawing` wird dagegen über ihre Identität verglichen: halte sie stabil, etwa mit `useMemo`.

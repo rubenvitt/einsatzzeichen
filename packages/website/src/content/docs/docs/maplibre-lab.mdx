@@ -1,22 +1,16 @@
 ---
-title: Karte
-description: Jedes Zeichen des Katalogs auf einer echten Landkarte ausprobieren — Größe, Bildschärfe, Farbprofil und Zoomstufe zum Durchprobieren.
+title: Auf eine Karte legen
+description: Ein Zeichen auf eine echte Landkarte legen und prüfen, ob es in eurer Größe lesbar bleibt.
 ---
 
 import { RENDER_THEMES } from '@einsatzzeichen/core';
 import MapLibreLab from '../../../components/islands/MapLibreLab.tsx';
 import { loadSnapshot } from '../../../lib/snapshot.js';
+import { OPENFREEMAP_ATTRIBUTION, SIZE_MAX, SIZE_MIN, SIZE_STEP } from '../../../lib/maplibre-lab.js';
 
 export const snapshot = loadSnapshot();
-// Der Snapshot bleibt hier — für den Fließtext, zur Bauzeit, in Node. Was er über die Zeichen
-// weiß, geht seit LFH-500 nicht mehr als Prop an die Insel: die holt es selbst aus
-// `/catalog-snapshot.json`. `labSymbols()` läuft deshalb jetzt im Browser (in `MapLibreLab.tsx`)
-// statt hier. Der Kommentar steht bewusst *unter* dem ersten `export`: ein MDX-ESM-Block muss
-// mit `import` oder `export` beginnen — führt ihn ein `//`, endet der Block, und die Zeilen
-// darunter werden als Fließtext gelesen (die Themenliste scheitert dann an ihrem ersten `:`).
-// Der Vorlagenstand trägt im Katalog eine Kennung (`bbk-babz-2025`). Im Anwendertext steht sein
-// Titel: die Kennung sagt einer Leserin nichts, und die Quelle führt ihren Namen selbst mit.
-export const baselineSource = snapshot.sources.find((source) => source.id === snapshot.baseline);
+// Die Insel holt die Zeichnungen selbst aus `/catalog-snapshot.json` (LFH-500). Dieser Kommentar
+// steht unter dem ersten `export`: ein MDX-ESM-Block muss mit `import` oder `export` beginnen.
 export const themes = [
   { id: 'reference', label: 'Referenz', theme: RENDER_THEMES.reference },
   { id: 'accessible-light', label: 'Kontraststark hell', theme: RENDER_THEMES['accessible-light'] },
@@ -24,121 +18,52 @@ export const themes = [
   { id: 'dark', label: 'Dunkle Fläche', theme: RENDER_THEMES.dark },
 ];
 
-Hier liegt eine echte Landkarte, und du kannst jedes der {snapshot.symbols.length} Zeichen darauflegen. Das
-ist der schnellste Weg, um zu sehen, ob ein Zeichen in der Größe, die ihr verwenden wollt, auf
-einer Lagekarte noch lesbar ist — und wie es auf verschiedenen Zoomstufen wirkt.
+Hier legst du jedes der {snapshot.symbols.length} Zeichen auf eine echte Landkarte. So siehst du
+schnell, ob es in eurer Größe auf einer Lagekarte noch lesbar ist. Gespeichert oder hochgeladen
+wird nichts. Die fünf Punkte um Bonn sind Platzhalter und bedeuten nichts.
 
-Stell die Größe, das Farbprofil und die Zoomstufe ein und schau nach. Es wird nichts gespeichert
-und nichts hochgeladen; die Karte ist ein Probierfeld, kein Lagekartenwerkzeug. Die fünf Punkte
-liegen um Bonn und bedeuten nichts — sie sind Platzhalter, keine Lage.
+1. Wähle unter **Zeichen** das Zeichen aus. Mit **Zeichen suchen** wird die Liste kürzer. Von der
+   Seite eines Zeichens kommst du über **Auf der Karte ansehen** direkt mit diesem Zeichen hierher.
+2. Stell die **Größe** ein, von {SIZE_MIN} bis {SIZE_MAX} Pixel in Schritten von {SIZE_STEP}. Das
+   ist die Größe am Bildschirm, nicht auf Papier.
+3. Wähle das **Farbprofil**:
+   - *Referenz*: die Farben der Vorlage.
+   - *Kontraststark hell*: kräftigere Farben für schwierige Bildschirme.
+   - *Druck monochrom*: Grautöne für den Schwarz-Weiß-Druck.
+   - *Dunkle Fläche*: für dunkle Karten, jedes Zeichen bekommt einen weißen Rand.
+4. Prüf das Zeichen mit den Knöpfen unter **Zoom** auf allen Stufen. Was im Straßenzug gut
+   aussieht, kann in der Übersicht der Region zum Fleck werden.
 
-Schritt für Schritt, mit jedem Bedienfeld einzeln erklärt, steht das unter
-[Ein Zeichen auf eine Karte legen](/docs/anleitungen/karte/).
-
-{/* Ohne `symbols`: die Insel holt die Zeichnungen selbst (LFH-500). `themes` ist eine Prop, weil
-    `RENDER_THEMES` bis 1.5 aus dem Katalogpaket kam, dessen Index im Browser `node:url` ins Bündel
-    zog (Spec §5.2). Seit LFH-570 liegt es in `@einsatzzeichen/core`, das browsertauglich ist; die
-    Prop bleibt trotzdem billig — drei kleine Objekte, die im HTML nichts kosten. */}
+Unter **Darstellung** gibt es zwei Wege, das Zeichen auf die Karte zu bringen. Für das Auge sehen
+sie fast gleich aus. Wenn du nur schauen willst, lass die Voreinstellung stehen. **Bildschärfe**
+brauchst du nur, um zu prüfen, ob das Zeichen auf einem hochauflösenden Bildschirm scharf bleibt.
+Die Größe ändert sich dabei nicht.
 
 <MapLibreLab client:visible themes={themes} basemap="openfreemap" />
 
-Zur Auswahl stehen alle {snapshot.symbols.length} Zeichen des Katalogs, gezeichnet nach der Vorlage, die
-dieses Projekt führt: {baselineSource === undefined ? snapshot.baseline : baselineSource.title}.
-Was das für ihre Verbindlichkeit heißt, steht auf [Grundlage](/docs/grundlage/). Kommst du von der
-Seite eines Zeichens über **Auf der Karte ansehen**, steht es schon im Auswahlfeld. Führt ein
-alter Link auf ein Zeichen, das es nicht mehr gibt, sagt die Karte das, statt stillschweigend ein
-anderes zu zeigen.
+## Kräftigere Striche bei kleinen Zeichen
 
-<div class="ez-note">
-<span class="ez-note__title">Woher der Kartenuntergrund kommt</span>
+Die Zeichen haben sehr feine Striche, so wie in der Vorlage. Auf der Karte ist ein Zeichen oft nur
+wenige Pixel groß. Dann ist ein Strich dünner als ein Pixel und erscheint nur noch blassgrau. Bei
+„Von der Karte selbst gezeichnet“ werden solche Striche deshalb auf ein Pixel verstärkt. Ab etwa
+64 Pixel Größe ist das nicht mehr nötig. Heruntergeladene Dateien und der Druck bleiben so fein wie
+die Vorlage.
 
-Die Karte selbst stammt von OpenFreeMap, die Daten darin von OpenStreetMap. Der Dienst verlangt
-keine Anmeldung, keinen Schlüssel und kein Konto und erlaubt auch die kommerzielle Nutzung;
-verpflichtend ist allein die Namensnennung „OpenFreeMap © OpenMapTiles Data from OpenStreetMap“,
-die unten rechts in der Karte steht. Ist der Dienst nicht erreichbar oder blockiert ein Netz den
-Zugriff, sagt die Seite das mit dem Grund und zeigt das Zeichen trotzdem — auf neutralem
-Hintergrund statt auf der Karte.
+## Wenn die Karte leer bleibt
 
-</div>
+Der Kartenuntergrund kommt von OpenFreeMap, die Daten von OpenStreetMap. Unten rechts in der Karte
+steht dazu „{OPENFREEMAP_ATTRIBUTION}“. Ist der Dienst nicht erreichbar, sagt die Seite das und
+zeigt das Zeichen auf neutralem Grund.
 
-<div class="ez-note">
-<span class="ez-note__title">Was diese Karte nicht kann</span>
+Die Karte fasst dicht liegende Zeichen nicht zu Gruppen zusammen und läuft nicht ohne Internet.
 
-Sie fasst dicht beieinanderliegende Zeichen nicht zu Gruppen zusammen, und sie funktioniert nicht
-ohne Internet. Beides ist nicht gebaut, und beides wird hier auch nicht vorgetäuscht — statt einer
-Schaltfläche, die nichts tut, steht hier dieser Satz.
-
-</div>
-
-<div class="ez-note">
-<span class="ez-note__title">Technisch geprüft ist nicht fachlich geprüft</span>
-
-Dass ein Zeichen hier sauber auf der Karte steht, sagt nur, dass die Darstellung funktioniert. Was
-an einem Zeichen geprüft wurde, steht auf seiner Seite. Und der Stand der Vorlage selbst (AFKzV,
-57. Sitzung, 13./14.03.2025: vorläufige Anwendung aufgehoben, Verbreitung ausgesetzt) steht auf
-der Seite [Grundlage](/docs/grundlage/).
-
-</div>
+Wie verlässlich ein Zeichen ist, steht auf seiner Seite und unter
+[Wie verlässlich sind die Zeichen?](/docs/grundlage/)
 
 ## Für Entwicklerinnen und Entwickler
 
-Ein taktisches Zeichen auf einer Karte ist zweierlei: ein SVG im DOM, das man anklicken und mit
-CSS anfassen kann, oder ein Bild im Kartenstil, das MapLibre selbst zeichnet und beim Zoomen und
-Drehen mitführt. Die Auswahl **Darstellung** zeigt beides mit demselben Zeichen auf derselben
-Karte, damit der Unterschied sichtbar wird und nicht behauptet werden muss.
-
-**Marker.** `renderSvg()` erzeugt das Markup, das Markup wird zum Inhalt eines `<div>`, und
-`new maplibregl.Marker({ element })` hängt dieses `<div>` an eine Koordinate. Das Zeichen bleibt
-ein DOM-Element: Vektorschärfe in jeder Zoomstufe, Ereignisse und Tooltips ohne Umweg. Dafür
-kostet jeder Marker ein DOM-Element — bei ein paar hundert Zeichen wird das Scrollen zäh.
-
-**Symbol Layer.** `addSymbolImage(map, id, drawing, { size, pixelRatio, theme })` aus
-`@einsatzzeichen/maplibre` rastert die Zeichnung und meldet sie über `map.addImage()` im
-Kartenstil an; eine `symbol`-Ebene zeigt sie über `icon-image` an jedem Punkt einer Quelle. Das
-Zeichnen übernimmt dann MapLibre, auch bei vielen tausend Punkten. Dafür ist das Bild ein Raster:
-Größe, Pixel Ratio und Farbprofil stehen beim Anlegen fest, und eine andere Einstellung ist ein
-anderes Bild unter einer anderen ID.
-
-Im Raster zeichnet `addSymbolImage()` jeden Strich standardmäßig mindestens 1 Gerätepixel breit;
-sonst wären die 0,5-mm-Striche der Vorlage in kleinen Symbolen nur eine blassgraue Spur. Die
-Zeichendaten bleiben dabei unverändert. Unter 64 Gerätepixeln Breite wirkt die Symbolebene deshalb
-etwas kräftiger als der Marker, der als SVG ohne Untergrenze gezeichnet wird.
-`minStrokeWidthPx: null` schaltet die Untergrenze ab, Einzelheiten auf der
-[Paketseite maplibre](/docs/pakete/maplibre/#kräftigere-striche-in-kleinen-symbolen).
-
-```ts
-import { addSymbolImage } from '@einsatzzeichen/maplibre';
-
-addSymbolImage(map, 'ez:base.formation:64:2:reference', drawing, {
-  size: 64,
-  pixelRatio: 2,
-});
-map.addLayer({
-  id: 'einsatzzeichen',
-  type: 'symbol',
-  source: 'lage',
-  layout: { 'icon-image': 'ez:base.formation:64:2:reference', 'icon-overlap': 'always' },
-});
-```
-
-`size × pixelRatio` muss eine ganze Zahl ergeben — der Bildpuffer kennt keine halben Pixel.
-MapLibre rechnet über `pixelRatio` auf die CSS-Größe zurück; deshalb erscheint ein Zeichen bei
-Pixel Ratio 1, 2 und 3 gleich groß, nur schärfer. Wenn die Größe zwischen Marker und Symbolebene
-auseinanderläuft, ist die Rechnung falsch, nicht die Karte.
-
-Ein `?symbol=<slug>` in der Adresse wählt das Zeichen vor; so verlinkt jede Zeichenseite mit „Auf
-der Karte ansehen“ hierher. Gelesen wird der Parameter erst nach der Hydration, damit das
-serverseitig gerenderte Markup mit dem ersten Client-Render übereinstimmt. Die Zeichnungen kommen
-aus dem Katalog-Snapshot (`@einsatzzeichen/core` {snapshot.coreVersion}), nicht aus dem
-Katalog-Index.
-
-Der Kartenstil ist `https://tiles.openfreemap.org/styles/positron`, ohne Schlüssel; im Repository
-liegt kein Zugangsdatum, weil keines gebraucht wird. Wer ohne fremden Dienst arbeiten will, setzt
-`basemap="none"`: dann zeigt die Karte nur eine Hintergrundfläche und lädt nichts nach.
-
-**Clustering** kann MapLibre (`cluster: true` an der GeoJSON-Quelle); diese Seite tut es nicht,
-weil ein Cluster ein eigenes Zeichen bräuchte — welches Zeichen für zehn verschiedene Einheiten
-steht, ist eine fachliche Frage und keine, die sich in der Website beantworten lässt.
-**Offline-Sprites** wären der Weg für Karten ohne Netz; sie zu erzeugen ist Arbeit im Paket
-`@einsatzzeichen/maplibre` (Rasterung, Atlas, `sprite.json`), nicht Arbeit der Website. Diese Seite
-baut deshalb einzelne Bilder zur Laufzeit, statt ein Sprite vorzutäuschen.
+Die beiden Darstellungen sind die zwei Wege von MapLibre GL: ein `Marker` mit dem SVG als
+HTML-Element oder ein Rasterbild im Kartenstil für eine `symbol`-Ebene. Den zweiten Weg nimmt dir
+`addSymbolImage()` aus `@einsatzzeichen/maplibre` ab, samt Mindeststrichbreite
+(`minStrokeWidthPx`). `?symbol=<slug>` in der Adresse wählt ein Zeichen vor. Einzelheiten stehen
+auf der [Paketseite maplibre](/docs/pakete/maplibre/).
