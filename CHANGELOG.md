@@ -1,3 +1,30 @@
+## [8.7.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.6.0...v8.7.0) (2026-12-31)
+
+### Web-API
+
+- **Kostenlose Web-API für Einsatzzeichen als SVG:** Über `/v1/render.svg?sign=…` lassen sich Zeichen direkt als Bild abrufen, zum Beispiel per `<img>`-Tag. Theme und Größe sind einstellbar. Ungültige Anfragen werden mit den Statuscodes 400 und 414 abgelehnt. Antwort-Header geben Auskunft über die Darstellungstreue (Fidelity).
+- **Zeichenschrift im SVG eingebettet:** Beschriftungen werden auch innerhalb von `<img>` korrekt dargestellt.
+- **Token erforderlich:** Der Abruf von Bildern setzt ein kostenloses Token voraus. Pro Konto sind 1.000 Bilder pro Tag möglich. Bei fehlendem oder ungültigem Token, nicht erlaubter Website oder erreichtem Tageslimit antwortet die API mit 401, 403 oder 429 und einer verständlichen deutschen Meldung.
+- **Katalog als statisches JSON:** Der Zeichenkatalog steht unter `/api/v1/catalog.json` bereit, jedes einzelne Zeichen unter `/api/v1/signs/<slug>.json`. Die Dateien werden statisch erzeugt und per CORS für den Abruf aus dem Browser freigegeben.
+
+### Konto & Datenschutz
+
+- **Registrierung nur mit Passkey:** Es sind weder Name noch E-Mail-Adresse nötig.
+- **Kontoverwaltung:** Zur Verfügung stehen ein einmaliger Wiederherstellungscode, ein zweiter Passkey, die Erneuerung des Tokens, die Festlegung erlaubter Websites und das Löschen des Kontos.
+- **Datensparsam gespeichert:** Gespeichert werden nur der öffentliche Passkey-Schlüssel, SHA-256-Hashes von Token und Wiederherstellungscode sowie der Tageszähler. Challenges und Sitzungen sind signierte Marken und werden nicht gespeichert.
+- **Automatische Bereinigung:** Konten, die 180 Tage lang nicht genutzt wurden, werden täglich gelöscht.
+- **Missbrauchsschutz:** Bei der Registrierung greifen Turnstile und ein Limit pro IP-Adresse.
+
+### Website
+
+- **Kontoseite** unter `/api/account/` zum Registrieren, Anmelden und Verwalten des Tokens.
+- **Neue Anleitung** unter `/docs/anleitungen/web-api/`.
+
+### Pakete
+
+- **Neues Paket `@einsatzzeichen/api`:** Es enthält den Cloudflare Worker hinter der Web-API. Das Paket ist privat und wird nicht auf npm veröffentlicht.
+- Die bestehenden npm-Pakete (`core`, `conformance`, `react`, `web-component`, `maplibre`, `qgis`, `cli`) haben in diesem Release keine Änderungen.
+
 ## [8.6.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.5.0...v8.6.0) (2026-12-31)
 
 ### Core
