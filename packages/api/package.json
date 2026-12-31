@@ -5,8 +5,8 @@
   "type": "module",
   "description": "Web-API als Cloudflare Worker: jedes Zeichen als SVG unter einer Adresse (nicht publiziert)",
   "scripts": {
-    "dev": "pnpm dlx wrangler dev",
-    "deploy": "pnpm dlx wrangler deploy"
+    "dev": "pnpm dlx wrangler@4 dev",
+    "deploy": "pnpm dlx wrangler@4 deploy"
   },
   "dependencies": {
     "@einsatzzeichen/core": "workspace:*",

@@ -10,6 +10,9 @@ import Account from '../../../components/islands/Account.tsx';
 
 const apiOrigin = import.meta.env.PUBLIC_EZ_API_ORIGIN ?? '';
 const turnstileSiteKey = import.meta.env.PUBLIC_EZ_TURNSTILE_SITE_KEY ?? '';
+// Ein Passkey gilt nur für eine Domain. Die Seite läuft auch unter Zweitadressen; dort geht es
+// zur Hauptadresse, damit jeder Passkey bei derselben landet.
+const canonicalOrigin = apiOrigin ? (Astro.site?.origin ?? '') : '';
 ---
 
 <BaseLayout
@@ -17,6 +20,11 @@ const turnstileSiteKey = import.meta.env.PUBLIC_EZ_TURNSTILE_SITE_KEY ?? '';
   description="Kostenloser Token für die Web-API: anmelden nur mit Passkey, ohne Name und ohne E-Mail."
   active="docs"
 >
+  <script is:inline define:vars={{ canonicalOrigin }}>
+    if (canonicalOrigin && location.origin !== canonicalOrigin && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+      location.replace(canonicalOrigin + location.pathname + location.search + location.hash);
+    }
+  </script>
   <div class="ez-shell ez-account-page">
     <header class="ez-account-page__head">
       <span class="ez-eyebrow">Web-API</span>

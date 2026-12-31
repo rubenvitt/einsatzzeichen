@@ -1,8 +1,8 @@
 # @einsatzzeichen/api
 
-Die Web-API als Cloudflare Worker (ESZ-176, nicht veröffentlicht): `GET /v1/render.svg` zeichnet
-jedes Zeichen aus dem Baukasten als SVG, mit einem kostenlosen Token. Unter `/v1/account/` liegt das
-Konto, das nur einen Passkey kennt. Die Kontoseite selbst ist `/api/account/` auf der Website, die
+Die Web-API als Cloudflare Worker (ESZ-176), unter `https://einsatzzeichen-api.dev7320.workers.dev`:
+`GET /v1/render.svg` zeichnet jedes Zeichen aus dem Baukasten als SVG, mit einem kostenlosen Token.
+Unter `/v1/account/` liegt das Konto, das nur einen Passkey kennt. Die Kontoseite selbst ist `/api/account/` auf der Website, die
 Doku `/docs/anleitungen/web-api/`.
 
 Der Katalog (`/api/v1/catalog.json`, `/zeichen/<slug>.svg|png`) gehört nicht hierher: Er ist eine
@@ -10,33 +10,34 @@ Sammlung statischer Dateien der Website und braucht keinen Token.
 
 ## Kosten und Grenzen
 
-Alles im Gratis-Tarif eines **eigenen** Cloudflare-Kontos, damit ein volles Tageskontingent nur die
-API trifft:
+Alles im Gratis-Tarif von Rubens Cloudflare-Hauptkonto (Entscheidung 31.12.2026). Die API teilt
+sich das Tageskontingent mit den anderen Workern dort; wird es knapp, zieht sie in ein eigenes
+Konto um.
 
-- Workers Free: 100.000 Aufrufe am Tag, 10 ms Rechenzeit je Aufruf. Auch abgelehnte Aufrufe zählen.
+- Workers Free: 100.000 Aufrufe am Tag je Konto, 10 ms Rechenzeit je Aufruf. Auch abgelehnte
+  Aufrufe zählen.
 - D1 Free: je Bild eine Zeile lesen, eine schreiben (100.000 Schreibvorgänge am Tag).
 - Turnstile beim Registrieren, Rate-Limit-Bindung (drei Versuche je IP und Minute, nur im Speicher).
 - Ein Cron am Tag löscht Konten, die 180 Tage nicht genutzt wurden.
 
-## Einrichten (nur nach Rubens Go)
+## Betrieb
 
-```bash
-cd packages/api
-pnpm dlx wrangler login                       # im eigenen API-Konto
-pnpm dlx wrangler d1 create einsatzzeichen-api # Kennung in wrangler.jsonc eintragen
-pnpm dlx wrangler d1 migrations apply einsatzzeichen-api --remote
-pnpm dlx wrangler secret put SESSION_SECRET    # langer Zufallswert, z. B. openssl rand -base64 48
-pnpm dlx wrangler secret put TURNSTILE_SECRET  # aus dem Turnstile-Widget im selben Konto
-pnpm run deploy
-```
+Eingerichtet am 31.12.2026:
 
-Danach auf der Website (Cloudflare Pages, Umgebungsvariablen des Builds):
+- **Deploy:** Workers Builds im Konto baut bei jedem Push auf `main` (Wurzel des Repos,
+  `pnpm install --frozen-lockfile`, dann `pnpm --filter @einsatzzeichen/api run deploy`).
+- **D1** `einsatzzeichen-api` (Kennung in `wrangler.jsonc`). Neue Migrationen von Hand:
+  `pnpm dlx wrangler@4 d1 migrations apply einsatzzeichen-api --remote`, vor dem Push auf `main`.
+- **Geheimnisse** am Worker: `SESSION_SECRET` (Zufallswert) und `TURNSTILE_SECRET` (Widget
+  „einsatzzeichen-api Konto“, Domain `einsatzzeichen.rubeen.dev`). Ein Deploy behält sie.
+- **Website** (Cloudflare Pages, nur Produktion): `PUBLIC_EZ_API_ORIGIN` = Adresse des Workers,
+  `PUBLIC_EZ_TURNSTILE_SITE_KEY` = öffentlicher Schlüssel des Widgets. Ohne sie (etwa in
+  Vorschauen) sagt die Kontoseite, dass die Anmeldung nicht freigeschaltet ist.
 
-- `PUBLIC_EZ_API_ORIGIN` = Adresse des Workers, z. B. `https://einsatzzeichen-api.<konto>.workers.dev`
-- `PUBLIC_EZ_TURNSTILE_SITE_KEY` = öffentlicher Schlüssel des Turnstile-Widgets (Domain der Website)
-
-Die Passkey-Domain ist die Website (`RP_ID` in `wrangler.jsonc`). Wechselt sie, gelten die
-angelegten Passkeys nicht mehr.
+Die Passkey-Domain ist die Website (`RP_ID` in `wrangler.jsonc`). Die Kontoseite leitet von den
+Zweitadressen (`einsatzzeichen.dev`, `einsatz-zeichen.rubeen.dev`) auf `einsatzzeichen.rubeen.dev`
+um. Wechselt die Hauptadresse, gelten die angelegten Passkeys nicht mehr; Token und
+Wiederherstellungscode bleiben gültig.
 
 ## Entwickeln
 

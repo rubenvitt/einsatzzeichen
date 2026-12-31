@@ -63,16 +63,14 @@ Token, den du dir auf der [Kontoseite](/api/account/) mit einem Passkey anlegst.
 
 ```bash
 curl -H "Authorization: Bearer ezk_…" \
-  "https://<API>/v1/render.svg?sign=…&theme=reference&size=128"
+  "https://einsatzzeichen-api.dev7320.workers.dev/v1/render.svg?sign=…&theme=reference&size=128"
 ```
 
 In einer Webseite steht der Token in der Adresse:
 
 ```html
-<img src="https://<API>/v1/render.svg?sign=…&key=ezk_…" alt="Gruppe der Feuerwehr" width="64">
+<img src="https://einsatzzeichen-api.dev7320.workers.dev/v1/render.svg?sign=…&key=ezk_…" alt="Gruppe der Feuerwehr" width="64">
 ```
-
-`<API>` ist die Adresse der API. Sie steht hier, sobald die API freigeschaltet ist.
 
 | Angabe | Bedeutung |
 |---|---|
