@@ -1,0 +1,179 @@
+---
+/**
+ * Ein Katalogzeichen als Maßzeichnung: Millimeterraster, Bemaßung und die Namen seiner Teile
+ * (Startseite, ESZ-179).
+ *
+ * Eine Einheit dieser SVG ist ein Millimeter, wie in `drawing` selbst. Jede Zahl wird aus der
+ * Geometrie des Zeichens gerechnet, keine steht hier von Hand. Passt das Zeichen nicht zu dem, was
+ * die Zeichnung bemaßt (rechteckiger Grundkörper, darüber mindestens zwei Punkte), bricht der Build ab.
+ */
+import { renderSvg } from '@einsatzzeichen/core';
+import type { SymbolSummary } from '../lib/snapshot';
+
+interface Callout {
+  /** Punkt im Zeichen, auf den die Linie zeigt, in Millimetern. */
+  x: number;
+  y: number;
+  text: string;
+  /** Meint die Linie eine Fläche statt eines Strichs, endet sie in einem Punkt. */
+  area?: boolean;
+}
+
+interface Props {
+  symbol: SymbolSummary;
+  /** Name der dargestellten Einheit, zeilenweise. Darunter stehen Fundstelle und Katalogtitel. */
+  name: string[];
+  callouts: Callout[];
+}
+
+const { symbol, name, callouts } = Astro.props;
+const { drawing } = symbol;
+
+const body = drawing.children.find((node) => node.type === 'rect' && node.role === 'body');
+const heads = drawing.children.filter((node) => node.type === 'circle' && node.role === 'head');
+const left = heads[0];
+const right = heads.at(-1);
+if (body?.type !== 'rect' || left?.type !== 'circle' || right?.type !== 'circle' || heads.length < 2) {
+  throw new Error(
+    `Maßzeichnung: „${symbol.title}“ (${symbol.slug}) hat keinen rechteckigen Grundkörper mit ` +
+      'mindestens zwei Punkten. In src/pages/index.astro ein anderes Zeichen wählen oder die Bemaßung anpassen.',
+  );
+}
+
+const mm = (value: number) => `${value.toLocaleString('de-DE', { maximumFractionDigits: 1 })} mm`;
+
+const edge = { left: body.x, right: body.x + body.width, top: body.y, bottom: body.y + body.height };
+const middle = { x: (edge.left + edge.right) / 2, y: (edge.top + edge.bottom) / 2 };
+const dots = { y: left.cy - 3.9, x1: Math.min(left.cx, right.cx), x2: Math.max(left.cx, right.cx) };
+const base = edge.bottom + 3.2;
+const side = edge.left - 3.2;
+const textX = edge.right + 3.2;
+const nameY = (line: number) => base - 0.4 - (name.length - 1 - line) * 2.7;
+const place = [symbol.sourceId?.split(':').at(-1), symbol.title].filter(Boolean).join(' ');
+
+const view = { x: -6, y: -4, width: 64, height: 37 };
+const art = renderSvg(drawing, { size: drawing.viewBox.width, idPrefix: 'ez-mass' });
+const tick = (x: number, y: number) => `M${x - 0.5} ${y + 0.5}l1 -1`;
+---
+
+<a class="ez-mass" href={`/zeichen/${symbol.slug}/`} aria-label={`${name.join(' ')}: zur Seite des Zeichens ${place}`}>
+  <svg viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`} aria-hidden="true">
+    <defs>
+      <pattern id="ez-mass-1" width="1" height="1" patternUnits="userSpaceOnUse">
+        <path class="ez-mass__grid" d="M0 0H1M0 0V1"></path>
+      </pattern>
+      <pattern id="ez-mass-5" width="5" height="5" x={edge.left} y={edge.top} patternUnits="userSpaceOnUse">
+        <path class="ez-mass__grid ez-mass__grid--5" d="M0 0H5M0 0V5"></path>
+      </pattern>
+    </defs>
+    <rect {...view} fill="url(#ez-mass-1)"></rect>
+    <rect {...view} fill="url(#ez-mass-5)"></rect>
+
+    <Fragment set:html={art} />
+
+    <g class="ez-mass__lines">
+      <path d={`M${dots.x1} ${dots.y}H${dots.x2}${tick(dots.x1, dots.y)}${tick(dots.x2, dots.y)}`}></path>
+      <path d={`M${dots.x1} ${left.cy - 2.1}V${dots.y - 0.8}M${dots.x2} ${left.cy - 2.1}V${dots.y - 0.8}`}></path>
+      <path d={`M${edge.left} ${base}H${edge.right}${tick(edge.left, base)}${tick(edge.right, base)}`}></path>
+      <path d={`M${edge.left} ${edge.bottom + 1}V${base + 0.8}M${edge.right} ${edge.bottom + 1}V${base + 0.8}`}></path>
+      <path d={`M${side} ${edge.top}V${edge.bottom}${tick(side, edge.top)}${tick(side, edge.bottom)}`}></path>
+      <path d={`M${edge.left - 1} ${edge.top}H${side - 0.8}M${edge.left - 1} ${edge.bottom}H${side - 0.8}`}></path>
+      {
+        callouts.map((callout) => (
+          <>
+            <path d={`M${callout.x} ${callout.y}H${textX - 0.7}`} />
+            {callout.area === true && (
+              <circle class="ez-mass__dot" cx={callout.x} cy={callout.y} r="0.45" />
+            )}
+          </>
+        ))
+      }
+    </g>
+
+    <g class="ez-mass__dims">
+      <text x={(dots.x1 + dots.x2) / 2} y={dots.y - 0.9}>{mm(dots.x2 - dots.x1)}</text>
+      <text x={middle.x} y={base + 2.4}>{mm(body.width)}</text>
+      <text transform={`translate(${side - 0.9} ${middle.y}) rotate(-90)`}>{mm(body.height)}</text>
+    </g>
+
+    <g class="ez-mass__names">
+      {callouts.map((callout) => <text x={textX} y={callout.y + 0.65}>{callout.text}</text>)}
+      {name.map((line, index) => <text class="ez-mass__title" x={textX} y={nameY(index)}>{line}</text>)}
+      <text x={textX} y={base + 2.4}>{place}</text>
+    </g>
+  </svg>
+</a>
+
+<style>
+  .ez-mass {
+    display: block;
+    background: #ffffff;
+    border-radius: 2px;
+  }
+
+  .ez-mass:focus-visible {
+    outline: 3px solid var(--ez-band-ink);
+    outline-offset: 3px;
+  }
+
+  .ez-mass > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Das Blatt ist in beiden Farbmodi weiß, seine Tinte also auch in beiden dieselbe. */
+  .ez-mass__grid {
+    fill: none;
+    stroke: #8f1f63;
+    stroke-opacity: 0.13;
+    stroke-width: 0.06;
+  }
+
+  .ez-mass__grid--5 {
+    stroke-opacity: 0.26;
+    stroke-width: 0.09;
+  }
+
+  .ez-mass__lines {
+    fill: none;
+    stroke: #8f1f63;
+    stroke-width: 0.14;
+  }
+
+  .ez-mass__dot {
+    fill: #8f1f63;
+    stroke: none;
+  }
+
+  .ez-mass text {
+    font-family: var(--ez-font-ui);
+    font-size: 1.85px;
+    font-weight: 500;
+  }
+
+  .ez-mass__dims {
+    fill: #8f1f63;
+    text-anchor: middle;
+  }
+
+  .ez-mass__names {
+    fill: #1a171b;
+  }
+
+  .ez-mass .ez-mass__title {
+    font-size: 2.3px;
+    font-weight: 700;
+  }
+
+  /* Am Handy ist das Blatt halb so breit, die Schrift schrumpfte sonst unter zehn Pixel. */
+  @media (max-width: 40rem) {
+    .ez-mass text {
+      font-size: 2.25px;
+    }
+
+    .ez-mass .ez-mass__title {
+      font-size: 2.6px;
+    }
+  }
+</style>

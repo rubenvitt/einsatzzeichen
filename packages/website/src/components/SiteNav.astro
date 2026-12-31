@@ -1,0 +1,20 @@
+---
+/** Die Hauptnavigation, in beiden Köpfen dieselbe. Stile: `.ez-site-nav` in `theme.css`. */
+import { NAV, type NavId } from '../lib/navigation';
+
+interface Props {
+  active?: NavId | undefined;
+}
+
+const { active } = Astro.props;
+---
+
+<nav aria-label="Hauptnavigation" class="ez-site-nav">
+  {
+    NAV.map((entry) => (
+      <a href={entry.href} aria-current={active === entry.id ? 'page' : undefined} class="ez-site-nav__link">
+        {entry.label}
+      </a>
+    ))
+  }
+</nav>

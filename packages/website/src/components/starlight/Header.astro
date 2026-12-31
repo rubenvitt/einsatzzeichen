@@ -1,0 +1,51 @@
+---
+/**
+ * Override von Starlights `Header`: dieselbe Wortmarke und dieselbe Navigation wie auf Startseite
+ * und Baukasten, dazu Suche und Farbmodus der Dokumentation (ESZ-179). Unter 50 rem zeigt Starlight
+ * statt der rechten Gruppe den Menüknopf; die Navigation steht dann in `MobileMenuFooter.astro`.
+ */
+import Search from '@astrojs/starlight/components/Search.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import SiteNav from '../SiteNav.astro';
+import Wordmark from '../Wordmark.astro';
+import { activeNav } from '../../lib/navigation';
+---
+
+<div class="ez-docs-header">
+  <Wordmark />
+  <div class="ez-docs-header__search print:hidden"><Search /></div>
+  <div class="ez-docs-header__right sl-hidden md:sl-flex print:hidden">
+    <SiteNav active={activeNav(Astro.url.pathname)} />
+    <ThemeSelect />
+  </div>
+</div>
+
+<style>
+  .ez-docs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sl-nav-gap);
+    height: 100%;
+  }
+
+  .ez-docs-header__search {
+    display: flex;
+  }
+
+  .ez-docs-header__right {
+    align-items: center;
+    gap: var(--ez-space-6);
+  }
+
+  @media (min-width: 50rem) {
+    /* Die Suche beginnt dort, wo die Inhaltsspalte beginnt: rechts neben der Seitenleiste. */
+    .ez-docs-header {
+      display: grid;
+      grid-template-columns:
+        minmax(max-content, calc(var(--sl-content-inline-start, 0rem) - var(--sl-nav-pad-x) - var(--ez-space-6)))
+        minmax(0, 1fr) auto;
+      gap: var(--ez-space-6);
+    }
+  }
+</style>

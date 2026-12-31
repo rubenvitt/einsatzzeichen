@@ -1,0 +1,16 @@
+---
+/** Am Handy trägt Starlights Menü die Hauptnavigation, weil sie im Kopf keinen Platz hat (ESZ-179). */
+import Default from '@astrojs/starlight/components/MobileMenuFooter.astro';
+import SiteNav from '../SiteNav.astro';
+import { activeNav } from '../../lib/navigation';
+---
+
+<div class="ez-menu-nav"><SiteNav active={activeNav(Astro.url.pathname)} /></div>
+<Default />
+
+<style>
+  .ez-menu-nav {
+    padding-block: var(--ez-space-4);
+    border-block-start: 1px solid var(--ez-line);
+  }
+</style>

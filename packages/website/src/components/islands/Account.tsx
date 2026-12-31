@@ -179,7 +179,7 @@ export default function Account({ apiOrigin, turnstileSiteKey }: Props) {
             nach Name oder E-Mail.
           </p>
           <div ref={turnstile.box} className="ez-account__turnstile" />
-          <button type="button" className="ez-action" disabled={busy || turnstile.token === ''} onClick={() => void register()}>
+          <button type="button" className="ez-action ez-action--primary" disabled={busy || turnstile.token === ''} onClick={() => void register()}>
             <strong>Passkey anlegen</strong>
             <span>Token kostenlos</span>
           </button>

@@ -481,7 +481,7 @@ function SearchSection({ symbols, templates, query, onQuery, onLoad, onRandom, o
       {query.trim() === '' ? (
         <>
           {mine.available === true && mine.list.length > 0 ? <MySignsRow list={mine.list} onOpen={onOpenSaved} /> : null}
-          <div className="ez-builder__row">
+          <div className="ez-builder__row ez-builder__row--quick">
             <p className="ez-builder__row-label">Häufig gebraucht</p>
             <TemplateRow
               label="Häufig gebraucht"
@@ -1946,7 +1946,7 @@ function PreviewPanel({ outcome, sign, fileBase, saveActions, saveHint }: Previe
       <div className="ez-builder__panel-actions">
         <button
           type="button"
-          className="ez-action ez-builder__panel-action"
+          className="ez-action ez-action--primary ez-builder__panel-action"
           disabled={drawing === null}
           onClick={() => {
             if (drawing !== null) downloadSvg(drawing);
@@ -2180,7 +2180,7 @@ function StepNav({ steps, current, onStep }: { steps: readonly BuilderStep[]; cu
         </button>
       )}
       {next === undefined ? null : (
-        <button type="button" className="ez-action ez-steps__next" onClick={() => onStep(current + 1)}>
+        <button type="button" className="ez-action ez-action--primary ez-steps__next" onClick={() => onStep(current + 1)}>
           <strong>Weiter</strong>
           <span>{next.label}</span>
         </button>
@@ -2526,7 +2526,7 @@ function GateStyle() {
     <style>{`
       .ez-builder-gate__loading {
         margin-block: var(--ez-space-6);
-        font-family: var(--ez-font-mono);
+        font-family: var(--ez-font-ui);
         font-size: var(--sl-text-sm);
         color: var(--sl-color-gray-2);
       }
@@ -2607,10 +2607,8 @@ const BUILDER_CSS = `
 }
 .ez-builder__row-label {
   margin: 0;
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--sl-color-gray-3);
 }
 .ez-builder__my-list {
@@ -2690,9 +2688,9 @@ const BUILDER_CSS = `
   align-content: start;
   gap: var(--ez-space-1);
   padding: var(--ez-space-2) var(--ez-space-1);
-  border: 1px solid var(--ez-line);
+  border: 1px solid transparent;
   border-radius: var(--ez-radius);
-  background: transparent;
+  background: var(--ez-tint);
   color: var(--sl-color-white);
   font: inherit;
   font-size: var(--sl-text-xs);
@@ -2709,6 +2707,21 @@ const BUILDER_CSS = `
   max-width: 100%;
   overflow-wrap: anywhere;
   hyphens: auto;
+}
+/* Acht Vorlagen: vier je Reihe, das Zeichen neben dem Namen, damit keine allein übrig bleibt. */
+@media (min-width: 60rem) {
+  .ez-builder__row--quick .ez-builder__templates {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ez-builder__row--quick .ez-builder__template {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: var(--ez-space-2);
+    padding: var(--ez-space-2);
+    font-size: var(--sl-text-sm);
+    text-align: start;
+  }
 }
 .ez-builder__browser > summary {
   cursor: pointer;
@@ -2750,7 +2763,6 @@ const BUILDER_CSS = `
   border: 1px solid var(--ez-line);
   border-radius: var(--ez-radius);
   background: var(--ez-line);
-  overflow: hidden;
 }
 .ez-steps__list > li {
   margin: 0;
@@ -2789,7 +2801,7 @@ const BUILDER_CSS = `
   block-size: 1.5rem;
   border: 1px solid var(--ez-line);
   border-radius: 50%;
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
 }
 .ez-steps__step--set .ez-steps__number {
@@ -2830,10 +2842,8 @@ const BUILDER_CSS = `
   padding: 0;
   border: 0;
   background: none;
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--sl-color-gray-3);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -2859,8 +2869,6 @@ const BUILDER_CSS = `
 }
 .ez-steps__next {
   margin-inline-start: auto;
-  border-color: var(--sl-color-accent);
-  background: var(--sl-color-accent-low);
   text-align: end;
 }
 .ez-builder__code {
@@ -2930,10 +2938,8 @@ const BUILDER_CSS = `
   border-block-end: 0;
 }
 .ez-recap dt {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--sl-color-gray-3);
 }
 .ez-recap dd {
@@ -3035,10 +3041,8 @@ const BUILDER_CSS = `
   min-width: 0;
 }
 .ez-builder__field-label {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--sl-color-gray-3);
 }
 .ez-builder__field-hint {
@@ -3061,9 +3065,9 @@ const BUILDER_CSS = `
   font: inherit;
   font-size: var(--sl-text-sm);
   padding: var(--ez-space-2) var(--ez-space-3);
-  border: 1px solid var(--sl-color-hairline);
+  border: 1px solid var(--ez-line-strong);
   border-radius: var(--ez-radius);
-  background: transparent;
+  background: var(--ez-surface);
   color: var(--sl-color-white);
   min-width: 0;
 }
@@ -3091,6 +3095,7 @@ const BUILDER_CSS = `
   font-size: var(--sl-text-base);
   padding: var(--ez-space-3);
   min-height: 3rem;
+  border: 2px solid var(--sl-color-white);
 }
 .ez-builder__matches {
   list-style: none;
@@ -3265,9 +3270,8 @@ const BUILDER_CSS = `
   background: transparent;
 }
 .ez-builder__missing {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
-  letter-spacing: 0.04em;
   padding: 0 0.4em;
   border: 1px dashed var(--sl-color-gray-3);
   border-radius: var(--ez-radius);
@@ -3277,10 +3281,8 @@ const BUILDER_CSS = `
 .ez-builder__details > summary,
 .ez-builder__more {
   cursor: pointer;
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--sl-color-gray-3);
 }
 .ez-builder__more {
@@ -3371,10 +3373,8 @@ const BUILDER_CSS = `
 .ez-builder__expert > summary {
   cursor: pointer;
   padding: var(--ez-space-3) var(--ez-space-4);
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-sm);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--sl-color-white);
 }
 .ez-builder__expert-body {
@@ -3411,9 +3411,8 @@ const BUILDER_CSS = `
   margin-inline-start: auto;
 }
 .ez-builder__fidelity {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
-  letter-spacing: 0.04em;
   padding: 0.2em 0.6em;
   border-radius: var(--ez-radius);
   border: 1px solid currentColor;
@@ -3449,12 +3448,10 @@ const BUILDER_CSS = `
   gap: var(--ez-space-1);
 }
 .ez-builder__toggle-button {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   padding: 0.35em 0.7em;
-  border: 1px solid var(--sl-color-hairline);
+  border: 1px solid var(--ez-line);
   border-radius: var(--ez-radius);
   background: transparent;
   color: var(--sl-color-gray-2);
@@ -3498,7 +3495,7 @@ const BUILDER_CSS = `
   padding: var(--ez-space-3);
 }
 .ez-builder__size {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
   font-variant-numeric: tabular-nums;
   color: currentColor;
@@ -3513,8 +3510,6 @@ const BUILDER_CSS = `
 /* .ez-action ist in theme.css für Verweise gebaut; als Knopf braucht es die Grundwerte. */
 .ez-builder button.ez-action {
   font: inherit;
-  background: transparent;
-  color: var(--sl-color-white);
   cursor: pointer;
   text-align: start;
 }
@@ -3524,7 +3519,7 @@ const BUILDER_CSS = `
 }
 .ez-builder__panel-note {
   margin: 0;
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
   color: var(--sl-color-gray-3);
 }
@@ -3534,7 +3529,7 @@ const BUILDER_CSS = `
   padding-inline-start: var(--ez-space-2);
 }
 .ez-builder__issue-message {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
   color: var(--sl-color-gray-2);
   margin-block: var(--ez-space-2) var(--ez-space-1);
@@ -3573,12 +3568,10 @@ const BUILDER_CSS = `
   margin-block-end: var(--ez-space-2);
 }
 .ez-builder__tab {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   padding: 0.35em 0.7em;
-  border: 1px solid var(--sl-color-hairline);
+  border: 1px solid var(--ez-line);
   border-radius: var(--ez-radius);
   background: transparent;
   color: var(--sl-color-gray-2);
@@ -3594,7 +3587,7 @@ const BUILDER_CSS = `
   gap: var(--ez-space-3);
 }
 .ez-builder__copy-note {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
   color: var(--sl-color-gray-3);
 }

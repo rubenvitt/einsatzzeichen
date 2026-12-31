@@ -76,10 +76,8 @@ const SHELL_STYLES = `
           padding: var(--ez-space-4);
           border: 1px dashed var(--sl-color-gray-4);
           border-radius: var(--ez-radius);
-          font-family: var(--ez-font-mono);
+          font-family: var(--ez-font-ui);
           font-size: var(--sl-text-2xs);
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
           color: var(--sl-color-gray-3);
           text-align: center;
         }
@@ -666,10 +664,8 @@ function LabStage({ symbols, themes, basemap = 'openfreemap' }: LabStageProps) {
           flex: 1 1 15rem;
         }
         .ez-lab__field-label {
-          font-family: var(--ez-font-mono);
+          font-family: var(--ez-font-ui);
           font-size: var(--sl-text-2xs);
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
           color: var(--sl-color-gray-3);
         }
         .ez-lab__field input[type='search'],
@@ -677,9 +673,9 @@ function LabStage({ symbols, themes, basemap = 'openfreemap' }: LabStageProps) {
           font: inherit;
           font-size: var(--sl-text-sm);
           padding: var(--ez-space-2) var(--ez-space-3);
-          border: 1px solid var(--sl-color-hairline);
+          border: 1px solid var(--ez-line-strong);
           border-radius: var(--ez-radius);
-          background: transparent;
+          background: var(--ez-surface);
           color: var(--sl-color-white);
         }
         .ez-lab__field input:focus-visible,
@@ -705,7 +701,7 @@ function LabStage({ symbols, themes, basemap = 'openfreemap' }: LabStageProps) {
         .ez-lab button.ez-action {
           padding: var(--ez-space-2) var(--ez-space-3);
           font: inherit;
-          font-family: var(--ez-font-mono);
+          font-family: var(--ez-font-ui);
           font-variant-numeric: tabular-nums;
           background: transparent;
           cursor: pointer;
@@ -713,7 +709,7 @@ function LabStage({ symbols, themes, basemap = 'openfreemap' }: LabStageProps) {
         .ez-lab button.ez-action[disabled] {
           cursor: not-allowed;
           color: var(--sl-color-gray-3);
-          border-color: var(--sl-color-hairline);
+          border-color: var(--ez-line);
         }
         .ez-lab__stage {
           display: grid;
@@ -732,7 +728,7 @@ function LabStage({ symbols, themes, basemap = 'openfreemap' }: LabStageProps) {
         .ez-lab__map {
           position: absolute;
           inset: 0;
-          border: 1px solid var(--sl-color-hairline);
+          border: 1px solid var(--ez-line);
           border-radius: var(--ez-radius);
           overflow: hidden;
         }
@@ -765,10 +761,8 @@ function LabStage({ symbols, themes, basemap = 'openfreemap' }: LabStageProps) {
           font-size: var(--sl-text-xs);
         }
         .ez-lab__meta dt {
-          font-family: var(--ez-font-mono);
+          font-family: var(--ez-font-ui);
           font-size: var(--sl-text-2xs);
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
           color: var(--sl-color-gray-3);
         }
         .ez-lab__meta dd {
@@ -782,10 +776,8 @@ function LabStage({ symbols, themes, basemap = 'openfreemap' }: LabStageProps) {
         }
         .ez-lab__dev summary {
           cursor: pointer;
-          font-family: var(--ez-font-mono);
+          font-family: var(--ez-font-ui);
           font-size: var(--sl-text-2xs);
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
         }
         .ez-lab__dev p {
           margin: var(--ez-space-2) 0 0;

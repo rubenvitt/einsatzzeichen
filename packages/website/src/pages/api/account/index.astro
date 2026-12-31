@@ -50,13 +50,16 @@ const canonicalOrigin = apiOrigin ? (Astro.site?.origin ?? '') : '';
 <style is:global>
   .ez-account-page {
     padding-block: var(--ez-space-8) var(--ez-space-12);
+  }
+  .ez-account-page > *,
+  .ez-account-page > astro-island > * {
     max-width: 72ch;
+    box-sizing: border-box;
   }
   .ez-account-page__head h1 {
     margin: 0 0 var(--ez-space-3);
-    font-size: clamp(var(--sl-text-3xl), calc(1rem + 2.4vw), var(--sl-text-4xl));
-    line-height: 1.1;
-    letter-spacing: -0.025em;
+    font-size: var(--sl-text-h1);
+    line-height: 1.15;
     color: var(--sl-color-white);
   }
   .ez-account-page__head p,
@@ -94,8 +97,6 @@ const canonicalOrigin = apiOrigin ? (Astro.site?.origin ?? '') : '';
   }
   .ez-account button.ez-action {
     font: inherit;
-    background: transparent;
-    color: var(--sl-color-white);
     cursor: pointer;
     text-align: start;
   }
@@ -125,22 +126,26 @@ const canonicalOrigin = apiOrigin ? (Astro.site?.origin ?? '') : '';
     color: var(--sl-color-white);
   }
   .ez-account__label {
-    font-family: var(--ez-font-mono);
+    font-family: var(--ez-font-ui);
     font-size: var(--sl-text-2xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--sl-color-gray-3);
   }
   .ez-account__note {
-    margin: 0;
-    font-family: var(--ez-font-mono);
+    margin: var(--ez-space-2) 0 0;
+    font-family: var(--ez-font-ui);
     font-size: var(--sl-text-2xs);
     color: var(--sl-color-gray-3);
   }
   .ez-account__note--error {
-    color: var(--sl-color-white);
+    margin-block: var(--ez-space-6);
+    padding: var(--ez-space-3) var(--ez-space-4);
     border-inline-start: 3px solid var(--sl-color-accent);
-    padding-inline-start: var(--ez-space-2);
+    border-radius: 0 var(--ez-radius) var(--ez-radius) 0;
+    background: var(--ez-tint);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    line-height: 1.55;
+    color: var(--sl-color-white);
   }
   .ez-account__facts {
     display: grid;
@@ -149,10 +154,8 @@ const canonicalOrigin = apiOrigin ? (Astro.site?.origin ?? '') : '';
     margin: 0;
   }
   .ez-account__facts dt {
-    font-family: var(--ez-font-mono);
+    font-family: var(--ez-font-ui);
     font-size: var(--sl-text-2xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--sl-color-gray-3);
     padding-block-start: 0.2rem;
   }
@@ -170,7 +173,7 @@ const canonicalOrigin = apiOrigin ? (Astro.site?.origin ?? '') : '';
     font-family: var(--ez-font-mono);
     font-size: var(--sl-text-sm);
     padding: var(--ez-space-2);
-    border: 1px solid var(--ez-line);
+    border: 1px solid var(--ez-line-strong);
     border-radius: var(--ez-radius);
     background: var(--ez-surface);
     color: var(--sl-color-white);
