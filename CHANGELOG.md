@@ -1,3 +1,17 @@
+## [8.8.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.7.0...v8.8.0) (2026-12-31)
+
+### Website
+
+- **Neues Erscheinungsbild „Werkblatt“ auf allen Seiten:** Startseite, Builder, Dokumentation und Konto-Seite haben jetzt eine gemeinsame pflaumenfarbene Kopfzeile mit identischer Navigation.
+- **Neue Startseite:** Sie beginnt mit einer bemaßten Zeichnung eines echten Einsatzzeichens.
+- **Überarbeitete Typografie und Bedienelemente:** Überschriften und Bedienelemente verwenden die Einsatzzeichen Sans. Monospace-Schrift bleibt Code und IDs vorbehalten. Primäre Schaltflächen sind ausgefüllt, Formularfelder haben sichtbare Rahmen.
+- **Korrekturen für Smartphones:** Die abgeschnittene Schrittleiste und die überlaufenden Suchfilter werden jetzt korrekt dargestellt.
+
+### Web-API und Konto
+
+- **Web-API ist live:** Die Dokumentation nennt jetzt die tatsächliche Worker-Adresse.
+- **Weiterleitung auf die Hauptdomain:** Wer die Konto-Seite über eine der zusätzlichen Domains öffnet, wird zur Hauptdomain weitergeleitet. Ein Passkey gehört genau zu einer Domain.
+
 ## [8.7.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.6.0...v8.7.0) (2026-12-31)
 
 ### Web-API
