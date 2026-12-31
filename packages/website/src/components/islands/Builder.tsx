@@ -129,7 +129,9 @@ const SPEC_PARAM = 'spec';
 /** Entprellung des URL-Schreibens; Safari wirft bei zu vielen `replaceState` in kurzer Zeit. */
 const URL_WRITE_DELAY_MS = 250;
 const CLEAN_PATH = '/builder/';
-const PNG_SIZE = 512;
+/** PNG-Größen zur Wahl (ESZ-173); die erste ist die Vorgabe. */
+const PNG_SIZES = [512, 1024, 2048] as const;
+type PngSize = (typeof PNG_SIZES)[number];
 const CATALOG_MATCH_LIMIT = 12;
 /** So viele Fachaufgaben stehen ohne „alle zeigen“ als Kachel da. */
 const TASK_LIMIT = 24;
@@ -1131,15 +1133,17 @@ interface CopyButtonProps {
   /** Als Funktion, wenn der Text erst im Browser entsteht (etwa aus `window.location`). */
   text: string | (() => string);
   label: string;
+  disabled?: boolean;
 }
 
-function CopyButton({ text, label }: CopyButtonProps) {
+function CopyButton({ text, label, disabled = false }: CopyButtonProps) {
   const [note, setNote] = useState<string | null>(null);
   return (
     <span className="ez-builder__copy">
       <button
         type="button"
         className="ez-action ez-builder__copy-button"
+        disabled={disabled}
         onClick={() => {
           // `navigator.clipboard` fehlt in unsicheren Kontexten ganz und lehnt sonst ohne Recht ab;
           // beide Wege enden sichtbar am Knopf.
@@ -1276,6 +1280,9 @@ interface PreviewPanelProps {
 function PreviewPanel({ outcome, sign, fileBase }: PreviewPanelProps) {
   const [background, setBackground] = useState<PreviewBackground>('light');
   const [note, setNote] = useState<ActionNote | null>(null);
+  const [pngSize, setPngSize] = useState<PngSize>(PNG_SIZES[0]);
+  const [pngWhite, setPngWhite] = useState(false);
+  const pngId = useId();
 
   const fail = (error: unknown) => setNote({ tone: 'error', text: error instanceof Error ? error.message : String(error) });
 
@@ -1291,23 +1298,30 @@ function PreviewPanel({ outcome, sign, fileBase }: PreviewPanelProps) {
 
   function downloadPng(drawing: Drawing) {
     try {
-      const svg = renderSvg(drawing, { size: PNG_SIZE, idPrefix: 'ez-download-png' });
+      const size = pngSize;
+      const white = pngWhite;
+      const svg = renderSvg(drawing, { size, idPrefix: 'ez-download-png' });
       const image = new Image();
       image.onload = () => {
         try {
           const canvas = document.createElement('canvas');
-          canvas.width = image.naturalWidth > 0 ? image.naturalWidth : PNG_SIZE;
-          canvas.height = image.naturalHeight > 0 ? image.naturalHeight : PNG_SIZE;
+          canvas.width = image.naturalWidth > 0 ? image.naturalWidth : size;
+          canvas.height = image.naturalHeight > 0 ? image.naturalHeight : size;
           const context = canvas.getContext('2d');
           if (context === null) throw new Error('Der Browser gab keinen Canvas-Kontext her.');
-          context.drawImage(image, 0, 0);
+          if (white) {
+            // Für Programme, die Transparenz schwarz zeigen oder in Dokumenten grau hinterlegen.
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
           canvas.toBlob((blob) => {
             if (blob === null) {
               fail(new Error('Der Browser hat aus der Zeichnung kein PNG erzeugt (toBlob).'));
               return;
             }
             downloadBlob(blob, `${fileBase}.png`);
-            setNote({ tone: 'ok', text: `${fileBase}.png gespeichert (${PNG_SIZE} px)` });
+            setNote({ tone: 'ok', text: `${fileBase}.png gespeichert (${size} px${white ? ', weißer Grund' : ''})` });
           }, 'image/png');
         } catch (error) {
           fail(error);
@@ -1393,7 +1407,32 @@ function PreviewPanel({ outcome, sign, fileBase }: PreviewPanelProps) {
         >
           <strong>PNG</strong>
         </button>
+        <CopyButton
+          label="SVG kopieren"
+          disabled={drawing === null}
+          text={() => (drawing === null ? '' : renderSvg(drawing, { idPrefix: 'ez-copy' }))}
+        />
         <CopyButton label="Link kopieren" text={() => `${window.location.origin}${CLEAN_PATH}?${SPEC_PARAM}=${encodeSign(sign)}`} />
+      </div>
+      <div className="ez-builder__png-options" role="group" aria-label="PNG">
+        <label className="ez-builder__png-size" htmlFor={`${pngId}-size`}>
+          <span className="ez-builder__field-label">PNG-Größe</span>
+          <select
+            id={`${pngId}-size`}
+            value={pngSize}
+            onChange={(event) => setPngSize((PNG_SIZES.find((size) => String(size) === event.target.value) ?? PNG_SIZES[0]) as PngSize)}
+          >
+            {PNG_SIZES.map((size) => (
+              <option key={size} value={size}>
+                {size} px
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="ez-builder__png-white">
+          <input type="checkbox" checked={pngWhite} onChange={(event) => setPngWhite(event.target.checked)} />
+          <span>Weißer Grund</span>
+        </label>
       </div>
       {note === null ? null : (
         <p
@@ -2056,6 +2095,26 @@ const BUILDER_CSS = `
 }
 .ez-builder__code[open] > summary {
   margin-block-end: var(--ez-space-3);
+}
+.ez-builder__png-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ez-space-3) var(--ez-space-4);
+}
+.ez-builder__png-size {
+  display: grid;
+  gap: var(--ez-space-1);
+}
+.ez-builder__png-white input {
+  accent-color: var(--sl-color-accent);
+}
+.ez-builder__png-white {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ez-space-2);
+  font-size: var(--sl-text-sm);
+  cursor: pointer;
 }
 .ez-recap {
   margin: 0;

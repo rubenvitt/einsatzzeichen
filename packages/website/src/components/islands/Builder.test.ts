@@ -618,3 +618,22 @@ describe('Geführter Ablauf (ESZ-170)', () => {
     expect(visibleSteps(again)).toHaveLength(7);
   });
 });
+
+describe('Ausgabe (ESZ-173)', () => {
+  it('bietet PNG in drei Größen, weißen Grund und kopiert das SVG', async () => {
+    const container = await mountBuilder();
+    const panel = container.querySelector('[aria-label="Vorschau und Mitnahme"]') as HTMLElement;
+    const size = panel.querySelector('.ez-builder__png-size select') as unknown as HTMLSelectElement;
+    expect([...size.querySelectorAll('option')].map((option) => option.textContent)).toEqual(['512 px', '1024 px', '2048 px']);
+    expect(size.value).toBe('512');
+    expect(panel.querySelector('.ez-builder__png-white input[type="checkbox"]')).not.toBeNull();
+
+    let copied = '';
+    const clipboard = { writeText: (value: string) => ((copied = value), Promise.resolve()) };
+    Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
+    actionButton(panel, 'SVG kopieren').click();
+    await settle(2);
+    expect(copied).toMatch(/^<svg[\s>]/);
+    expect(panel.textContent).toContain('kopiert');
+  });
+});
