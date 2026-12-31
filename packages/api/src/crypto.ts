@@ -29,8 +29,13 @@ export function randomBytes(length: number): Uint8Array<ArrayBuffer> {
 /** Ohne 0/O und 1/I, damit sich die Kennung vorlesen und abschreiben lässt. */
 const HANDLE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+/**
+ * Genau 32 Zeichen: Die oberen fünf Bit eines Bytes wählen gleich verteilt eines davon, ohne
+ * Rest und damit ohne Schieflage.
+ */
 export function randomHandle(): string {
-  return [...randomBytes(4)].map((byte) => HANDLE_ALPHABET[byte % HANDLE_ALPHABET.length]).join('');
+  if (HANDLE_ALPHABET.length !== 32) throw new Error('HANDLE_ALPHABET braucht genau 32 Zeichen.');
+  return [...randomBytes(4)].map((byte) => HANDLE_ALPHABET[byte >>> 3]).join('');
 }
 
 export const TOKEN_PREFIX = 'ezk_';
