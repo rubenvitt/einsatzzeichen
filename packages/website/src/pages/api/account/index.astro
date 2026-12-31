@@ -1,0 +1,198 @@
+---
+/**
+ * Kontoseite der Web-API (ESZ-176, Route `/api/account/`): Passkey anlegen, Token holen. Die
+ * Adresse des Workers und der öffentliche Turnstile-Schlüssel kommen beim Bauen aus der Umgebung
+ * (`PUBLIC_EZ_API_ORIGIN`, `PUBLIC_EZ_TURNSTILE_SITE_KEY`); fehlen sie, sagt die Seite, dass die
+ * Anmeldung noch nicht freigeschaltet ist.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Account from '../../../components/islands/Account.tsx';
+
+const apiOrigin = import.meta.env.PUBLIC_EZ_API_ORIGIN ?? '';
+const turnstileSiteKey = import.meta.env.PUBLIC_EZ_TURNSTILE_SITE_KEY ?? '';
+---
+
+<BaseLayout
+  title="Token für die Web-API – Einsatzzeichen"
+  description="Kostenloser Token für die Web-API: anmelden nur mit Passkey, ohne Name und ohne E-Mail."
+  active="docs"
+>
+  <div class="ez-shell ez-account-page">
+    <header class="ez-account-page__head">
+      <span class="ez-eyebrow">Web-API</span>
+      <h1>Dein Token</h1>
+      <p>
+        Mit dem Token zeichnet die API jedes Zeichen aus dem Baukasten als SVG, 1.000 Bilder am Tag,
+        kostenlos. Für den Katalog brauchst du keinen. <a href="/docs/anleitungen/web-api/">So geht's</a>
+      </p>
+    </header>
+    <Account client:load apiOrigin={apiOrigin} turnstileSiteKey={turnstileSiteKey} />
+    <aside class="ez-account-page__privacy">
+      <h2>Was wir speichern</h2>
+      <p>
+        Den öffentlichen Teil deines Passkeys, eine Prüfsumme von Token und Wiederherstellungscode und
+        wie viele Bilder du heute abgerufen hast. Keinen Namen, keine E-Mail, keine IP-Adresse und
+        nicht, welche Zeichen du abrufst. Nach 180 Tagen ohne Abruf und ohne Anmeldung löschen wir das
+        Konto. Vorwarnen können wir dich nicht, weil wir keine Adresse von dir haben.
+      </p>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .ez-account-page {
+    padding-block: var(--ez-space-8) var(--ez-space-12);
+    max-width: 72ch;
+  }
+  .ez-account-page__head h1 {
+    margin: 0 0 var(--ez-space-3);
+    font-size: clamp(var(--sl-text-3xl), calc(1rem + 2.4vw), var(--sl-text-4xl));
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--sl-color-white);
+  }
+  .ez-account-page__head p,
+  .ez-account-page__privacy p,
+  .ez-account__block p {
+    margin: 0;
+    line-height: 1.65;
+    color: var(--sl-color-gray-2);
+    text-wrap: pretty;
+  }
+  .ez-account-page a {
+    color: var(--sl-color-text-accent);
+  }
+  .ez-account-page h2 {
+    margin: 0;
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-white);
+  }
+  .ez-account {
+    display: grid;
+    gap: var(--ez-space-6);
+    margin-block: var(--ez-space-8);
+  }
+  .ez-account__block {
+    display: grid;
+    gap: var(--ez-space-3);
+    justify-items: start;
+    padding-block-start: var(--ez-space-6);
+    border-block-start: 1px solid var(--ez-line);
+  }
+  .ez-account__block--secrets {
+    padding: var(--ez-space-4);
+    border: 1px solid var(--sl-color-accent);
+    border-radius: var(--ez-radius);
+  }
+  .ez-account button.ez-action {
+    font: inherit;
+    background: transparent;
+    color: var(--sl-color-white);
+    cursor: pointer;
+    text-align: start;
+  }
+  .ez-account button.ez-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .ez-account__danger {
+    border-color: var(--sl-color-accent);
+  }
+  .ez-account__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ez-space-2);
+  }
+  .ez-account__secret {
+    display: grid;
+    gap: var(--ez-space-2);
+    justify-items: start;
+    width: 100%;
+  }
+  .ez-account__secret code,
+  .ez-account__facts code {
+    font-family: var(--ez-font-mono);
+    font-size: var(--sl-text-sm);
+    overflow-wrap: anywhere;
+    color: var(--sl-color-white);
+  }
+  .ez-account__label {
+    font-family: var(--ez-font-mono);
+    font-size: var(--sl-text-2xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+  .ez-account__note {
+    margin: 0;
+    font-family: var(--ez-font-mono);
+    font-size: var(--sl-text-2xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ez-account__note--error {
+    color: var(--sl-color-white);
+    border-inline-start: 3px solid var(--sl-color-accent);
+    padding-inline-start: var(--ez-space-2);
+  }
+  .ez-account__facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--ez-space-2) var(--ez-space-4);
+    margin: 0;
+  }
+  .ez-account__facts dt {
+    font-family: var(--ez-font-mono);
+    font-size: var(--sl-text-2xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+    padding-block-start: 0.2rem;
+  }
+  .ez-account__facts dd {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+  }
+  .ez-account__field {
+    display: grid;
+    gap: var(--ez-space-1);
+    width: 100%;
+  }
+  .ez-account__field input,
+  .ez-account__field textarea {
+    font-family: var(--ez-font-mono);
+    font-size: var(--sl-text-sm);
+    padding: var(--ez-space-2);
+    border: 1px solid var(--ez-line);
+    border-radius: var(--ez-radius);
+    background: var(--ez-surface);
+    color: var(--sl-color-white);
+    width: 100%;
+    max-width: 40rem;
+  }
+  .ez-account__recover {
+    display: grid;
+    gap: var(--ez-space-3);
+    width: 100%;
+  }
+  .ez-account__recover > summary {
+    cursor: pointer;
+    color: var(--sl-color-gray-2);
+  }
+  .ez-account__recover[open] {
+    display: grid;
+  }
+  .ez-account__turnstile:empty {
+    display: none;
+  }
+  .ez-account-page__privacy {
+    display: grid;
+    gap: var(--ez-space-3);
+    padding-block-start: var(--ez-space-6);
+    border-block-start: 1px solid var(--ez-line);
+  }
+  @media (max-width: 40rem) {
+    .ez-account__facts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

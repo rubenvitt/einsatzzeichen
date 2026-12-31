@@ -121,6 +121,7 @@ export default defineConfig({
           items: [
             { label: 'Quickstart', link: '/docs/quickstart/' },
             { label: 'In eigene Software einbauen', link: '/docs/anleitungen/software/' },
+            { label: 'Web-API', link: '/docs/anleitungen/web-api/' },
             { label: 'Prüfstand im Detail', link: '/docs/coverage/' },
             { label: 'Belege', link: '/docs/belege/' },
             { label: 'Pakete', items: [{ autogenerate: { directory: 'docs/pakete' } }] },

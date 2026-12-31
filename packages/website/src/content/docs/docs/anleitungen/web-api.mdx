@@ -1,0 +1,127 @@
+---
+title: Web-API
+description: Zeichen per Adresse holen, ohne Paket. Katalog als JSON, jedes eigene Zeichen als SVG, kostenlos mit Token.
+---
+
+Die Web-API ist für alle, die Zeichen in eine eigene Anwendung holen wollen, ohne ein npm-Paket
+einzubauen: ein Einsatzleitprogramm in einer anderen Sprache, eine Tabelle mit Bildlinks, ein Wiki.
+Sie ist kostenlos.
+
+## Drei Wege, vom einfachsten an
+
+| Weg | Wofür | Token |
+|---|---|---|
+| Katalog als Dateien | die 853 Zeichen aus dem Katalog als JSON, SVG und PNG | nein |
+| Im Browser zeichnen | eigene Zeichen in einer Webseite, ohne Server | nein |
+| `render.svg` | jedes Zeichen aus dem Baukasten als SVG unter einer Adresse | ja |
+
+Wer kann, nimmt einen der ersten beiden Wege. Sie kennen keine Grenze und fallen nie aus.
+
+## Katalog als Dateien
+
+```bash
+curl https://einsatzzeichen.rubeen.dev/api/v1/catalog.json
+```
+
+Die Liste nennt je Zeichen Titel, Kapitel, Fundstelle in der Vorlage und den Prüfstand, dazu Links
+auf SVG, PNG, Zeichenseite und Baukasten. `signParam` ist die Beschreibung des Zeichens, so wie
+`render.svg` und der Baukasten sie lesen.
+
+| Adresse | Inhalt |
+|---|---|
+| `/api/v1/catalog.json` | alle Katalogzeichen |
+| `/api/v1/signs/<slug>.json` | ein Zeichen, dazu die fertige Zeichnung in Millimetern |
+| `/zeichen/<slug>.svg` | das Zeichen als SVG |
+| `/zeichen/<slug>.png` | das Zeichen als PNG, 256 px, weißer Grund |
+
+Alle Dateien sind von jeder Seite aus lesbar (CORS offen).
+
+## Im Browser zeichnen
+
+Das Paket [`web-component`](/docs/pakete/web-component/) lässt sich direkt von jsDelivr laden. Es
+zeichnet im Browser der Leserin, ohne Server und ohne Token. Die Beschreibung kopierst du aus dem
+Baukasten-Link (alles nach `?spec=`) oder nimmst `signParam` aus dem Katalog.
+
+```html
+<einsatzzeichen-symbol size="64"></einsatzzeichen-symbol>
+<script type="module">
+  import { defineEinsatzzeichenElement } from 'https://cdn.jsdelivr.net/npm/@einsatzzeichen/web-component@8/+esm';
+  import { decodeSignParam } from 'https://cdn.jsdelivr.net/npm/@einsatzzeichen/core@8/+esm';
+
+  defineEinsatzzeichenElement();
+  document.querySelector('einsatzzeichen-symbol').sign = decodeSignParam('…');
+</script>
+```
+
+Damit Kürzel an ihrem Platz sitzen, gehört die Schrift dazu. Wie, steht unter
+[In eigene Software einbauen](/docs/anleitungen/software/#worauf-du-achten-musst).
+
+## Jedes Zeichen als SVG
+
+`render.svg` zeichnet alles, was der Baukasten bauen kann. Du brauchst dafür einen kostenlosen
+Token, den du dir auf der [Kontoseite](/api/account/) mit einem Passkey anlegst.
+
+```bash
+curl -H "Authorization: Bearer ezk_…" \
+  "https://<API>/v1/render.svg?sign=…&theme=reference&size=128"
+```
+
+In einer Webseite steht der Token in der Adresse:
+
+```html
+<img src="https://<API>/v1/render.svg?sign=…&key=ezk_…" alt="Gruppe der Feuerwehr" width="64">
+```
+
+`<API>` ist die Adresse der API. Sie steht hier, sobald die API freigeschaltet ist.
+
+| Angabe | Bedeutung |
+|---|---|
+| `sign` | die Beschreibung aus dem Baukasten-Link, Pflicht. `spec` geht auch. |
+| `key` | der Token, wenn er nicht im Kopf `Authorization: Bearer …` steht |
+| `theme` | `reference` (Vorgabe), `accessible-light`, `print-monochrome` oder `dark` |
+| `size` | Breite in Pixeln, 16 bis 4096. Ohne skaliert das SVG frei. |
+| `font` | `embed` (Vorgabe): die Schrift steckt im Bild, damit Kürzel auch in `<img>` richtig sitzen. `none`: ohne, etwa 45 KB kleiner, wenn deine Seite die Schrift selbst mitbringt. |
+
+Ein Zeichen, das so nicht ganz geht, kommt trotzdem, nur vereinfacht, wie im Baukasten. Was fehlt,
+steht im Antwortkopf: `X-Einsatzzeichen-Fidelity` sagt, wie genau es ist, und
+`X-Einsatzzeichen-Omitted` nennt die weggelassenen Angaben.
+
+### Antworten
+
+| Status | Was los ist |
+|---|---|
+| `200` | das SVG |
+| `400` | die Beschreibung, `theme` oder `size` stimmt nicht; der Text sagt, was |
+| `401` | kein Token, oder er ist unbekannt oder gelöscht |
+| `403` | der Token steht in der Adresse einer Webseite, die im Konto nicht erlaubt ist |
+| `414` | die Beschreibung ist länger als 8.000 Zeichen |
+| `429` | die 1.000 Bilder für heute sind aufgebraucht; `Retry-After` sagt, wann es weitergeht |
+
+## Grenzen
+
+- **1.000 Bilder am Tag je Token.** Um Mitternacht UTC zählt es neu. `X-RateLimit-Remaining` sagt,
+  wie viele heute noch gehen. Ein Bild darf einen Tag im Browser bleiben: Wer eine Seite mit 50
+  Zeichen hundertmal am Tag öffnet, verbraucht trotzdem nur 50.
+- **Die API teilt sich ein Kontingent für alle.** Sie läuft im Gratis-Tarif von Cloudflare mit
+  100.000 Aufrufen am Tag. Ist das erreicht, antwortet sie bis Mitternacht UTC mit einem Fehler. Wer
+  sich darauf verlassen muss, nimmt den Katalog oder zeichnet im Browser.
+- **Ein Token in einer Bildadresse ist öffentlich.** Jeder kann ihn im Quelltext der Seite lesen und
+  selbst benutzen. Trag deshalb auf der Kontoseite ein, auf welchen Webseiten er stehen darf.
+  Programme auf einem Server schicken ihn im Kopf, da sieht ihn niemand.
+
+## Konto und Daten
+
+Das Konto kennt nur deinen Passkey. Gespeichert sind der öffentliche Teil des Passkeys, eine
+Prüfsumme von Token und Wiederherstellungscode und die Zahl der Bilder von heute. Kein Name, keine
+E-Mail, keine IP-Adresse, kein Protokoll, welche Zeichen du abrufst.
+
+- **Passkey verloren:** Der Token gilt weiter. Einen neuen Passkey legst du mit dem
+  Wiederherstellungscode an, den du beim Anlegen bekommst, oder mit einem zweiten Passkey, den du
+  vorher hinzugefügt hast.
+- **180 Tage ohne Nutzung:** Dann löschen wir das Konto. Jeder Abruf und jede Anmeldung schiebt die
+  Frist neu an. Vorwarnen können wir dich nicht, weil wir keine Adresse von dir haben. Das Datum steht
+  im Konto.
+- **Selbst löschen:** auf der Kontoseite, sofort und mit allem.
+
+Die Zeichen folgen der Vorlage des BBK. Für die Lage, die du damit darstellst, übernehmen wir keine
+Gewähr.
