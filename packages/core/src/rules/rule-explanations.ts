@@ -68,6 +68,7 @@ export const RULE_FIELDS: readonly RuleField[] = Object.freeze([
   'capabilities',
   'bodyMarks',
   'designation',
+  'personnel',
   'labels',
   // Die übrigen Felder der freistehenden Spec-Art (LFH-577).
   'movement',
@@ -344,6 +345,22 @@ export const RULE_EXPLANATIONS: Readonly<Record<string, RuleExplanation>> = free
       'Eine Bezeichnung darf nicht leer sein und nicht nur aus Leerzeichen bestehen. Ein leerer ' +
       'Lauf erzeugte ein Textprimitiv ohne Tinte, das jedes Gate besteht und im Bild fehlt. ' +
       'Setze einen Text oder lass `designation` ganz weg.',
+  },
+  'personnel-requires-formation': {
+    field: 'personnel',
+    title: 'Stärke als Zahlenreihe nur an Einheit oder Verband',
+    explanation:
+      'Die Vorlage (BABZ 2025, Abschnitt 5.3) gibt die Mannschaftsstärke einer taktischen ' +
+      'Einheit oder eines Verbands an, unterhalb des Zeichens. Beides zeichnet die Formation. ' +
+      'Entferne `personnel` oder wechsle auf `formation`.',
+  },
+  'personnel-foot-conflict': {
+    field: 'personnel',
+    title: 'Stärke und Bezeichnung im selben Streifen',
+    explanation:
+      'Die Stärke steht wie die Bezeichnung mittig unter dem Körper. Der Streifen trägt eine ' +
+      'Zeile: Darunter endet die 32-mm-Grundfläche. Entferne `designation` (oder die ' +
+      'Oberflächenläufe `labels.surfaceBelowLeft` und `labels.surfaceBelowRight`) oder `personnel`.',
   },
   'function-role-head-mismatch': {
     field: 'functionRole',
@@ -654,6 +671,21 @@ const COMPOSITION_TABLE: Record<string, RuleExplanation> = {
       'das die Schrift nicht führt, gibt es keinen Vorschub — die Prüfung müsste raten, und ein ' +
       'geratener Wert wäre zu klein. Die Meldung nennt jeden fehlenden Codepoint; ersetze ihn ' +
       'durch ein Zeichen, das die Schrift führt.',
+  },
+  'personnel-too-wide': {
+    field: 'personnel',
+    title: 'Stärke passt nicht in die Fußzone',
+    explanation:
+      'Die Zahlenreihe steht mittig unter dem Körper, in 4 mm Schriftgrad, und ihre Box ist so ' +
+      'breit wie der Körper. Bei sehr großen Zahlen wird sie zu lang. Zeige nur die ' +
+      'Gesamtstärke (`totalOnly`).',
+  },
+  'personnel-unknown-glyph': {
+    field: 'personnel',
+    title: 'Stärke enthält ein Zeichen ohne Vorschub',
+    explanation:
+      'Die Zahlenreihe besteht aus Ziffern und Schrägstrichen; beide führt die Katalogschrift. ' +
+      'Diese Meldung erscheint nur, wenn die Schrift ausgetauscht wurde und eines davon fehlt.',
   },
   'label-too-wide': {
     field: 'labels',

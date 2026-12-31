@@ -12,12 +12,17 @@ import {
   encodeSign,
   familyOf,
   omissionLine,
+  personnelInput,
   probeSign,
   probeTasks,
   searchChoices,
   searchTasks,
   sectionVisible,
   setCenterSize,
+  setPersonnelCount,
+  setPersonnelSingleSeparator,
+  setPersonnelTotal,
+  setPersonnelTotalOnly,
   setSingle,
   setText,
   setTopLeftLines,
@@ -130,6 +135,61 @@ describe('Text', () => {
     const lines = setTopLeftLines(DEFAULT_SIGN, 'A', 'B');
     expect(lines.text).toEqual({ topLeftLines: ['A', 'B'] });
     expect(setTopLeftLines(lines, '', '')).toEqual({ kind: 'formation' });
+  });
+});
+
+describe('Stärke (ESZ-174)', () => {
+  it('liest Zahlenfelder: leer bleibt leer, sonst ganze Zahl von 0 bis 9999', () => {
+    expect(personnelInput('')).toBeUndefined();
+    expect(personnelInput(' 8 ')).toBe(8);
+    expect(personnelInput('2.7')).toBe(2);
+    expect(personnelInput('-3')).toBe(0);
+    expect(personnelInput('123456')).toBe(9999);
+  });
+
+  it('setzt die Stellen einzeln und nimmt die Stärke zurück, wenn alles leer ist', () => {
+    const one = setPersonnelCount(DEFAULT_SIGN, 3, 8);
+    expect(one).toEqual({ kind: 'formation', personnel: { counts: [0, 0, 0, 8] } });
+    const two = setPersonnelCount(one, 2, 1);
+    expect(two.personnel).toEqual({ counts: [0, 0, 1, 8] });
+    expect(setPersonnelCount(setPersonnelCount(two, 2, undefined), 3, undefined)).toEqual({ kind: 'formation' });
+    // Eine eingetippte 0 bleibt: die Vorlage schreibt sie für unbesetzte Funktionen vor.
+    expect(setPersonnelCount(DEFAULT_SIGN, 0, 0).personnel).toEqual({ counts: [0, 0, 0, 0] });
+  });
+
+  it('überschreibt die Gesamtstärke und rechnet sie bei leerem Feld wieder aus', () => {
+    const counted = setPersonnelCount(DEFAULT_SIGN, 3, 8);
+    const own = setPersonnelTotal(counted, 11);
+    expect(own.personnel).toEqual({ counts: [0, 0, 0, 8], total: 11 });
+    expect(setPersonnelTotal(own, undefined).personnel).toEqual({ counts: [0, 0, 0, 8] });
+    expect(setPersonnelTotal(setPersonnelTotal(DEFAULT_SIGN, 40), undefined)).toEqual({ kind: 'formation' });
+  });
+
+  it('schaltet „nur Gesamtstärke“ und lässt ohne Stärke alles beim Alten', () => {
+    const counted = setPersonnelCount(DEFAULT_SIGN, 3, 8);
+    expect(setPersonnelTotalOnly(counted, true).personnel).toEqual({ counts: [0, 0, 0, 8], totalOnly: true });
+    expect(setPersonnelTotalOnly(setPersonnelTotalOnly(counted, true), false).personnel).toEqual({ counts: [0, 0, 0, 8] });
+    expect(setPersonnelTotalOnly(DEFAULT_SIGN, true)).toBe(DEFAULT_SIGN);
+  });
+
+  it('schaltet zwischen doppeltem und einfachem Schrägstrich vor der Gesamtstärke', () => {
+    const counted = setPersonnelCount(DEFAULT_SIGN, 3, 8);
+    const single = setPersonnelSingleSeparator(counted, true);
+    expect(single.personnel).toEqual({ counts: [0, 0, 0, 8], singleSeparator: true });
+    expect(setPersonnelSingleSeparator(single, false).personnel).toEqual({ counts: [0, 0, 0, 8] });
+    expect(setPersonnelSingleSeparator(DEFAULT_SIGN, true)).toBe(DEFAULT_SIGN);
+  });
+
+  it('behält die Stärke nur an der Formation', () => {
+    const counted = setPersonnelCount(DEFAULT_SIGN, 3, 8);
+    expect(changeKind(counted, 'vehicle-land')).toEqual({ kind: 'vehicle-land' });
+    expect(changeKind(counted, 'formation')).toBe(counted);
+  });
+
+  it('nennt eine weggelassene Stärke beim Namen', () => {
+    expect(omissionLine({ field: 'personnel', value: '12/30/120/1200//1362', why: 'zu breit' }).what).toBe(
+      'Stärke „12/30/120/1200//1362“',
+    );
   });
 });
 

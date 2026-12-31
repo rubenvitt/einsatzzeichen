@@ -72,7 +72,7 @@ export interface ResolvedBody {
  * Abbildung der Felder: `variant` → `bodyVariant`, `color` → `technicalFill`, `head` → je nach
  * Liste `strength`, `unitGrouping` oder `administrativeLevel`, `role` →
  * `functionRole`, `chassis` → `vehicleCategory`, Tendenzen aus `states` → `tendency`, `text` →
- * `labels` und `text.below` → `designation`, `text.centerSize: 'large'` → der vermessene große
+ * `labels` und `text.below` → `designation`, `personnel` unverändert, `text.centerSize: 'large'` → der vermessene große
  * Grad (`LARGE_CENTER_CAP_HEIGHT_MM`). `exact` liegt zuletzt darüber, `exact.labels` Zone für
  * Zone.
  *
@@ -115,6 +115,7 @@ export function resolveBody(sign: BodySign): ResolvedBody {
     if (text.centerSize === 'large') labels.centerCapHeightMm = LARGE_CENTER_CAP_HEIGHT_MM;
     if (text.below !== undefined) spec.designation = text.below;
   }
+  if (sign.personnel !== undefined) spec.personnel = sign.personnel;
 
   const exact = sign.exact ?? {};
   for (const [key, value] of Object.entries(exact)) {

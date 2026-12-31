@@ -135,6 +135,8 @@ const FIELD_TABLE = {
   // Fassung an einer Marke vermessen ist, hängt an Marke und Körperfassung zugleich.
   bodyMarkRenditions: STRUCTURED,
   designation: TEXT,
+  // Vier Zahlen und eine Gesamtstärke (ESZ-174), kein Vorrat zum Auswählen.
+  personnel: STRUCTURED,
   labels: STRUCTURED,
 } as const satisfies { readonly [K in keyof Required<SymbolSpec>]: SpecFieldDomain };
 

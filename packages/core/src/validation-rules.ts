@@ -49,6 +49,8 @@ export const VALIDATION_RULE_IDS: readonly string[] = Object.freeze([
   'in-body-ink-requires-in-body-label',
   'inset-hull-requires-center-label-only',
   'label-not-blank',
+  'personnel-foot-conflict',
+  'personnel-requires-formation',
   'plain-wheel-pair-chassis-conflict',
   'raised-gable-requires-stationary-kind',
   'state-carrier-not-allowed',

@@ -34,6 +34,7 @@ const MAPPED_SPEC_FIELDS: ReadonlySet<string> = new Set([
   'capabilities',
   'bodyMarks',
   'designation',
+  'personnel',
   'labels',
 ]);
 
@@ -141,6 +142,7 @@ function mapSpec(spec: SymbolSpec, tasksAsSign: boolean): BodySign {
     else exactLabels[zone] = value;
   }
   if (Object.keys(text).length > 0) sign.text = text as SignText;
+  if (spec.personnel !== undefined) sign.personnel = spec.personnel;
   if (Object.keys(exactLabels).length > 0) exact.labels = exactLabels;
 
   for (const [key, value] of Object.entries(spec)) {

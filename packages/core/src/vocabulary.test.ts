@@ -58,6 +58,7 @@ describe('SPEC_FIELD_VALUES', () => {
         'kind',
         'labels',
         'organization',
+        'personnel',
         'strength',
         'technicalFill',
         'vehicleCategory',

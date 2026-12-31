@@ -5,6 +5,7 @@ import type {
   AdminLevelId,
   BodyVariantId,
   CapabilityId,
+  PersonnelStrength,
   FunctionRoleId,
   OrganizationId,
   StateId,
@@ -81,6 +82,11 @@ interface BodySignFields {
   /** Zustände nach 5.8 und höchstens eine Tendenz, in einer Liste. */
   readonly states?: readonly StateId[];
   readonly text?: SignText;
+  /**
+   * Stärke als Zahlenreihe unter dem Zeichen (ESZ-174, im Bauplan `personnel`). Belegt die Fußzone
+   * wie `text.below` und schließt sich mit ihr aus.
+   */
+  readonly personnel?: PersonnelStrength;
   /** Bauplan-Ergänzung für alles, was die Beschreibung nicht ausdrückt. */
   readonly exact?: SignExact;
 }

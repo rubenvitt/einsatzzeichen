@@ -80,6 +80,15 @@ describe('Tabelle des Codemods für 7.0 (ESZ-151)', () => {
     'anchorOf',
     'baseAreaOf',
     'DrawingArea',
+    // ESZ-174: Stärke als Zahlenreihe
+    'PERSONNEL_COUNT_LABELS',
+    'PERSONNEL_MAX',
+    'personnelRun',
+    'personnelSum',
+    'personnelSumMismatch',
+    'personnelTotal',
+    'PersonnelRun',
+    'PersonnelStrength',
   ];
 
   it('die neue Wurzel hat nur einen Namen, den 6.x nicht an der Wurzel hatte: den Typ Drawing', () => {

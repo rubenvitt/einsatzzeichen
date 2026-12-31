@@ -51,6 +51,14 @@ describe('Validierungsregeln ohne Fall in validate.test.ts', () => {
     ).toContain('center-label-within-body');
   });
 
+  it('personnel-requires-formation: Stärke als Zahlenreihe am Fahrzeug', () => {
+    expect(rules({ kind: 'vehicle-land', personnel: { counts: [0, 0, 1, 5] } })).toContain('personnel-requires-formation');
+  });
+
+  it('personnel-foot-conflict: Stärke und Bezeichnung zugleich', () => {
+    expect(rules({ kind: 'formation', designation: 'A', personnel: { counts: [0, 0, 1, 8] } })).toContain('personnel-foot-conflict');
+  });
+
   it('surface-label-foot-conflict: Bezeichnung und schwarzer Oberflächenlauf zugleich', () => {
     expect(
       rules({ kind: 'vehicle-air', bodyVariant: 'raised-hull', designation: 'A', labels: { surfaceBelowRight: 'B' } }),

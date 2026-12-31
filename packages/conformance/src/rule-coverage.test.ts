@@ -116,8 +116,8 @@ describe('ruleCoverage (echter Bestand)', () => {
     // (docs/decisions/2026-10-02-ableiten-statt-messsperre.md). Am 9. Oktober 2026 auf 54: vier
     // Systematikregeln aus dem Fachreview vom 5. Oktober 2026 (LFH-1064). Am 18. Dezember 2026 auf
     // 55: `state-value-unknown` (ESZ-157). Mit 8.0 auf 54: `technical-head-mark-not-measured`
-    // fiel mit der technischen Kopfmarke (ESZ-165).
-    expect(validationRuleCoverage().total).toBe(54);
+    // fiel mit der technischen Kopfmarke (ESZ-165). Mit ESZ-174 auf 56: zwei Regeln an der Stärke.
+    expect(validationRuleCoverage().total).toBe(56);
     // Seit ESZ-110 getrennt ausgewiesen: die elf Regeln der freistehenden Zeichen (Linien, Wetter,
     // Tierzustand, Zustand, Piktogramm), die `ruleEvidenceCoverage` seit LFH-577 schon mitzählt.
     expect(validationRuleCoverage().freestanding).toBe(11);
@@ -150,7 +150,7 @@ describe('ruleEvidenceCoverage (Regelsicht)', () => {
 
   // Seit LFH-568 (21.09.2026): „Eine Regel gilt als belegt, wenn ein Testfall sie auslöst." Die
   // Zahlen wachsen mit den Katalogen und schrumpfen nur, wenn eine Lücke einen Fall bekommt.
-  it('belegt 75 von 78 Regeln durch Auslösung; drei benannte Lücken, keine stille', () => {
+  it('belegt 78 von 82 Regeln durch Auslösung; vier benannte Lücken, keine stille', () => {
     // Seit LFH-577 zählen die sechs Regeln der freistehenden Zeichen mit
     // (`FREESTANDING_RULE_CATALOG`, Fälle in `FREESTANDING_RULE_EVIDENCE`).
     // Am 2. Oktober 2026 von 91 auf 62 Regeln (Ableiten statt Messsperre,
@@ -167,20 +167,22 @@ describe('ruleEvidenceCoverage (Regelsicht)', () => {
     // Am 23. Dezember 2026 auf 79: sieben Kompositionsregeln über den Verlauf von Pfeilen und
     // Linien (ESZ-109), vier an `movement`, drei an `lines-and-boundaries`, alle belegt.
     // Mit 8.0 auf 78: `technical-head-mark-not-measured` fiel samt Dimension (ESZ-165).
+    // Mit ESZ-174 auf 82: die Stärke als Zahlenreihe bringt zwei Prüf- und zwei Kompositionsregeln
+    // an `strength`; `personnel-unknown-glyph` ist eine Lücke, denn der Lauf besteht nur aus Ziffern.
     const coverage = ruleEvidenceCoverage();
-    expect(coverage.total).toEqual({ total: 78, triggered: 75, gap: 3, untriggered: 0 });
+    expect(coverage.total).toEqual({ total: 82, triggered: 78, gap: 4, untriggered: 0 });
     expect(coverage.byPhase).toEqual({
-      spec: { total: 65, triggered: 64, gap: 1, untriggered: 0 },
-      composition: { total: 13, triggered: 11, gap: 2, untriggered: 0 },
+      spec: { total: 67, triggered: 66, gap: 1, untriggered: 0 },
+      composition: { total: 15, triggered: 12, gap: 3, untriggered: 0 },
     });
     expect(coverage.byKind).toEqual({
-      systematik: { total: 28, triggered: 28, gap: 0, untriggered: 0 },
-      engine: { total: 50, triggered: 47, gap: 3, untriggered: 0 },
+      systematik: { total: 29, triggered: 29, gap: 0, untriggered: 0 },
+      engine: { total: 53, triggered: 49, gap: 4, untriggered: 0 },
     });
     expect(coverage.byDimension.map((entry) => [entry.dimension, entry.total, entry.triggered, entry.gap])).toEqual([
       ['body-variant', 5, 5, 0],
       ['technical-fill', 2, 2, 0],
-      ['strength', 1, 1, 0],
+      ['strength', 5, 4, 1],
       ['administrative-level', 1, 1, 0],
       ['chassis', 3, 3, 0],
       ['body-marks', 1, 1, 0],
@@ -198,6 +200,7 @@ describe('ruleEvidenceCoverage (Regelsicht)', () => {
       'function-role-label-metrics-required',
       'function-role-run-too-wide',
       'function-role-run-unknown-glyph',
+      'personnel-unknown-glyph',
     ]);
   });
 });

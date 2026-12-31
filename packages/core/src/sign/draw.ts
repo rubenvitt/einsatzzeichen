@@ -12,6 +12,7 @@ import { drawFreestanding } from '../draw-freestanding.js';
 import { NotMeasuredError } from '../not-measured.js';
 import { explainRejection } from '../rules/rule-explanations.js';
 import { canonicalAnySpec } from '../spec-codec.js';
+import { personnelRun } from '../personnel.js';
 import { specKey } from '../spec-key.js';
 import { CompositionError } from '../validate.js';
 import { headGroupOf } from './labels.js';
@@ -58,7 +59,7 @@ export interface DrawOptions {
  * `simplified`. Wer kein Weglassen will, fragt vorher `check`.
  *
  * Reihenfolge (wichtig vor weniger wichtig): Art, Organisation, Farbe, Variante, Fahrwerk, Kopf,
- * Funktion, jede Fachaufgabe, jede Textzone, jeder Zustand, jedes Feld aus `exact`. Begonnen wird
+ * Funktion, jede Fachaufgabe, jede Textzone, die Stärke, jeder Zustand, jedes Feld aus `exact`. Begonnen wird
  * beim nackten Körper; jedes Teil bleibt, wenn das Zeichen mit ihm noch zeichnet. Zeichnet nicht
  * einmal der Körper, kommt der konkrete Punkt. Ein freistehendes Zeichen, das nicht zeichnet,
  * wird ebenfalls zum Punkt.
@@ -233,6 +234,10 @@ function partsOf(sign: BodySign): Part[] {
       value: Array.isArray(value) ? value.join(' / ') : (value as string),
       add: (s) => ({ ...s, text: { ...s.text, ...patch } }),
     });
+  }
+  if (sign.personnel !== undefined) {
+    const personnel = sign.personnel;
+    parts.push({ field: 'personnel', value: personnelRun(personnel).text, add: (s) => ({ ...s, personnel }) });
   }
   for (const state of sign.states ?? []) {
     parts.push({ field: 'states', value: state, add: (s) => ({ ...s, states: [...(s.states ?? []), state] }) });

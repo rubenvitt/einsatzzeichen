@@ -40,6 +40,7 @@ const SIGN_FIELD_OF_SPEC_FIELD: Readonly<Record<string, string>> = {
   capabilities: 'tasks',
   bodyMarks: 'tasks',
   designation: 'text',
+  personnel: 'personnel',
   labels: 'text',
 };
 

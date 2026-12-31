@@ -106,8 +106,8 @@ describe('RULE_CATALOG: Vollständigkeit je Eintrag', () => {
       'top-left-lines-exactly-two',
     ]);
     expect(fromWebsite).toHaveLength(17);
-    // 37 seit ESZ-157 (`state-value-unknown`).
-    expect(RULE_CATALOG.filter((rule) => rule.reasonSource === 'core')).toHaveLength(37);
+    // 37 seit ESZ-157 (`state-value-unknown`), 39 seit ESZ-174 (zwei Regeln an der Stärke).
+    expect(RULE_CATALOG.filter((rule) => rule.reasonSource === 'core')).toHaveLength(39);
   });
 
   /**
@@ -132,6 +132,8 @@ describe('RULE_CATALOG: Vollständigkeit je Eintrag', () => {
       'chassis-foot-conflict',
       'circle-top-left-anchor-within-viewbox',
       'inset-hull-requires-center-label-only',
+      'personnel-foot-conflict',
+      'personnel-requires-formation',
       'raised-gable-requires-stationary-kind',
       'state-carrier-not-allowed',
       'state-group-limit-exceeded',
@@ -165,13 +167,13 @@ describe('RULE_CATALOG gegen den Quelltext von validate.ts', () => {
     );
   });
 
-  it('bleibt bei 57 Auslösestellen für 54 Kennungen', () => {
+  it('bleibt bei 59 Auslösestellen für 56 Kennungen', () => {
     // Bis zum 2. Oktober 2026 waren es 82 Stellen für 79 Kennungen; die Messsperren sind mit dem
     // Ableiten entfallen (docs/decisions/2026-10-02-ableiten-statt-messsperre.md). Seit ESZ-157
     // eine mehr: `state-value-unknown`; seit 8.0 eine weniger: `technical-head-mark-not-measured`
-    // (ESZ-165).
-    expect(pushedIds).toHaveLength(57);
-    expect(new Set(pushedIds).size).toBe(54);
+    // (ESZ-165). Seit ESZ-174 zwei mehr an der Stärke.
+    expect(pushedIds).toHaveLength(59);
+    expect(new Set(pushedIds).size).toBe(56);
     expect(RULE_CATALOG.filter((rule) => rule.sites > 1).map((rule) => rule.id)).toEqual([
       'function-role-requires-measured-kind',
       'function-role-requires-measured-layout',
@@ -208,8 +210,9 @@ describe('COMPOSITION_RULE_CATALOG gegen den Quelltext von compose.ts', () => {
     ),
   ];
 
-  it('liest drei Präfixe und zwei Endungen aus compose.ts', () => {
-    expect(prefixes).toEqual(['designation', 'label', 'function-role-run']);
+  it('liest vier Präfixe und zwei Endungen aus compose.ts', () => {
+    // `personnel` seit ESZ-174: die Stärke als Zahlenreihe unter dem Körper.
+    expect(prefixes).toEqual(['designation', 'personnel', 'label', 'function-role-run']);
     expect(suffixes.sort()).toEqual(['-too-wide', '-unknown-glyph']);
   });
 
@@ -470,8 +473,10 @@ describe('Einordnung fachlich gegen technisch', () => {
    * Am 9. Oktober 2026 auf 19 fachliche gestiegen: das Fachreview vom 5. Oktober 2026 (LFH-1064)
    * sperrt Fahrzeugkategorie am Luftfahrzeug, Verwaltungsstufe ohne Verwaltungsebene, zwei
    * Hinweise zugleich und den Giebel an nicht ortsfesten Trägern.
+   *
+   * Mit ESZ-174 auf 20: die Stärke als Zahlenreihe gehört an die Formation.
    */
-  it('nagelt die neunzehn fachlichen Regeln fest', () => {
+  it('nagelt die zwanzig fachlichen Regeln fest', () => {
     expect(RULE_CATALOG.filter((rule) => rule.kind === 'systematik').map((r) => r.id)).toEqual([
       'above-left-label-head-conflict',
       'administrative-level-requires-carrier',
@@ -480,6 +485,7 @@ describe('Einordnung fachlich gegen technisch', () => {
       'body-variant-requires-measured-kind',
       'chassis-foot-conflict',
       'head-zone-conflict',
+      'personnel-requires-formation',
       'plain-wheel-pair-chassis-conflict',
       'raised-gable-requires-stationary-kind',
       'state-carrier-not-allowed',
@@ -493,8 +499,9 @@ describe('Einordnung fachlich gegen technisch', () => {
       'vehicle-category-requires-chassis-body',
       'vehicle-category-requires-vehicle',
     ]);
-    // 36 technische seit ESZ-157 (`state-value-unknown`), 35 seit 8.0 (ESZ-165).
-    expect(RULE_CATALOG.filter((rule) => rule.kind === 'engine')).toHaveLength(35);
+    // 36 technische seit ESZ-157 (`state-value-unknown`), 35 seit 8.0 (ESZ-165), 36 seit ESZ-174
+    // (`personnel-foot-conflict`).
+    expect(RULE_CATALOG.filter((rule) => rule.kind === 'engine')).toHaveLength(36);
   });
 });
 
