@@ -1,0 +1,66 @@
+---
+/** Impressum (ESZ-182). Ohne Anschrift, so von Ruben am 31.12.2026 entschieden. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const NAME = 'Ruben Vitt';
+const EMAIL = 'kontakt@einsatzzeichen.dev';
+const ISSUES_URL = 'https://github.com/rubenvitt/einsatzzeichen/issues';
+---
+
+<BaseLayout title="Impressum – Einsatzzeichen" description="Wer Einsatzzeichen betreibt und wie du mich erreichst.">
+  <div class="ez-shell ez-imprint">
+    <h1>Impressum</h1>
+
+    <section aria-labelledby="anbieter">
+      <h2 id="anbieter">Anbieter</h2>
+      <p>{NAME}</p>
+      <p>Einsatzzeichen ist ein privates Projekt und kein Angebot einer Behörde oder Hilfsorganisation.</p>
+    </section>
+
+    <section aria-labelledby="kontakt">
+      <h2 id="kontakt">Kontakt</h2>
+      <p>E-Mail: <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+      <p>
+        Ist ein Zeichen falsch oder klemmt etwas auf der Website? Melde es am besten{' '}
+        <a href={ISSUES_URL}>auf GitHub</a>.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .ez-imprint {
+    display: grid;
+    gap: var(--ez-space-8);
+    padding-block: var(--ez-space-8) var(--ez-space-12);
+  }
+  .ez-imprint > * {
+    max-width: 72ch;
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--sl-text-h1);
+    line-height: 1.15;
+    color: var(--sl-color-white);
+  }
+  section {
+    display: grid;
+    gap: var(--ez-space-3);
+    padding-block-start: var(--ez-space-6);
+    border-block-start: 1px solid var(--ez-line);
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-white);
+  }
+  p {
+    margin: 0;
+    line-height: 1.65;
+    color: var(--sl-color-gray-2);
+    text-wrap: pretty;
+  }
+  a {
+    color: var(--sl-color-text-accent);
+  }
+</style>

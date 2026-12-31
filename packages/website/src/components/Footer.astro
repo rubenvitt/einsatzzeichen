@@ -23,7 +23,7 @@ import { AI_NOTE } from '../lib/ai-note';
   <slot />
 </Default>
 
-<p class="ez-ai-note">{AI_NOTE}</p>
+<p class="ez-ai-note">{AI_NOTE} <a href="/impressum/">Impressum</a></p>
 
 <style>
   .ez-ai-note {
@@ -32,5 +32,10 @@ import { AI_NOTE } from '../lib/ai-note';
     line-height: 1.5;
     color: var(--sl-color-gray-3);
     text-wrap: pretty;
+  }
+
+  .ez-ai-note a {
+    color: var(--sl-color-gray-2);
+    white-space: nowrap;
   }
 </style>
