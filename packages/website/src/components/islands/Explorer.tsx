@@ -294,22 +294,6 @@ function ExplorerView({ symbols: allSymbols, groups }: ExplorerData) {
         .ez-explorer__field--search {
           flex: 1 1 16rem;
         }
-        .ez-explorer__field input,
-        .ez-explorer__field select {
-          max-width: 100%;
-          font: inherit;
-          font-size: var(--sl-text-sm);
-          padding: var(--ez-space-2) var(--ez-space-3);
-          border: 1px solid var(--ez-line-strong);
-          border-radius: var(--ez-radius);
-          background: var(--ez-surface);
-          color: var(--sl-color-white);
-        }
-        .ez-explorer__field input:focus-visible,
-        .ez-explorer__field select:focus-visible {
-          outline: 2px solid var(--sl-color-accent);
-          outline-offset: 2px;
-        }
         .ez-explorer__count {
           margin: 0 0 var(--ez-space-4);
           font-family: var(--ez-font-ui);

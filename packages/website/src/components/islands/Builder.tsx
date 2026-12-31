@@ -2890,9 +2890,6 @@ const BUILDER_CSS = `
   display: grid;
   gap: var(--ez-space-1);
 }
-.ez-builder__png-white input {
-  accent-color: var(--sl-color-accent);
-}
 .ez-builder__personnel {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2919,7 +2916,9 @@ const BUILDER_CSS = `
   display: inline-flex;
   align-items: center;
   gap: var(--ez-space-2);
-  font-size: var(--sl-text-sm);
+  min-height: 2.5rem;
+  font-family: var(--ez-font-ui);
+  font-size: 0.9375rem;
   cursor: pointer;
 }
 .ez-recap {
@@ -3058,31 +3057,6 @@ const BUILDER_CSS = `
   max-width: 34rem;
   border-inline-start: 2px solid var(--sl-color-accent);
   padding-inline-start: var(--ez-space-2);
-}
-.ez-builder input,
-.ez-builder select,
-.ez-builder textarea {
-  font: inherit;
-  font-size: var(--sl-text-sm);
-  padding: var(--ez-space-2) var(--ez-space-3);
-  border: 1px solid var(--ez-line-strong);
-  border-radius: var(--ez-radius);
-  background: var(--ez-surface);
-  color: var(--sl-color-white);
-  min-width: 0;
-}
-.ez-builder select option,
-.ez-builder select optgroup {
-  background: var(--sl-color-black);
-  color: var(--sl-color-white);
-}
-/* Auf Touch-Geräten mindestens 16px, sonst zoomt iOS beim Fokussieren hinein. */
-@media (pointer: coarse) {
-  .ez-builder input,
-  .ez-builder select,
-  .ez-builder textarea {
-    font-size: max(var(--sl-text-base), 16px);
-  }
 }
 
 /* --- Suche --- */

@@ -69,6 +69,7 @@ const labSymbolsOf = (snapshot: CatalogSnapshot): LabSymbol[] => labSymbols(snap
 const SHELL_STYLES = `
         .ez-lab {
           display: grid;
+          grid-template-columns: minmax(0, 1fr);
           gap: var(--ez-space-4);
           margin-block: var(--ez-space-6);
         }
@@ -662,31 +663,16 @@ function LabStage({ symbols, themes, basemap = 'openfreemap' }: LabStageProps) {
         }
         .ez-lab__field--wide {
           flex: 1 1 15rem;
+          min-width: 0;
         }
         .ez-lab__field-label {
           font-family: var(--ez-font-ui);
           font-size: var(--sl-text-2xs);
           color: var(--sl-color-gray-3);
         }
-        .ez-lab__field input[type='search'],
-        .ez-lab__field select {
-          font: inherit;
-          font-size: var(--sl-text-sm);
-          padding: var(--ez-space-2) var(--ez-space-3);
-          border: 1px solid var(--ez-line-strong);
-          border-radius: var(--ez-radius);
-          background: var(--ez-surface);
-          color: var(--sl-color-white);
-        }
-        .ez-lab__field input:focus-visible,
-        .ez-lab__field select:focus-visible,
         .ez-lab button.ez-action:focus-visible {
           outline: 2px solid var(--sl-color-accent);
           outline-offset: 2px;
-        }
-        .ez-lab__field input[type='range'] {
-          accent-color: var(--sl-color-accent);
-          min-width: 10rem;
         }
         .ez-lab__modes label {
           display: flex;
