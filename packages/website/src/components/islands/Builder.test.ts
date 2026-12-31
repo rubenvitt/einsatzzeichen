@@ -520,3 +520,101 @@ describe('Suche in langen Auswahlen (ESZ-152)', () => {
     ]);
   });
 });
+
+describe('Geführter Ablauf (ESZ-170)', () => {
+  /** Die Schritte der Leiste als „Name: Wahl“. */
+  function stepper(container: HTMLElement): string[] {
+    return [...container.querySelectorAll('.ez-steps__step')].map(
+      (step) => `${step.querySelector('.ez-steps__label')?.textContent}: ${step.querySelector('.ez-steps__summary')?.textContent}`,
+    );
+  }
+
+  function visibleSteps(container: HTMLElement): string[] {
+    return [...container.querySelectorAll('.ez-steps__panel')]
+      .filter((panel) => !panel.hasAttribute('hidden'))
+      .map((panel) => panel.getAttribute('data-step') ?? '');
+  }
+
+  function activeStep(container: HTMLElement): string {
+    return container.querySelector('.ez-steps__step[aria-current="step"] .ez-steps__label')?.textContent ?? '';
+  }
+
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('beginnt mit der Art und zeigt nur diesen Schritt', async () => {
+    const container = await mountBuilder();
+    expect(stepper(container)).toEqual([
+      'Art: Einheit',
+      'Organisation: –',
+      'Aufgabe: –',
+      'Größe und Form: –',
+      'Zustand: –',
+      'Beschriftung: –',
+      'Fertig: –',
+    ]);
+    expect(visibleSteps(container)).toEqual(['was']);
+    expect(activeStep(container)).toBe('Art');
+  });
+
+  it('geht mit „Weiter“ und „Zurück“ durch die Schritte und schreibt die Wahl in die Leiste', async () => {
+    const container = await mountBuilder();
+    actionButton(container, 'Weiter').click();
+    await settle();
+    expect(visibleSteps(container)).toEqual(['wer']);
+    chip(container, 'Organisation', 'Technisches Hilfswerk')?.click();
+    await settle();
+    expect(stepper(container)).toContain('Organisation: Technisches Hilfswerk');
+    const nav = container.querySelector('[data-step="wer"] .ez-steps__nav') as HTMLElement;
+    ([...nav.querySelectorAll('button')].find((button) => button.textContent?.startsWith('Zurück')) as HTMLElement).click();
+    await settle();
+    expect(activeStep(container)).toBe('Art');
+  });
+
+  it('springt über die Leiste und fasst unter „Fertig“ das Zeichen in Worten zusammen', async () => {
+    window.history.replaceState(null, '', `/builder/?spec=${encodeSign({ kind: 'formation', organization: 'thw', head: 'gruppe' })}`);
+    const container = await mountBuilder();
+    ([...container.querySelectorAll('.ez-steps__step')].at(-1) as HTMLElement).click();
+    await settle();
+    expect(visibleSteps(container)).toEqual(['fertig']);
+    const rows = [...container.querySelectorAll('.ez-recap__row')].map((row) => [row.querySelector('dt')?.textContent, row.querySelector('dd')?.textContent]);
+    expect(rows).toContainEqual(['Organisation', 'Technisches Hilfswerk']);
+    expect(rows).toContainEqual(['Größe und Form', 'Gruppe']);
+    expect(rows).toContainEqual(['Aufgabe', 'nichts gewählt']);
+    ([...container.querySelectorAll('.ez-recap__change')][1] as HTMLElement).click();
+    await settle();
+    expect(activeStep(container)).toBe('Organisation');
+  });
+
+  it('lässt Schritte weg, die für die Art nichts anbieten, und führt Freistehendes in drei Schritten', async () => {
+    const container = await mountBuilder();
+    familyButton(container, 'Freistehend').click();
+    await settle();
+    expect(stepper(container).map((step) => step.split(':')[0])).toEqual(['Art', 'Merkmale', 'Fertig']);
+    expect(activeStep(container)).toBe('Art');
+  });
+
+  it('springt nach dem Laden einer Vorlage auf „Fertig“', async () => {
+    const container = await mountBuilder();
+    type(container.querySelector('#ez-builder-search'), 'Faxübertragung');
+    await settle();
+    (container.querySelector('.ez-builder__match') as HTMLElement).click();
+    await settle();
+    expect(activeStep(container)).toBe('Fertig');
+  });
+
+  it('zeigt auf Wunsch alles auf einer Seite und merkt sich das im Browser', async () => {
+    const container = await mountBuilder();
+    (container.querySelector('.ez-steps__mode') as HTMLElement).click();
+    await settle();
+    expect(visibleSteps(container)).toEqual(['was', 'wer', 'aufgabe', 'form', 'zustand', 'text', 'fertig']);
+    expect(container.querySelector('.ez-steps__nav')).toBeNull();
+    expect(window.localStorage.getItem('einsatzzeichen:baukasten:alle-schritte')).toBe('1');
+
+    unmount?.();
+    document.body.innerHTML = '';
+    const again = await mountBuilder();
+    expect(visibleSteps(again)).toHaveLength(7);
+  });
+});
