@@ -11,9 +11,14 @@ import {
 } from 'react';
 import { Einsatzzeichen } from '@einsatzzeichen/react';
 import {
+  PERSONNEL_COUNT_LABELS,
+  PERSONNEL_MAX,
   draw,
   fromExact,
   parse,
+  personnelRun,
+  personnelSum,
+  personnelSumMismatch,
   renderSvg,
   type Choice,
   type Drawn,
@@ -58,6 +63,7 @@ import {
   kindLabel,
   omissionLine,
   omittedKeys,
+  personnelInput,
   probeSign,
   probeTasks,
   renditionCount,
@@ -67,6 +73,9 @@ import {
   searchTasks,
   sectionVisible,
   setCenterSize,
+  setPersonnelCount,
+  setPersonnelTotal,
+  setPersonnelTotalOnly,
   setRendition,
   setSingle,
   setText,
@@ -1107,6 +1116,72 @@ function TextSection({ sign, onChange }: { sign: BodySign; onChange: (sign: Body
   );
 }
 
+/* --- Stärke (ESZ-174) ------------------------------------------------------------------- */
+
+/**
+ * Die Stärke als Zahlenreihe unter dem Zeichen, nur an der Formation. Vier Stellen und die
+ * Gesamtstärke; die rechnet der Baukasten aus, bis jemand eine eigene einträgt.
+ */
+function PersonnelSection({ sign, onChange }: { sign: BodySign; onChange: (sign: BodySign) => void }) {
+  const personnel = sign.personnel;
+  const mismatch = personnel === undefined ? null : personnelSumMismatch(personnel);
+  return (
+    <Section title="Stärke" summary={personnel === undefined ? undefined : personnelRun(personnel).text}>
+      <div className="ez-builder__personnel">
+        {PERSONNEL_COUNT_LABELS.map((label, index) => (
+          <div className="ez-builder__field" key={label}>
+            <label className="ez-builder__field-label" htmlFor={`ez-builder-personnel-${index}`}>
+              {label}
+            </label>
+            <input
+              id={`ez-builder-personnel-${index}`}
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={PERSONNEL_MAX}
+              step={1}
+              value={personnel === undefined ? '' : String(personnel.counts[index])}
+              onChange={(event) =>
+                onChange(setPersonnelCount(sign, index as 0 | 1 | 2 | 3, personnelInput(event.target.value)))
+              }
+            />
+          </div>
+        ))}
+        <div className="ez-builder__field">
+          <label className="ez-builder__field-label" htmlFor="ez-builder-personnel-total">
+            Gesamtstärke
+          </label>
+          <input
+            id="ez-builder-personnel-total"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={PERSONNEL_MAX}
+            step={1}
+            placeholder={personnel === undefined ? '' : String(personnelSum(personnel))}
+            value={personnel?.total === undefined ? '' : String(personnel.total)}
+            onChange={(event) => onChange(setPersonnelTotal(sign, personnelInput(event.target.value)))}
+          />
+        </div>
+      </div>
+      <label className="ez-builder__png-white">
+        <input
+          type="checkbox"
+          checked={personnel?.totalOnly === true}
+          disabled={personnel === undefined}
+          onChange={(event) => onChange(setPersonnelTotalOnly(sign, event.target.checked))}
+        />
+        <span>Nur Gesamtstärke zeigen</span>
+      </label>
+      {mismatch === null ? null : (
+        <p className="ez-builder__field-hint" role="status">
+          Gesamtstärke {mismatch.total}, die vier Stellen ergeben {mismatch.sum}.
+        </p>
+      )}
+    </Section>
+  );
+}
+
 /* --- Zeichen mit Körper ------------------------------------------------------------------ */
 
 interface BodySectionsProps {
@@ -1261,8 +1336,15 @@ function bodySteps({ sign, probeTarget, probe, omitted, onChange }: BodySections
 
   steps.push({
     id: 'text',
-    summary: textSummary(sign),
-    content: <TextSection sign={sign} onChange={onChange} />,
+    summary: [textSummary(sign), sign.personnel === undefined ? '' : personnelRun(sign.personnel).text]
+      .filter((part) => part !== '')
+      .join(' · '),
+    content: (
+      <>
+        <TextSection sign={sign} onChange={onChange} />
+        {sign.kind === 'formation' ? <PersonnelSection sign={sign} onChange={onChange} /> : null}
+      </>
+    ),
   });
   return steps;
 }
@@ -2790,6 +2872,23 @@ const BUILDER_CSS = `
 }
 .ez-builder__png-white input {
   accent-color: var(--sl-color-accent);
+}
+.ez-builder__personnel {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--ez-space-3) var(--ez-space-4);
+  align-items: end;
+  margin-bottom: var(--ez-space-3);
+}
+.ez-builder__personnel input {
+  width: 100%;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 40rem) {
+  .ez-builder__personnel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .ez-builder__png-white {
   display: inline-flex;

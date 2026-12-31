@@ -14,6 +14,7 @@ import type {
 } from '@einsatzzeichen/schema';
 import { pictogram } from './pictograms/index.js';
 import { functionRole } from './function-roles.js';
+import { personnelDescription } from '../personnel.js';
 
 const KIND_LABELS: Record<SymbolKind, string> = {
   formation: 'Taktische Formation',
@@ -285,6 +286,7 @@ export function describeSymbolSpec(spec: SymbolSpec): string {
   }
   if (spec.tendency !== undefined) parts.push(pictogram(`state.${spec.tendency}`).title);
   if (spec.designation !== undefined) parts.push(`Bezeichnung: ${spec.designation}`);
+  if (spec.personnel !== undefined) parts.push(personnelDescription(spec.personnel));
   // Die Beschriftungen tragen bei Anhang E die gesamte fachliche Unterscheidung — ohne sie sind
   // E.1.1 und E.1.7 dasselbe blaue Rechteck. Sie gehören deshalb in die Beschreibung, die
   // Bildschirmleser vorlesen, und nicht nur ins Bild. Die Zonennamen sind ausgeschrieben statt

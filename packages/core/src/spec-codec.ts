@@ -31,12 +31,14 @@ import {
   type FreestandingSpec,
   type LineSpec,
   type MovementSpec,
+  type PersonnelStrength,
   type PictogramSpec,
   type StateSpec,
   type SymbolSpec,
   type WeatherSpec,
 } from '@einsatzzeichen/schema';
 import { stateGroupNameHint } from './blocks/state-groups.js';
+import { PERSONNEL_MAX } from './personnel.js';
 
 /**
  * Kanonische Serialisierung einer `SymbolSpec` (LFH-577): JSON für Dateien und Skripte, base64url
@@ -306,6 +308,29 @@ const bodyMarkRenditions = record(
   'bodyMarkRenditions',
 );
 
+/** Ganze Zahl von 0 bis `PERSONNEL_MAX`, für die Stärkeangabe (ESZ-174). */
+const personnelCount: Reader = (value, path) => {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > PERSONNEL_MAX) {
+    throw new SpecParseError(path, `erwartet eine ganze Zahl von 0 bis ${PERSONNEL_MAX}, gefunden ${describeValue(value)}.`);
+  }
+  return value;
+};
+
+const personnelCounts: Reader = (value, path) => {
+  if (!Array.isArray(value) || value.length !== 4) {
+    throw new SpecParseError(path, `erwartet eine Liste mit genau vier Zahlen, gefunden ${describeValue(value)}.`);
+  }
+  return Array.from(value, (entry, index) => personnelCount(entry, `${path}[${index}]`));
+};
+
+const PERSONNEL_FIELDS: FieldTable<PersonnelStrength> = {
+  counts: personnelCounts,
+  total: personnelCount,
+  totalOnly: literalTrue,
+};
+
+const personnel = record(PERSONNEL_FIELDS, ['counts'], 'personnel');
+
 const SPEC_FIELDS: FieldTable<SymbolSpec> = {
   kind: oneOf(SYMBOL_KINDS, 'SYMBOL_KINDS'),
   functionRole: oneOf(FUNCTION_ROLE_IDS, 'FUNCTION_ROLE_IDS'),
@@ -327,6 +352,7 @@ const SPEC_FIELDS: FieldTable<SymbolSpec> = {
   bodyMarks: list(bodyMarkId),
   bodyMarkRenditions,
   designation: text,
+  personnel,
   labels: record(LABEL_FIELDS, [], 'labels'),
 };
 
@@ -713,6 +739,11 @@ export function decodeTextParam(param: string): string {
 }
 
 /** Liest Text streng wie in jeder Spec: Zeichenkette ohne einzelne Surrogate. */
+/** Liest eine Stärkeangabe streng an einem Pfad der Eingabe (ESZ-174). */
+export function readPersonnelAt(value: unknown, path: string): PersonnelStrength {
+  return personnel(value, path) as PersonnelStrength;
+}
+
 export function readTextAt(value: unknown, path: string): string {
   return text(value, path) as string;
 }

@@ -519,6 +519,22 @@ export const RULE_CATALOG: readonly RuleCatalogEntry[] = Object.freeze([
     2,
   ),
   entry(
+    'personnel-foot-conflict',
+    'engine',
+    'strength',
+    'Stärke und Bezeichnung belegen denselben Streifen unterhalb des Körpers, und er trägt nur eine Zeile, ohne die 32-mm-Grundfläche zu verlassen.',
+    'core',
+    babz('5.3'),
+  ),
+  entry(
+    'personnel-requires-formation',
+    'systematik',
+    'strength',
+    'Die Mannschaftsstärke gehört an eine taktische Einheit oder einen Verband; beides zeichnet die Formation.',
+    'core',
+    babz('5.3'),
+  ),
+  entry(
     'plain-wheel-pair-chassis-conflict',
     'systematik',
     'body-variant',
@@ -762,6 +778,28 @@ export const COMPOSITION_RULE_CATALOG: readonly RuleCatalogEntry[] = Object.free
     id: 'label-unknown-glyph',
     kind: 'engine',
     dimension: 'label',
+    phase: 'composition',
+    reason:
+      'Unbekannte Glyphen machen Breite und Höhe unverlässlich — Befund statt Ersatzwert, denn ein geratener Wert wäre zu klein.',
+    reasonSource: 'core',
+    source: null,
+    sites: 1,
+  } satisfies RuleCatalogEntry),
+  Object.freeze({
+    id: 'personnel-too-wide',
+    kind: 'engine',
+    dimension: 'strength',
+    phase: 'composition',
+    reason:
+      'Eine zu lange Zahlenreihe wird gemeldet statt verkleinert; die Gesamtstärke allein passt immer.',
+    reasonSource: 'core',
+    source: null,
+    sites: 1,
+  } satisfies RuleCatalogEntry),
+  Object.freeze({
+    id: 'personnel-unknown-glyph',
+    kind: 'engine',
+    dimension: 'strength',
     phase: 'composition',
     reason:
       'Unbekannte Glyphen machen Breite und Höhe unverlässlich — Befund statt Ersatzwert, denn ein geratener Wert wäre zu klein.',

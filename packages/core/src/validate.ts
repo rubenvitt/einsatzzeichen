@@ -657,6 +657,34 @@ function validatePreparedSpec(
     });
   }
 
+  // Stärke als Zahlenreihe (ESZ-174), BABZ 2025 Abschnitt 5.3: „Die Mannschaftsstärke einer
+  // Taktischen Einheit oder eines Taktischen Verbandes […] wird üblicherweise unterhalb eines
+  // Taktischen Zeichens dargestellt.“ Einheit und Verband zeichnet die Formation; eine Person ist
+  // eine Kraft, keine Einheit mit Stärke.
+  if (spec.personnel !== undefined && spec.kind !== 'formation') {
+    issues.push({
+      rule: 'personnel-requires-formation',
+      message:
+        `Eine Stärke als Zahlenreihe steht unter einer taktischen Einheit oder einem Verband ` +
+        `(Grundzeichen „formation“). "${spec.kind}" ist keine Einheit.`,
+    });
+  }
+
+  // Die Fußzone trägt eine Zeile: Körper y 6…26 mm, Fußzeile ab 27 mm, Grundfläche 32 mm.
+  if (
+    spec.personnel !== undefined &&
+    (spec.designation !== undefined ||
+      spec.labels?.surfaceBelowLeft !== undefined ||
+      spec.labels?.surfaceBelowRight !== undefined)
+  ) {
+    issues.push({
+      rule: 'personnel-foot-conflict',
+      message:
+        'Stärke und Bezeichnung (oder Oberflächenläufe) belegen beide den Streifen unterhalb des ' +
+        'Körpers. Er trägt eine Zeile, ohne die 32-mm-Grundfläche zu verlassen.',
+    });
+  }
+
   if (spec.designation !== undefined && spec.designation.trim() === '') {
     issues.push({
       rule: 'designation-not-blank',

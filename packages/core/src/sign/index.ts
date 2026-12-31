@@ -25,6 +25,16 @@ export {
   type CommonNameField,
   type Naming,
 } from './common-names.js';
+// Stärke als Zahlenreihe (ESZ-174): Lauf, Summe und der Hinweis bei abweichender Gesamtstärke.
+export {
+  PERSONNEL_COUNT_LABELS,
+  PERSONNEL_MAX,
+  personnelRun,
+  personnelSum,
+  personnelSumMismatch,
+  personnelTotal,
+  type PersonnelRun,
+} from '../personnel.js';
 export { KIND_FAMILIES, kindFamilyOf, type KindFamily, type KindFamilyId } from './families.js';
 export {
   COLOR_LABELS,
@@ -37,6 +47,7 @@ export {
 // Die Typen der Beschreibung stehen in `schema`; hier noch einmal, damit ein Import reicht.
 export type {
   BodySign,
+  PersonnelStrength,
   Sign,
   SignCenterSize,
   SignChoiceField,

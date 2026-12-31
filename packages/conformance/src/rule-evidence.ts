@@ -177,6 +177,9 @@ export const RULE_EVIDENCE: readonly RuleEvidence[] = Object.freeze([
   evidence('label-not-blank', { kind: 'vehicle-land', bodyVariant: 'plain-wheel-pair', labels: { topLeftLines: ['GW-San', '  '] } }, `Leere zweite Zeile (${VT}).`),
   evidence('label-too-wide', { kind: 'formation', labels: { center: 'W'.repeat(24) } }, 'Mittiger Lauf breiter als seine Box. Neu: Kompositionsregel.', 'composeFromCatalog'),
   evidence('label-unknown-glyph', { kind: 'formation', labels: { center: '☃' } }, 'Schneemann (U+2603) im mittigen Lauf. Neu: Kompositionsregel.', 'composeFromCatalog'),
+  evidence('personnel-foot-conflict', { kind: 'formation', designation: 'A', personnel: { counts: [0, 0, 1, 8] } }, `Stärke und Bezeichnung zugleich; neu mit ESZ-174 (${VT}).`),
+  evidence('personnel-requires-formation', { kind: 'vehicle-land', personnel: { counts: [0, 0, 1, 5] } }, `Stärke am Fahrzeug; neu mit ESZ-174 (${VT}).`),
+  evidence('personnel-too-wide', { kind: 'formation', personnel: { counts: [12, 30, 120, 1200] } }, 'Fünf vierstellige Glieder sprengen die Fußzone. Neu mit ESZ-174: Kompositionsregel.', 'composeFromCatalog'),
   evidence('plain-wheel-pair-chassis-conflict', { kind: 'vehicle-land', bodyVariant: 'plain-wheel-pair', vehicleCategory: 'kfz-kategorie-1' }, `Fahrwerk am Radpaarkörper (${VT}).`),
   evidence('raised-gable-requires-stationary-kind', { kind: 'person', bodyVariant: 'raised-gable' }, `Giebel an der Person; neu mit dem Fachreview vom 05.10.2026 (${VT}).`),
   evidence('state-carrier-not-allowed', { kind: 'formation', states: ['person-injured'] }, `Personenzustand an der Formation (${VT}).`),
@@ -251,6 +254,12 @@ export const RULE_EVIDENCE_GAPS: readonly RuleEvidenceGap[] = Object.freeze([
     reason:
       'Wie function-role-run-too-wide: die Läufe kommen aus der Katalogfassung, deren Glyphen alle in den Metriken der Katalogschrift stehen.',
     location: 'packages/core/src/compose.ts (assertTextRunsFit mit Präfix function-role-run)',
+  }),
+  Object.freeze({
+    rule: 'personnel-unknown-glyph',
+    reason:
+      'Die Stärke besteht nur aus ganzen Zahlen; der Lauf setzt sich aus Ziffern und Schrägstrichen zusammen, die alle in den Metriken der Katalogschrift stehen. Keine Spec erreicht die Regel.',
+    location: 'packages/core/src/compose.ts (assertTextRunsFit mit Präfix personnel)',
   }),
 ]);
 

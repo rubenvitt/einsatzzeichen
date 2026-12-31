@@ -883,5 +883,30 @@ export interface SymbolSpec {
    */
   bodyMarkRenditions?: import('./body-mark-renditions.js').BodyMarkRenditions;
   designation?: string;
+  /**
+   * Stärkeangabe unter dem Körper (ESZ-174), BBK „Taktische Zeichen im Bevölkerungsschutz“ 2025,
+   * Abschnitt 5.3: bis zu fünf Zahlen mit Schrägstrichen, die Gesamtstärke unterstrichen.
+   * Belegt die Fußzone wie `designation` und schließt sich mit ihr aus.
+   */
+  personnel?: PersonnelStrength;
   labels?: BodyLabels;
+}
+
+/**
+ * Die Stärke einer taktischen Einheit oder eines Verbands nach Abschnitt 5.3 (ESZ-174). Die vier
+ * Stellen vor der Gesamtstärke zählen in dieser Reihenfolge: Führer von Verbänden, Zugführer,
+ * Unterführer (Gruppen-, Staffelführer, Führer selbstständiger Trupps), Einsatzkräfte ohne
+ * Führungsfunktion (Helfer und Truppfunktion einschließlich Sonderfunktion, Ärzte). Nicht
+ * besetzte Funktionen stehen als 0.
+ *
+ * Besondere Funktionen („davon 2 × Ärzte“) führt die Angabe nicht: Sie passen nicht in die eine
+ * Zeile der Fußzone, ohne die 32-mm-Grundfläche zu verlassen.
+ */
+export interface PersonnelStrength {
+  /** Ganze Zahlen ab 0: Führer von Verbänden, Zugführer, Unterführer, Einsatzkräfte. */
+  readonly counts: readonly [number, number, number, number];
+  /** Gesamtstärke, ganze Zahl ab 0. Fehlt sie, gilt die Summe der vier Stellen. */
+  readonly total?: number;
+  /** Nur die Gesamtstärke zeigen, wie die Vorlage es „in Abhängigkeit von der Lage“ erlaubt. */
+  readonly totalOnly?: true;
 }

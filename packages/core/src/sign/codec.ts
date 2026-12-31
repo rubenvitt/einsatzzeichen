@@ -18,6 +18,7 @@ import {
   encodeTextParam,
   parseAnySpec,
   readFreestandingAt,
+  readPersonnelAt,
   readSymbolSpecAt,
   readTextAt,
 } from '../spec-codec.js';
@@ -39,6 +40,7 @@ const BODY_KEYS = [
   'chassis',
   'states',
   'text',
+  'personnel',
   'exact',
 ] as const satisfies readonly (keyof BodySign)[];
 
@@ -157,6 +159,7 @@ function readSign(value: unknown, path: string): Sign {
     const read = readText(value.text, at('text'));
     if (read !== undefined) out.text = read;
   }
+  if (value.personnel !== undefined) out.personnel = readPersonnelAt(value.personnel, at('personnel'));
   if (value.exact !== undefined) {
     const read = readExact(kind, value.exact, at('exact'));
     if (read !== undefined) out.exact = read;

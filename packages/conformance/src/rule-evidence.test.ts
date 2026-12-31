@@ -38,7 +38,8 @@ describe('RULE_EVIDENCE', () => {
     // (docs/decisions/2026-10-02-ableiten-statt-messsperre.md). Seit dem Fachreview vom
     // 5. Oktober 2026 (LFH-1064) vier Systematikregeln mehr, seit ESZ-157 `state-value-unknown`.
     // Seit 8.0 eine weniger: `technical-head-mark-not-measured` fiel mit der Kopfmarke (ESZ-165).
-    expect(RULE_EVIDENCE).toHaveLength(57);
+    // Mit ESZ-174 drei mehr: zwei Prüfregeln und `personnel-too-wide` an der Stärke.
+    expect(RULE_EVIDENCE).toHaveLength(60);
   });
 
   it('nagelt die Lücken fest', () => {
@@ -46,6 +47,7 @@ describe('RULE_EVIDENCE', () => {
       'function-role-label-metrics-required',
       'function-role-run-too-wide',
       'function-role-run-unknown-glyph',
+      'personnel-unknown-glyph',
     ]);
     for (const gap of RULE_EVIDENCE_GAPS) {
       expect(gap.reason.length, gap.rule).toBeGreaterThan(40);

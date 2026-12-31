@@ -93,7 +93,8 @@ import {
   MINIMUM_TEXT_RENDER_PX,
   verticalTextBoxMm,
 } from './render/text-policy.js';
-import { textRunIssues, type TextMetrics } from './text-metrics.js';
+import { textRunIssues, textWidthMm, type TextMetrics } from './text-metrics.js';
+import { personnelRun } from './personnel.js';
 import { analyzeSymbolSpec, CompositionError, type ValidationIssue } from './validate.js';
 
 /** Senkrechte Mitte der Hülle eines Primitivs, in Millimetern. */
@@ -1025,9 +1026,68 @@ function composeBodyMarkPrimitives(groups: readonly (readonly Primitive[])[]): P
  * Mal geprüft: `compose()` leitet sie selbst aus `verticalTextBoxMm` ab (Fußzone,
  * `labelPrimitive`), und die Funktionsrollen-Boxen stehen im Katalog unter dem allgemeinen Gate.
  */
+/** Abstand der Unterstreichung unter der Grundlinie und ihre Strichstärke (ESZ-174). */
+const PERSONNEL_UNDERLINE_OFFSET_MM = 0.5;
+const PERSONNEL_UNDERLINE_STROKE_MM = 0.3;
+
+/**
+ * Die Stärke als Zahlenreihe (ESZ-174, BABZ 2025 Abschnitt 5.3): mittig unter dem Körper im
+ * Schriftgrad der Fußzone, die Gesamtstärke am Ende unterstrichen. Gesetzt an der Grundlinie
+ * (`alphabetic`, gemessen), damit die Unterstreichung eine feste Lage hat: Die Ziffern reichen
+ * von der Oberkante der Fußzone (Versalhöhe über der Grundlinie) bis zur Grundlinie, die Linie
+ * liegt 0,5 mm darunter und bleibt in der Fußzone.
+ *
+ * Die Breite der Gesamtstärke kommt aus denselben Vorschüben, gegen die `assertTextRunsFit` den
+ * Lauf misst. Die Linie endet am rechten Ende des mittigen Laufs.
+ */
+function personnelFootPrimitives(
+  personnel: NonNullable<SymbolSpec['personnel']>,
+  bodyBoundsMm: BoundsMm,
+  footTopMm: number,
+  metrics: TextMetrics,
+): Primitive[] {
+  const run = personnelRun(personnel);
+  const centerXMm = (bodyBoundsMm.minX + bodyBoundsMm.maxX) / 2;
+  const baselineMm = footTopMm + FOOT_TEXT_SIZE_MM * TEXT_CAP_HEIGHT_FRACTION;
+  const box = verticalTextBoxMm(baselineMm, FOOT_TEXT_SIZE_MM, 'alphabetic');
+  const runWidthMm = textWidthMm(run.text, FOOT_TEXT_SIZE_MM, metrics).widthMm;
+  const totalWidthMm = textWidthMm(run.total, FOOT_TEXT_SIZE_MM, metrics).widthMm;
+  const rightMm = centerXMm + runWidthMm / 2;
+  const underlineYMm = baselineMm + PERSONNEL_UNDERLINE_OFFSET_MM;
+  return [
+    {
+      type: 'text',
+      role: 'foot',
+      content: run.text,
+      x: centerXMm,
+      y: baselineMm,
+      sizeMm: FOOT_TEXT_SIZE_MM,
+      anchor: 'middle',
+      baseline: 'alphabetic',
+      boxMm: {
+        xMm: bodyBoundsMm.minX,
+        yMm: box.topMm,
+        widthMm: bodyBoundsMm.maxX - bodyBoundsMm.minX,
+        heightMm: box.heightMm,
+      },
+      fontWeight: CATALOG_TEXT_FONT_WEIGHT,
+      style: { fill: 'schwarz' },
+    },
+    {
+      type: 'line',
+      role: 'foot',
+      x1: rightMm - totalWidthMm,
+      y1: underlineYMm,
+      x2: rightMm,
+      y2: underlineYMm,
+      style: { stroke: 'schwarz', strokeWidth: PERSONNEL_UNDERLINE_STROKE_MM },
+    },
+  ];
+}
+
 function assertTextRunsFit(
   runs: readonly Primitive[],
-  rulePrefix: 'designation' | 'label' | 'function-role-run',
+  rulePrefix: 'designation' | 'personnel' | 'label' | 'function-role-run',
   metrics: TextMetrics,
 ): void {
   const issues: ValidationIssue[] = [];
@@ -1305,7 +1365,7 @@ function composeMeasuredOrDerived(
               ? 0
               : catalog.vehicleChassis(spec.vehicleCategory).heightMm +
                 (profile.chassisTopBelowBaseBottomMm ?? 0)) +
-            (headShape === null && spec.designation !== undefined
+            (headShape === null && (spec.designation !== undefined || spec.personnel !== undefined)
               ? FOOT_GAP_MM + FOOT_TEXT_SIZE_MM
               : 0),
       })
@@ -1502,6 +1562,9 @@ function composeMeasuredOrDerived(
           },
         ]
       : [];
+  const personnelPrimitives = spec.personnel === undefined
+    ? []
+    : personnelFootPrimitives(spec.personnel, bodyBoundsMm, footTopMm, catalog.textMetrics);
 
   // Beschriftungen liegen **auf** dem Körper und stehen deshalb nach ihm in der Kinderliste;
   // die Fußzone dahinter, weil sie unterhalb von ihm liegt und mit ihm nicht konkurriert.
@@ -1691,10 +1754,11 @@ function composeMeasuredOrDerived(
   // Seitliche Box-Grenze aller drei Textläufe — nach ihrer Konstruktion, vor der Ausgabe. Die
   // Reihenfolge nennt zuerst den Lauf, den der Autor am ehesten selbst gesetzt hat.
   assertTextRunsFit(footPrimitives, 'designation', catalog.textMetrics);
+  assertTextRunsFit(personnelPrimitives, 'personnel', catalog.textMetrics);
   assertTextRunsFit(labelChildren, 'label', catalog.textMetrics);
   assertTextRunsFit(roleTextPrimitives, 'function-role-run', catalog.textMetrics);
   if (roleDefinition === undefined) {
-    assertHeadClearOfRuns(spec, headPrimitives, [...labelChildren, ...footPrimitives]);
+    assertHeadClearOfRuns(spec, headPrimitives, [...labelChildren, ...footPrimitives, ...personnelPrimitives]);
   }
 
   if (roleDefinition !== undefined && roleLayout !== undefined) {
@@ -1727,6 +1791,7 @@ function composeMeasuredOrDerived(
         ...roleTextPrimitives,
         ...labelChildren,
         ...footPrimitives,
+        ...personnelPrimitives,
       ],
       ...(options.title !== undefined ? { title: options.title } : {}),
       ...(description !== undefined ? { description } : {}),
@@ -1757,6 +1822,7 @@ function composeMeasuredOrDerived(
       ...bodyMarkPrimitives,
       ...labelChildren,
       ...footPrimitives,
+      ...personnelPrimitives,
     ],
     ...(options.title !== undefined ? { title: options.title } : {}),
     ...(description !== undefined ? { description } : {}),

@@ -41,6 +41,13 @@ describe('Einstiege von core (ESZ-151)', () => {
         'kindFamilyOf',
         'renditionChoices',
         'parse',
+        // Stärke als Zahlenreihe (ESZ-174)
+        'PERSONNEL_COUNT_LABELS',
+        'PERSONNEL_MAX',
+        'personnelRun',
+        'personnelSum',
+        'personnelSumMismatch',
+        'personnelTotal',
         'resolve',
         'serialize',
         // Ausgabe

@@ -1,6 +1,7 @@
 import {
   COLOR_LABELS,
   KIND_FAMILIES,
+  PERSONNEL_MAX,
   choices,
   decodeSignParam,
   draw,
@@ -97,8 +98,10 @@ export function changeKind(sign: Sign, kind: SymbolKind | FreestandingKind): Sig
   }
   if (isFreestandingSign(sign)) return { kind: kind as SymbolKind };
   if (sign.kind === kind) return sign;
-  const { variant: _variant, exact: _exact, ...rest } = sign;
-  return { ...rest, kind: kind as SymbolKind } as BodySign;
+  const { variant: _variant, exact: _exact, personnel, ...rest } = sign;
+  // Die Stärke gehört nur an die Formation (ESZ-174); an jeder anderen Art fiele sie sofort weg.
+  const next = { ...rest, kind: kind as SymbolKind } as BodySign;
+  return kind === 'formation' && personnel !== undefined ? ({ ...next, personnel } as BodySign) : next;
 }
 
 /**
@@ -200,6 +203,61 @@ function withText(sign: BodySign, text: Record<string, unknown>): BodySign {
 export function textOf(sign: BodySign, zone: Exclude<SignTextZone, 'topLeftLines'>): string {
   const value = sign.text?.[zone];
   return typeof value === 'string' ? value : '';
+}
+
+/* --- Stärke als Zahlenreihe (ESZ-174) --------------------------------------------------- */
+
+type Counts = readonly [number, number, number, number];
+
+/**
+ * Eine Eingabe aus einem Zahlenfeld der Stärke: leer heißt „nicht angegeben“, sonst eine ganze Zahl
+ * von 0 bis `PERSONNEL_MAX`. Was darüber liegt, wird gekappt; Nachkommastellen fallen weg.
+ */
+export function personnelInput(raw: string): number | undefined {
+  const trimmed = raw.trim();
+  if (trimmed === '') return undefined;
+  const value = Math.trunc(Number(trimmed));
+  if (!Number.isFinite(value) || value < 0) return 0;
+  return Math.min(value, PERSONNEL_MAX);
+}
+
+/**
+ * Eine der vier Stellen setzen. Eine leere Eingabe zählt als 0; sind danach alle vier Stellen leer
+ * und keine Gesamtstärke gesetzt, fällt die Stärke ganz weg. Eine eingetippte 0 bleibt stehen,
+ * die Vorlage schreibt sie für unbesetzte Funktionen ausdrücklich vor.
+ */
+export function setPersonnelCount(sign: BodySign, index: 0 | 1 | 2 | 3, value: number | undefined): BodySign {
+  const counts = [...(sign.personnel?.counts ?? [0, 0, 0, 0])] as [number, number, number, number];
+  counts[index] = value ?? 0;
+  const rest = sign.personnel ?? {};
+  if (value === undefined && counts.every((count) => count === 0) && sign.personnel?.total === undefined) {
+    return withoutPersonnel(sign);
+  }
+  return { ...sign, personnel: { ...rest, counts: counts as Counts } } as BodySign;
+}
+
+/** Die Gesamtstärke von Hand setzen; leer rechnet der Baukasten sie wieder aus der Summe. */
+export function setPersonnelTotal(sign: BodySign, total: number | undefined): BodySign {
+  const counts = sign.personnel?.counts ?? ([0, 0, 0, 0] as const);
+  const { total: _total, ...rest } = sign.personnel ?? { counts };
+  if (total === undefined) {
+    if (sign.personnel === undefined) return sign;
+    if (counts.every((count) => count === 0)) return withoutPersonnel(sign);
+    return { ...sign, personnel: { ...rest, counts } } as BodySign;
+  }
+  return { ...sign, personnel: { ...rest, counts, total } } as BodySign;
+}
+
+/** Nur die Gesamtstärke zeigen (Abschnitt 5.3: „kann … reduziert werden“). */
+export function setPersonnelTotalOnly(sign: BodySign, totalOnly: boolean): BodySign {
+  if (sign.personnel === undefined) return sign;
+  const { totalOnly: _totalOnly, ...rest } = sign.personnel;
+  return { ...sign, personnel: totalOnly ? { ...rest, totalOnly: true } : rest } as BodySign;
+}
+
+function withoutPersonnel(sign: BodySign): BodySign {
+  const { personnel: _personnel, ...rest } = sign;
+  return rest as BodySign;
 }
 
 /* --- Fassungen der Fachaufgaben (ESZ-113) ------------------------------------------------ */
@@ -411,6 +469,7 @@ const FIELD_NAMES: Readonly<Record<string, string>> = {
   role: 'Funktion',
   tasks: 'Fachaufgabe',
   states: 'Zustand',
+  personnel: 'Stärke',
 };
 
 /** Die Textzonen mit ihren Namen, in Lesereihenfolge. Die ersten drei stehen immer offen. */
