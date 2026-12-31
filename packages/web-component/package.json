@@ -1,6 +1,6 @@
 {
   "name": "@einsatzzeichen/web-component",
-  "version": "8.10.0",
+  "version": "8.10.1",
   "type": "module",
   "description": "Web Component für Einsatzzeichen",
   "license": "MIT",

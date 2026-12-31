@@ -1,3 +1,11 @@
+## [8.10.1](https://github.com/rubenvitt/einsatzzeichen/compare/v8.10.0...v8.10.1) (2026-12-31)
+
+### MCP-Schnittstelle
+
+- **Geringere Rechenzeit pro MCP-Aufruf:** Live lag ein Aufruf im Median bei 5 bis 12 ms CPU-Zeit, Spitzen erreichten 28 ms. Der Gratis-Tarif erlaubt 10 ms. Zwei Ursachen wurden behoben:
+  - Die Eingabeschemata der Werkzeuge werden nur noch einmal je Isolat aufgebaut statt bei jedem Aufruf. Der Anteil von zod im Profil sank von 19 % auf 6 %.
+  - Die Suchtexte des Katalogs werden einmal beim Laden normalisiert statt bei jeder Suche. Lokal sank die Suchdauer von 4,3 auf 1,2 ms.
+
 ## [8.10.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.9.0...v8.10.0) (2026-12-31)
 
 ### API
