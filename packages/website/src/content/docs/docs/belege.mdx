@@ -1,61 +1,50 @@
 ---
 title: Belege
-description: Die Kontrollbögen des Katalogs — jedes Zeichen in sechs Größen und drei Farbprofilen, als Beleg gegen unbemerkte Änderungen.
+description: Kontrollbögen zeigen ein Zeichen in sechs Größen und drei Farbprofilen und decken unbemerkte Änderungen auf.
 ---
 
 import ContactSheet from '../../../components/ContactSheet.astro';
-import { loadSnapshot } from '../../../lib/snapshot';
 
-export const snapshot = loadSnapshot();
+Ein Kontrollbogen zeigt eine Zeichnung sechsmal nebeneinander, 16, 24, 32, 64, 128 und 256 Pixel
+breit, im Profil Referenz. Darunter steht sie noch einmal mit 256 Pixeln in den Profilen
+Kontraststark hell und Druck monochrom. So siehst du schnell, ob ein Kürzel in kleiner Größe noch
+lesbar ist.
 
-Hier kannst du nachsehen, wie ein Zeichen in jeder Größe aussieht, in der es vorkommt — und wie es
-im kontrastreichen und im Schwarz-Weiß-Profil wirkt. Ein Kontrollbogen zeigt genau eine Zeichnung
-sechsmal nebeneinander (16, 24, 32, 64, 128 und 256 Bildpunkte breit) und darunter dieselbe
-Zeichnung noch einmal groß in den beiden anderen Farbprofilen.
+Bei jeder Änderung am Projekt zeichnet ein Test alle Bögen neu und vergleicht sie mit den
+abgelegten. Ändert sich eine Form oder eine Farbe, schlägt der Test an, und der Unterschied ist zu
+sehen.
 
-Das ist der schnellste Weg zu der Frage „ist unser Kürzel in dieser Größe noch lesbar?“. Und wer
-alle Größen auf einmal braucht: ein Rechtsklick auf den Bogen und „Bild speichern unter …“ legt
-ihn als Datei ab.
+Nicht jedes Zeichen hat einen Bogen. Es gibt sie für die Grundzeichen, für Zeichen aus den Anhängen
+und für Fähigkeiten, Zustände, Kommunikationsmittel und Schadensmarken. Keinen Bogen
+haben zum Beispiel die typischen Einsatzmittel, die abgeleiteten Orte, Pfeile, Linien und Wetter.
+Wie viele Bögen es je Gruppe gibt, steht in der Liste unten.
 
-Die Bögen liegen im Projekt, weil sie dort etwas leisten, was ein Bild in einer Dokumentation
-nicht leistet: bei jeder Änderung am Projekt wird jedes Zeichen neu gezeichnet und Bildpunkt für
-Bildpunkt mit dem abgelegten Bogen verglichen. Ändert jemand eine Geometrie, eine Farbe oder die
-Schrift, fällt das auf und der Unterschied ist sichtbar.
-
-Zu jedem der {snapshot.symbols.length} Zeichen des Katalogs gehört genau ein Bogen. Die übrigen
-zeigen die Bausteine, aus denen Zeichen zusammengesetzt werden: Fähigkeiten, Zustände,
-Kommunikationsmittel, Schadensmarken, Führungsmarken, Vegetationsbrandzeichen und
-Wasserrettungspersonal. Sie haben keine eigene Zeichenseite, weil ein Baustein allein noch kein
-Zeichen ist — geprüft werden sie trotzdem. Wie viele Bögen auf jede Gruppe entfallen, steht in der
-Galerie unten; die Zahlen dort kommen aus dem Verzeichnis und nicht aus diesem Absatz, damit sie
-nicht auseinanderlaufen können.
-
-Ein Bogen fällt aus der Reihe: `organization-profiles` zeigt keine einzelne Zeichnung, sondern die
-Organisationsfarben nebeneinander in allen drei Farbprofilen. Er belegt, dass sich die
-Organisationen auch dann unterscheiden lassen, wenn die Farbe allein die Aussage nicht mehr trägt
-— im kontrastreichen Profil und im Schwarz-Weiß-Druck.
+Ein Bogen fällt aus der Reihe. **Organisationsprofile** stellt die Organisationsfarben
+nebeneinander, mit 64 Pixeln in allen vier Farbprofilen. Daran siehst du, ob sich die
+Organisationen auch dann unterscheiden lassen, wenn die Farbe allein nicht trägt, etwa in Druck
+monochrom.
 
 <div class="ez-note">
-<span class="ez-note__title">Was ein Bogen nicht ist</span>
+<span class="ez-note__title">Was ein Bogen nicht sagt</span>
 
-Er ist kein fachliches Urteil. Er belegt, dass die Ausgabe stabil und wiederholbar ist, nicht dass
-das Zeichen die richtige Bedeutung trägt. Was an einem Zeichen geprüft wurde, steht auf seiner
-[Zeichenseite](/zeichen/).
+Ob ein Zeichen fachlich richtig ist, sagt der Bogen nicht. Er zeigt nur, dass die Ausgabe gleich
+bleibt. Den Prüfstand eines Zeichens findest du auf seiner [Zeichenseite](/zeichen/).
 
 </div>
 
 ## Alle Bögen
 
-Die Gruppen sind zugeklappt, damit die Seite ohne 15 MB Bilddaten aufgeht; der Browser lädt die
-Bögen einer Gruppe erst beim Aufklappen.
+Die Gruppen sind zugeklappt. Erst wenn du eine aufklappst, lädt der Browser ihre Bilder.
 
 <ContactSheet />
 
-## Für Entwicklerinnen und Entwickler
+## So arbeitet der Test
 
-Die Bögen sind eingecheckte PNG-Snapshots. `multi-size-snapshots.test.ts` rastert jede Zeichnung
-neu und vergleicht sie byteweise mit dem abgelegten Bogen; die sechs Größen laufen im
-`reference`-Theme, die beiden zusätzlichen Reihen bei 256 px in `accessible-light` und
-`print-monochrome`. Gerastert wird bewusst nicht mit einer Systemschrift, sondern mit den
-TTFs von Einsatzzeichen Sans aus `packages/conformance/assets` (SIL OFL 1.1) — eine Systemschrift lieferte ein
-maschinenabhängiges Ergebnis und entwertete den Beleg.
+Die Bögen liegen unter `packages/conformance/src/__snapshots__/multi-size/`, als SVG-Dateien mit
+eingebetteten PNG-Bildern. `multi-size-snapshots.test.ts` rastert jede Zeichnung mit resvg neu und
+vergleicht den ganzen Bogen mit der abgelegten Datei. Die sechs Größen laufen im Theme `reference`,
+die beiden Reihen darunter in `accessible-light` und `print-monochrome`.
+
+Gerastert wird mit den TTF-Dateien von Einsatzzeichen Sans aus `packages/conformance/assets`
+(SIL OFL 1.1). Eine Systemschrift sähe auf jedem Rechner anders
+aus, und der Vergleich wäre wertlos.

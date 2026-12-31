@@ -7,10 +7,11 @@
  * Dunkelmodus landet.
  *
  * Der Kopf ist bewusst schmal: Wortmarke plus die drei Wege, die es auf dieser Website gibt.
- * Der Fuß trägt den KI-Hinweis aus Spec §3 — er gilt für jede Seite, also auch für diese beiden.
+ * Der Fuß trägt den KI-Hinweis aus Spec §3 (`lib/ai-note.ts`), er gilt auch für diese beiden.
  */
 import '@einsatzzeichen/core/fonts/text.css';
 import '../styles/theme.css';
+import { AI_NOTE } from '../lib/ai-note';
 
 interface Props {
   title: string;
@@ -109,13 +110,10 @@ const NAV = [
           <a href="/builder/">Baukasten</a>
           <a href="/zeichen/">Alle Zeichen</a>
           <a href="/docs/">Dokumentation</a>
-          <a href="/docs/grundlage/">Grundlage &amp; Quellen</a>
+          <a href="/docs/grundlage/">Vorlage und Prüfung</a>
           <a href="/docs/coverage/">Stand der Prüfung</a>
         </nav>
-        <p class="ez-ai-note">
-          Texte und Code dieser Website sind mit KI-Unterstützung entstanden und werden von
-          Menschen geprüft; der fachliche Reviewstatus steht an jedem Zeichen.
-        </p>
+        <p class="ez-ai-note">{AI_NOTE}</p>
       </div>
     </footer>
 

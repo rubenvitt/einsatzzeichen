@@ -120,9 +120,9 @@ const baselineTitle =
   snapshot.sources.find((source) => source.id === snapshot.baseline)?.title ?? snapshot.baseline;
 const domainSentence =
   domain.approved === 0
-    ? `Fachlich geprüft ist davon bisher keines.`
+    ? 'Fachlich geprüft ist bisher keines.'
     : domain.approved === domain.total
-      ? `Fachlich geprüft sind inzwischen alle ${domain.total}.`
+      ? `Fachlich geprüft sind alle ${domain.total}.`
       : `Fachlich geprüft sind ${domain.approved} von ${domain.total}.`;
 
 const typicalCount = snapshot.symbols.filter((symbol) => symbol.kind === 'typical').length;
@@ -130,29 +130,28 @@ const typicalCount = snapshot.symbols.filter((symbol) => symbol.kind === 'typica
 const frontmatter = {
   title: 'Zeichen',
   description:
-    `Alle ${snapshot.symbols.length} Zeichen des Katalogs, nach Kapitel und Anhang geordnet: ` +
-    'Zeichnung, Titel und der Prüfstand technisch/fachlich je Zeichen.',
+    `Alle ${snapshot.symbols.length} Zeichen des Katalogs nach Kapitel und Anhang, jedes mit ` +
+    'Bild, Titel und Prüfstand.',
 };
 ---
 
 <StarlightPage frontmatter={frontmatter} headings={headings}>
   <p>
     Alle <strong>{snapshot.symbols.length} Zeichen</strong> des Katalogs, geordnet nach Kapitel und
-    Anhang der Vorlage — Stand {formatReviewDate(snapshot.generatedAt.slice(0, 10))}. Die Vorlage
-    dazu ist {baselineTitle}. {domainSentence} Wer wann geprüft hat, sagt
-    die rechte Marke an jeder Kachel für jedes Zeichen einzeln — verlass dich auf sie und nicht auf
-    den Gesamtstand. Ein Klick führt zum Zeichen — ansehen, als SVG oder PNG herunterladen, auf der
-    Karte zeigen oder im Baukasten abwandeln.
+    Anhang der Vorlage ({baselineTitle}). Stand {formatReviewDate(snapshot.generatedAt.slice(0, 10))}.
+    {domainSentence} Ein Klick öffnet die Seite des Zeichens. Dort kannst du es herunterladen und
+    siehst, wie weit es geprüft ist. Was „technisch“ und „fachlich geprüft“ heißt, steht unter{' '}
+    <a href="/docs/grundlage/">Wie verlässlich sind die Zeichen?</a>
   </p>
 
   {
     typicalCount > 0 && (
       <p>
         Am Ende {typicalCount === 1 ? 'steht ein typisches' : `stehen ${typicalCount} typische`}{' '}
-        Einsatzmittel, nach Sachgebiet geordnet: gängige
-        Fahrzeuge, Einheiten und Personen, die die Vorlage nicht als Beispiel führt. Sie sind aus
-        denselben Bausteinen zusammengesetzt und als Vorauswahl für Fahrzeuglisten, Pläne und
-        Lagekarten gedacht; ein Original, gegen das man sie prüfen könnte, gibt es nicht.
+        Einsatzmittel, nach Sachgebiet geordnet. Das sind gängige Fahrzeuge, Einheiten und
+        Personen, die die Vorlage nicht zeigt. Sie sind nach den Regeln der Vorlage gebaut und als
+        Vorauswahl für Fahrzeuglisten, Pläne und Lagekarten gedacht. Ein Original zum Nachmessen
+        gibt es für sie nicht.
       </p>
     )
   }

@@ -12,18 +12,22 @@ import type { CoverageSummary } from './snapshot.js';
  * Die offenen Punkte aus `releaseBlockers()`, je Schlüssel eine Zeile. Nicht darin: die
  * Gate-Verstöße aus `checkCoverage().violations` — die sind Fehler des Katalogs und nicht offene
  * Punkte der Freigabe; ihre Detailtexte nennen zudem Referenzdateien.
+ *
+ * Die Detailtexte stehen auf „Stand der Prüfung“ als „{Anzahl} × {Text}“, deshalb als kurze
+ * Nennform in den Wörtern der Zeichenseiten (ESZ-177): Eintrag, Quelle, Zeichenprofil, fachlich
+ * noch nicht geprüft, mit Abweichung.
  */
 export function blockerRows(): CoverageSummary['blockers'] {
   const blockers = releaseBlockers();
   const groups: Array<[kind: string, keys: readonly string[], detail: string]> = [
-    ['manifest-review-offen', blockers.domainReviewOpen, 'Fachliches Review der Manifestzeile offen'],
-    ['manifest-abweichung', blockers.domainReviewDeviations, 'Fachliches Review mit Abweichung'],
-    ['quellen-review-offen', blockers.sourceDomainReviewOpen, 'Fachliches Review der Quelle offen'],
-    ['quellen-abweichung', blockers.sourceDomainReviewDeviations, 'Fachliches Quellenreview mit Abweichung'],
-    ['profil-review-offen', blockers.profileDomainReviewOpen, 'Fachliches Review des Profils offen'],
-    ['profil-abweichung', blockers.profileDomainReviewDeviations, 'Fachliches Profilreview mit Abweichung'],
-    ['ohne-testnachweis', blockers.withoutTestEvidence, 'Pflichtnachweisart fehlt'],
-    ['umfang-ohne-eintrag', blockers.uncoveredScope, 'Kapitel im beanspruchten Umfang ohne Eintrag'],
+    ['manifest-review-offen', blockers.domainReviewOpen, 'Eintrag fachlich noch nicht geprüft'],
+    ['manifest-abweichung', blockers.domainReviewDeviations, 'Eintrag fachlich mit Abweichung'],
+    ['quellen-review-offen', blockers.sourceDomainReviewOpen, 'Quelle fachlich noch nicht geprüft'],
+    ['quellen-abweichung', blockers.sourceDomainReviewDeviations, 'Quelle fachlich mit Abweichung'],
+    ['profil-review-offen', blockers.profileDomainReviewOpen, 'Zeichenprofil fachlich noch nicht geprüft'],
+    ['profil-abweichung', blockers.profileDomainReviewDeviations, 'Zeichenprofil fachlich mit Abweichung'],
+    ['ohne-testnachweis', blockers.withoutTestEvidence, 'Vorgeschriebener Testnachweis fehlt'],
+    ['umfang-ohne-eintrag', blockers.uncoveredScope, 'Kapitel gehört zum Umfang, hat aber keinen Eintrag'],
   ];
   return groups.flatMap(([kind, keys, detail]) => keys.map((key) => ({ kind, key, detail })));
 }

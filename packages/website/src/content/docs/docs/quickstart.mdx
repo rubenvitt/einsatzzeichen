@@ -1,93 +1,96 @@
 ---
 title: Quickstart
-description: Ein echtes Zeichen aus dem Katalog in vier Kanälen anzeigen — TypeScript, React, Web Component, MapLibre — mit vollständigen, lauffähigen Beispielen.
+description: Ein Zeichen aus dem Katalog in TypeScript, React, als Web Component und auf einer MapLibre-Karte anzeigen, mit vollständigen Beispielen.
 ---
 
 import CodeTabs from '../../../components/CodeTabs.astro';
 import QuickstartExample from '../../../components/QuickstartExample.astro';
 import { codeSamplesFor } from '../../../lib/code-samples';
-import { loadSnapshot } from '../../../lib/snapshot';
 import { getQuickstartExample } from '../../../lib/quickstart-example';
 
-export const snapshot = loadSnapshot();
 export const example = getQuickstartExample();
 export const samples = codeSamplesFor(example.spec, example.id);
 
-Diese Seite richtet sich an Entwicklerinnen und Entwickler. Wer selbst keine Software schreibt,
-ist hier falsch: Schritt-für-Schritt-Wege ohne Programmierkenntnisse stehen bei den
-[Anleitungen](/docs/anleitungen/), und ein bestimmtes Zeichen findet sich am schnellsten über
-[Zeichen suchen](/docs/explorer/).
+Hier bringst du ein Zeichen aus dem Katalog auf den Bildschirm: als SVG-String, als
+React-Komponente, als Web Component und auf einer MapLibre-Karte. Jedes Beispiel unten ist
+vollständig und läuft so, wie es dasteht.
 
-## Was du in fünf Minuten hast
+## Installation
 
-Am Ende dieser Seite steht ein echtes Zeichen aus dem Katalog — {example.title}
-(<code class="ez-mono">{example.id}</code>) — in vier vollständigen, lauffähigen Beispielen auf
-dem Bildschirm: als SVG-String ohne Framework, als React-Komponente, als Custom Element ohne
-Framework und als Bild auf einer echten MapLibre-Karte. Kein Beispiel ist ein Ausschnitt; jedes
-lässt sich unverändert in ein eigenes Projekt kopieren.
+Alle Pakete liegen auf npm. Für den Anfang brauchst du zwei:
 
-## Voraussetzungen
+```bash
+npm install @einsatzzeichen/core @einsatzzeichen/schema
+```
 
-Die acht Pakete dieses Projekts sind **Workspace-Pakete**, kein npm-Release: alle
-`packages/*/package.json` tragen `"private": true` und zeigen mit `main` auf `./src/index.ts`.
-`npm install @einsatzzeichen/core` funktioniert nirgendwo — die Beispiele unten laufen innerhalb
-eines Checkouts dieses Repositories, eingebunden über `workspace:*`.
+Für die anderen Wege kommt das passende Paket dazu: `@einsatzzeichen/react` (ab React 18),
+`@einsatzzeichen/web-component` oder `@einsatzzeichen/maplibre` zusammen mit `maplibre-gl`.
 
-Alles, was die Beispiele brauchen, liegt in `@einsatzzeichen/core` und `@einsatzzeichen/schema`:
-Bausteine, Renderer und der eine Aufruf `drawSymbol()`, der aus der Beschreibung eines Zeichens
-(`SymbolSpec`) die Zeichnung macht. Das Prüfpaket `@einsatzzeichen/conformance` ist dafür nicht
-nötig.
+Zeichen mit Kürzel brauchen die Schrift Einsatzzeichen Sans. `core` bringt sie mit. Binde sie
+einmal in deiner Anwendung ein:
 
-**Die Schrift gehört zum Zeichen** (mehr dazu in der
-[Anleitung für Software](/docs/anleitungen/software/#zwei-fallstricke)). `renderSvg()` schreibt
-`font-family="Einsatzzeichen Sans"` in jedes Zeichen mit Kürzel. Ohne ausgelieferte Schriftdatei setzt der
-Browser eine Ersatzschrift mit anderen Vorschubbreiten. `core` liefert sie mit:
-`import '@einsatzzeichen/core/fonts/text.css'` (SIL OFL 1.1).
+```ts
+import '@einsatzzeichen/core/fonts/text.css';
+```
 
-## Vier Wege zum ersten Zeichen
+Ohne die Schrift nimmt der Browser eine Ersatzschrift, und das Kürzel sitzt nicht mehr an seinem
+Platz. Mehr dazu unter [In eigene Software einbauen](/docs/anleitungen/software/#worauf-du-achten-musst).
+
+## Zwei Wege zur Zeichnung
+
+`core` macht aus einer Angabe eine Zeichnung (`Drawing`). Daraus erzeugt `renderSvg()` ein SVG oder
+`renderCanvas()` ein Bild auf einem Canvas. Für die Angabe gibt es zwei Formen:
+
+- **Beschreibung (`Sign`) mit `draw()`** aus `@einsatzzeichen/core`. Du sagst, was gemeint ist:
+  Grundzeichen, Organisation, Größenordnung, Fähigkeiten, Text. `draw()` zeichnet immer etwas.
+  Was nicht passt, lässt es weg und nennt es in `omitted`. `fidelity` sagt, wie nah das Bild an
+  der Vorlage ist: `measured` (Wie im Original), `derived` (Nach den Regeln gebaut) oder
+  `simplified` (Nicht alles im Bild). So arbeitet der [Baukasten](/builder/).
+- **Bauplan (`SymbolSpec`) mit `drawSymbol()`** aus `@einsatzzeichen/core/exact`. Hier steht jedes
+  Feld so, wie das Zeichen gebaut wird. Lehnen die Regeln den Bauplan ab, wirft `drawSymbol()`
+  einen Fehler. So sind die Zeichen des Katalogs beschrieben, und so arbeiten die Beispiele unten.
+
+Ein Beispiel mit `draw()` und alle Felder der Beschreibung stehen auf der Seite
+[core](/docs/pakete/core/).
+
+## Das erste Zeichen
 
 <QuickstartExample symbol={example} />
 
-Alle vier Kanäle komponieren dieselbe <code class="ez-mono">SymbolSpec</code> mit
-`drawSymbol()` zu derselben Zeichnung; sie unterscheiden sich nur darin, wie diese
-Zeichnung danach auf den Bildschirm kommt. Die beiden Marken unter dem Zeichen gelten für jeden der
-vier Wege gleichermaßen: die linke sagt, ob die Geometrie gegen die Vorlage gemessen und mit Tests
-belegt ist, die rechte, ob eine Fachperson bestätigt hat, dass es das richtige Zeichen für seine
-Bedeutung ist. Beide Marken lassen sich programmatisch abfragen — `symbol.review.technical` und
-`symbol.review.domain` im Katalog-Snapshot, siehe [Baukasten](/builder/) und
-[Stand der Prüfung](/docs/coverage/).
+Das Beispiel ist {example.title} (<code class="ez-mono">{example.id}</code>). Alle vier Wege
+zeichnen denselben Bauplan mit `drawSymbol()`. Sie unterscheiden sich nur darin, wie die Zeichnung
+danach auf den Bildschirm kommt:
 
-**TypeScript, ohne Framework.** `renderSvg()` aus `@einsatzzeichen/core` macht aus einer Zeichnung
-einen SVG-String — das, was hinter den anderen drei Kanälen steckt. Läuft in Node genauso wie im
-Browser, ganz ohne Rahmenwerk.
+- **TypeScript:** `renderSvg()` macht aus der Zeichnung einen SVG-String. Das läuft in Node und im
+  Browser und steckt auch hinter den anderen drei Wegen.
+- **React:** `<Einsatzzeichen>` aus `@einsatzzeichen/react` rendert die Zeichnung als SVG-Element.
+  Willst du das Markup selbst setzen, nimm den Hook `useEinsatzzeichenSvg(drawing, options)`.
+- **Web Component:** `defineEinsatzzeichenElement()` aus `@einsatzzeichen/web-component` meldet
+  `<einsatzzeichen-symbol>` an. Mehrfaches Aufrufen schadet nicht. Danach setzt du
+  `element.drawing`.
+- **MapLibre:** `addSymbolImage()` aus `@einsatzzeichen/maplibre` rastert die Zeichnung und legt
+  sie mit `map.addImage()` in den Kartenstil. Ein Symbol Layer kann sie dann zeigen. Stil-URL und
+  Container `map` im Beispiel sind Platzhalter. Größe und Pixel Ratio probierst du unter
+  [Auf eine Karte legen](/docs/maplibre-lab/) aus.
 
-**React.** `<Einsatzzeichen>` aus `@einsatzzeichen/react` nimmt dieselbe Zeichnung entgegen und
-rendert sie als SVG-Element. Wer das Markup selbst platzieren will, nimmt stattdessen den Hook
-`useEinsatzzeichenSvg(drawing, options)` aus demselben Paket.
-
-**Web Component.** `defineEinsatzzeichenElement()` aus `@einsatzzeichen/web-component` registriert
-das Custom Element `<einsatzzeichen-symbol>` einmalig — danach reicht `element.drawing = …` in
-jeder Umgebung, mit oder ohne React. Der Aufruf ist idempotent und verträgt mehrfaches Ausführen.
-
-**MapLibre.** `addSymbolImage()` aus `@einsatzzeichen/maplibre` rastert die Zeichnung und ruft
-intern `map.addImage()` auf, damit das Zeichen in einem Symbol Layer der Karte erscheint. Zum
-Ausprobieren mit echter Karte, Größe und Pixel Ratio: [Karte](/docs/maplibre-lab/).
+Unter dem Bild steht, wie weit das Zeichen geprüft ist. Zeig diesen Stand auch in deiner
+Anwendung. Wie, steht unter [In eigene Software einbauen](/docs/anleitungen/software/#prüfstand-mit-anzeigen).
 
 <CodeTabs samples={samples} idPrefix="ez-quickstart" />
 
-## Und jetzt?
+## Weiter
 
 <div class="ez-grid ez-grid--2">
+  <a class="ez-card" href="/docs/anleitungen/software/">
+    <span class="ez-card__title">In eigene Software einbauen</span>
+    <span class="ez-card__text">Welches Paket für welchen Weg, und worauf du beim Einbau achten musst.</span>
+  </a>
   <a class="ez-card" href="/builder/">
     <span class="ez-card__title">Baukasten</span>
-    <span class="ez-card__text">Eine Beschreibung (<code class="ez-mono">Sign</code>) zusammensetzen und sofort sehen, was <code class="ez-mono">draw</code> daraus zeichnet.</span>
+    <span class="ez-card__text">Eine Beschreibung (<code class="ez-mono">Sign</code>) zusammensetzen und sofort sehen, was <code class="ez-mono">draw()</code> daraus zeichnet.</span>
   </a>
-  <a class="ez-card" href="/docs/explorer/">
-    <span class="ez-card__title">Zeichen suchen</span>
-    <span class="ez-card__text">Alle {snapshot.symbols.length} Zeichen des Katalogs durchsuchen und nach Organisation, Kapitel oder Prüfstand filtern.</span>
-  </a>
-  <a class="ez-card" href="/docs/anleitungen/software/">
-    <span class="ez-card__title">Anleitung für Software</span>
-    <span class="ez-card__text">Die acht Pakete, die vier Ausgabewege und die beiden Fallstricke im Zusammenhang.</span>
+  <a class="ez-card" href="/docs/pakete/core/">
+    <span class="ez-card__title">Pakete</span>
+    <span class="ez-card__text">Jedes Paket mit seinen Exporten, angefangen bei <code class="ez-mono">core</code>.</span>
   </a>
 </div>

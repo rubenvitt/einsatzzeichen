@@ -1,0 +1,128 @@
+---
+/**
+ * Eine Reihe Zeichen mit Namen und kurzer Erklärung, für die Lernseite (ESZ-177).
+ *
+ * Jedes Bild wird zur Buildzeit gezeichnet: entweder ein Zeichen aus dem Katalog (`slug`, dann
+ * verlinkt die Kachel auf seine Seite) oder eine Beschreibung (`spec`), die `drawSymbol` hier
+ * zusammensetzt. Komponiert eine Beschreibung nicht mehr, bricht der Build mit Hinweis, statt
+ * ein falsches Bild auszuliefern.
+ */
+import { renderSvg } from '@einsatzzeichen/core';
+import { drawSymbol } from '@einsatzzeichen/core/exact';
+import type { SymbolSpec } from '@einsatzzeichen/schema';
+import { loadSnapshot } from '../lib/snapshot';
+
+export interface ZeichenReiheItem {
+  /** Katalogzeichen; die Kachel verlinkt auf seine Seite. */
+  slug?: string;
+  /** Oder eine Beschreibung, die hier gezeichnet wird. */
+  spec?: SymbolSpec;
+  label: string;
+  note?: string;
+}
+
+interface Props {
+  items: ZeichenReiheItem[];
+  /** Eindeutig je Seite, für die IDs in den SVGs. */
+  id: string;
+}
+
+const { items, id } = Astro.props;
+const snapshot = loadSnapshot();
+const bySlug = new Map(snapshot.symbols.map((symbol) => [symbol.slug, symbol]));
+
+const tiles = items.map((item, index) => {
+  const idPrefix = `ez-lern-${id}-${index}`;
+  if (item.slug !== undefined) {
+    const symbol = bySlug.get(item.slug);
+    if (symbol === undefined) {
+      throw new Error(`Lernseite: Zeichen "${item.slug}" steht nicht im Katalog.`);
+    }
+    return {
+      ...item,
+      href: `/zeichen/${symbol.slug}/`,
+      svg: renderSvg(symbol.drawing, { size: 88, idPrefix }),
+    };
+  }
+  if (item.spec === undefined) throw new Error(`Lernseite: "${item.label}" ohne slug und spec.`);
+  try {
+    return { ...item, href: undefined, svg: renderSvg(drawSymbol(item.spec), { size: 88, idPrefix }) };
+  } catch (error) {
+    throw new Error(
+      `Lernseite: "${item.label}" lässt sich nicht mehr zeichnen: ` +
+        `${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+});
+---
+
+<ul class="ez-lern" data-pagefind-ignore>
+  {
+    tiles.map((tile) => {
+      const body = (
+        <>
+          <span class="ez-canvas ez-canvas--light ez-lern__canvas" aria-hidden="true">
+            <Fragment set:html={tile.svg} />
+          </span>
+          <span class="ez-lern__label">{tile.label}</span>
+          {tile.note !== undefined && <span class="ez-lern__note">{tile.note}</span>}
+        </>
+      );
+      return (
+        <li>
+          {tile.href !== undefined ? (
+            <a class="ez-lern__tile" href={tile.href}>
+              {body}
+            </a>
+          ) : (
+            <span class="ez-lern__tile">{body}</span>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .ez-lern {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--ez-space-3);
+    margin-block: var(--ez-space-4) var(--ez-space-6);
+    padding: 0;
+    list-style: none;
+  }
+  .ez-lern li {
+    margin: 0;
+  }
+  .ez-lern__tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ez-space-1);
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+  .ez-lern__canvas {
+    aspect-ratio: 1;
+    padding: var(--ez-space-3);
+  }
+  a.ez-lern__tile:hover .ez-lern__canvas,
+  a.ez-lern__tile:focus-visible .ez-lern__canvas {
+    border-color: var(--sl-color-accent);
+  }
+  .ez-lern__label {
+    font-weight: 600;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-white);
+    line-height: 1.3;
+  }
+  a.ez-lern__tile:hover .ez-lern__label {
+    color: var(--sl-color-text-accent);
+  }
+  .ez-lern__note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+    line-height: 1.45;
+  }
+</style>

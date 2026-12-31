@@ -97,8 +97,8 @@ const BULK_NOTE_MARKER = 'Sammelfreigabe';
  * Die Sammelfreigabe hinter den fachlichen „geprüft"-Marken — oder `undefined`, wenn die Daten
  * keine ausweisen.
  *
- * Warum das geprüft und nicht angenommen wird: die Seiten sagen „als Sammelfreigabe des
- * Projektinhabers, <Name>, <Datum>". Das ist eine Herkunftsbehauptung, und sie stimmt nur, solange
+ * Warum das geprüft und nicht angenommen wird: die Seiten sagen „als Sammelfreigabe von <Name>
+ * am <Datum>". Das ist eine Herkunftsbehauptung, und sie stimmt nur, solange
  * alle Freigaben denselben Prüfer, dasselbe Datum und eine Notiz tragen, die sie als Sammelfreigabe
  * ausweist. Trägt eine Freigabe später einen anderen Prüfer, ein anderes Datum oder eine Notiz ohne
  * dieses Wort, verschwindet der Halbsatz von allen Seiten — statt eine Herkunft zu behaupten, die
@@ -136,10 +136,11 @@ export function bulkDomainApprovalOfRows(rows: readonly ReviewedRow[]): BulkAppr
  *
  * Als Funktion und nicht als fünfmal getippter Satz: die Startseite, die Prüfseite und drei
  * Anleitungen sagen dasselbe, und fünf Fassungen desselben Satzes laufen auseinander, sobald eine
- * davon geändert wird. Der führende Gedankenstrich gehört dazu — die Aufrufer hängen den Halbsatz
- * unmittelbar an ihre eigene Aussage an.
+ * davon geändert wird. Das führende Komma gehört dazu, die Aufrufer hängen den Halbsatz
+ * unmittelbar an ihre eigene Aussage an. Seit ESZ-177 ohne Gedankenstrich und ohne die Rolle
+ * „Projektinhaber“: die Daten belegen Prüfer, Datum und Vermerk, nicht die Rolle.
  */
 export function bulkApprovalClause(approval: BulkApproval | undefined): string {
   if (approval === undefined) return '';
-  return ` — als Sammelfreigabe des Projektinhabers, ${approval.reviewer}, ${formatReviewDate(approval.date)}`;
+  return `, als Sammelfreigabe von ${approval.reviewer} am ${formatReviewDate(approval.date)}`;
 }

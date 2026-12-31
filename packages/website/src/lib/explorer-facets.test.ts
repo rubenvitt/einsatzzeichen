@@ -102,9 +102,9 @@ describe('explorerFacetGroups', () => {
 
   it('beschriftet die Art in Alltagssprache, je eine Option für jede der drei Arten', () => {
     expect(groups.kind.options).toEqual([
-      { value: 'derived-place', label: 'abgeleitet aus der Leitstelle', count: 1 },
-      { value: 'catalog-entry', label: 'aus der Vorlage vermessen', count: 1 },
       { value: 'composition-recipe', label: 'aus Grundzeichen zusammengesetzt', count: 1 },
+      { value: 'derived-place', label: 'aus Teilen der Leitstelle gebaut', count: 1 },
+      { value: 'catalog-entry', label: 'Originalzeichnung der Vorlage', count: 1 },
     ]);
   });
 
@@ -149,7 +149,7 @@ describe('explorerFacetGroups', () => {
     );
     expect(withTypical.kind.options).toContainEqual({
       value: 'typical',
-      label: 'typisches Einsatzmittel, ohne Vorlage zusammengesetzt',
+      label: 'typisches Einsatzmittel, nach den Regeln gebaut',
       count: 1,
     });
     expect(validFacetValues(withTypical).art).toContain('typical');
@@ -181,7 +181,7 @@ describe('explorerFacetGroups', () => {
 describe('validFacetValues', () => {
   it('gibt je URL-Feld genau die Werte, die eine Auswahlbox anbietet', () => {
     expect(validFacetValues(explorerFacetGroups(SYMBOLS, VOCABULARY, statusLabel))).toEqual({
-      art: ['derived-place', 'catalog-entry', 'composition-recipe'],
+      art: ['composition-recipe', 'derived-place', 'catalog-entry'],
       org: ['feuerwehr', 'thw'],
       kapitel: ['Anhang E.1', 'Kapitel 4.6'],
       // Sortiert nach Beschriftung, nicht nach Kennung: „BBK/BABZ 2025" vor „taktische-zeichen …".

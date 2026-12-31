@@ -1,6 +1,6 @@
 ---
-title: Stand der Prüfung
-description: Wie weit der Katalog ausgebaut ist, was an jedem Abschnitt der Vorlage geprüft wurde und was vor der ersten Vollversion noch offen ist — ohne Rundungen.
+title: Prüfstand im Detail
+description: Wie viel der Vorlage umgesetzt ist, was an jedem Eintrag geprüft wurde, was vor Version 1.0 offen ist und wie mit der Vorlage verglichen wird.
 ---
 
 import CoverageAxes from '../../../components/CoverageAxes.astro';
@@ -11,105 +11,129 @@ import { bulkApprovalClause, bulkDomainApprovalOfRows, reviewSummaryOfRows } fro
 
 export const snapshot = loadSnapshot();
 export const coverage = snapshot.coverage;
+export const entries = coverage.matrix.length;
 export const referenceAxis = axisByLabel(coverage.axes, 'Referenzabdeckung');
 // `of` ist bei der Achse „Regelabdeckung" bereits `ruleCoverage().length` (snapshot-axes.ts,
-// `coverageAxes()`) — dieselbe Zahl, die ein eigenes `ruleAxisCount`-Feld liefern würde, nur ohne
-// ein zweites Feld, das mit der ersten Zahl auseinanderlaufen könnte. `axisByLabel` wirft mit
-// Klartext, statt bei einem Tippfehler im Label still `undefined` zu rendern.
+// `coverageAxes()`). `axisByLabel` wirft mit Klartext, statt bei einem Tippfehler im Label still
+// `undefined` zu rendern.
 export const ruleAxis = axisByLabel(coverage.axes, 'Regelabdeckung');
+// Gezählt wird die Prüfliste: Einträge der Vorlage, also auch Bausteine ohne eigene Seite.
 export const listed = reviewSummaryOfRows(coverage.matrix);
+// Leer, solange die Daten keine Sammelfreigabe ausweisen (`bulkDomainApproval`).
 export const bulkApproval = bulkApprovalClause(bulkDomainApprovalOfRows(coverage.matrix));
+export const rowsWithPage = coverage.matrix.filter((row) => row.slug !== undefined).length;
+export const symbolsWithLegacyIds = snapshot.symbols.filter((symbol) => symbol.legacyIds.length > 0).length;
 
-Hier siehst du nach, wie belastbar ein Zeichen ist, bevor du dich darauf verlässt: wie viel der
-Vorlage überhaupt umgesetzt ist, was an jedem einzelnen Abschnitt geprüft wurde und wer wann
-geprüft hat. Unten steht die vollständige Prüfliste, durchsuchbar und sortierbar.
+Hier steht der Prüfstand des ganzen Katalogs: wie viel der Vorlage umgesetzt ist, was an jedem
+Eintrag geprüft wurde und was vor Version 1.0 noch offen ist. Unten steht die Tabelle aller
+Einträge zum Filtern und Sortieren.
 
-Wenn dich nur ein bestimmtes Zeichen interessiert, brauchst du diese Seite nicht — der Prüfstand
-steht auf der Seite jedes Zeichens, und was die Marken bedeuten, erklärt
-[Ein Zeichen finden](/docs/anleitungen/zeichen-finden/).
+Den Stand eines einzelnen Zeichens siehst du auf seiner Seite oder unter
+[Zeichen finden](/docs/explorer/). Was „technisch“ und „fachlich geprüft“ bedeuten, erklärt
+[Wie verlässlich sind die Zeichen?](/docs/grundlage/)
 
 ## Was geprüft wurde
 
+Gezählt werden hier Einträge der Vorlage. Ein Eintrag ist ein ganzes Zeichen oder nur ein Baustein,
+etwa eine Organisationsfarbe. Deshalb weichen die Zahlen von der Zahl der Zeichenseiten ab.
+
 <p>
-  {listed.technical.approved === coverage.matrix.length
-    ? `Alle ${coverage.matrix.length} Abschnitte sind technisch geprüft: das Bild stimmt mit der Vorlage überein.`
-    : `${listed.technical.approved} der ${coverage.matrix.length} Abschnitte sind technisch geprüft: das Bild stimmt mit der Vorlage überein.`}
+  {listed.technical.approved === entries
+    ? `Alle ${entries} Einträge sind technisch geprüft.`
+    : `${listed.technical.approved} der ${entries} Einträge sind technisch geprüft.`}
   {listed.technical.deviation > 0 &&
-    ` ${listed.technical.deviation} weichen an einer benannten Stelle ab — nachgemessen, aufgeschrieben und mit Begründung am Zeichen, also kein unbemerkter Fehler.`}
+    ` ${listed.technical.deviation} weichen an einer benannten Stelle von der Vorlage ab. Der Grund steht am Zeichen.`}
   {listed.technical.pending > 0 && ` Bei ${listed.technical.pending} steht die Messung noch aus.`}
 </p>
 
 <p>
-  {listed.domain.approved === coverage.matrix.length
-    ? `Fachlich geprüft sind alle ${coverage.matrix.length}: jemand hat bestätigt, dass es jeweils das richtige Zeichen für diese Bedeutung ist${bulkApproval}. Ein Prüfer, ein Datum; das Urteil steht mit Name, Datum und Notiz an jedem Abschnitt, und die Prüfliste unten zeigt es Zeile für Zeile.`
+  {listed.domain.approved === entries
+    ? `Fachlich geprüft sind alle ${entries}${bulkApproval}. Name, Datum und Notiz stehen an jedem Eintrag in der Tabelle unten.`
     : listed.domain.approved === 0
-      ? `Fachlich geprüft ist bisher keiner der ${coverage.matrix.length} Abschnitte. Technisch geprüft ist nicht fachlich geprüft: dass ein Bild stimmt, sagt nichts darüber, ob es das richtige Zeichen für seine Bedeutung ist.`
+      ? `Fachlich geprüft ist noch keiner der ${entries} Einträge.`
       : [
-          `Fachlich geprüft sind ${listed.domain.approved} der ${coverage.matrix.length} Abschnitte`,
-          listed.domain.pending > 0 ? `, bei ${listed.domain.pending} steht das Urteil aus` : '',
-          listed.domain.deviation > 0 ? `, und ${listed.domain.deviation} tragen eine dokumentierte Abweichung` : '',
-          '. Welcher Stand für ein bestimmtes Zeichen gilt, steht auf seiner Seite.',
+          `Fachlich geprüft sind ${listed.domain.approved} der ${entries} Einträge`,
+          listed.domain.pending > 0 ? `, bei ${listed.domain.pending} steht die Prüfung aus` : '',
+          listed.domain.deviation > 0 ? `, ${listed.domain.deviation} tragen eine dokumentierte Abweichung` : '',
+          '.',
         ].join('')}
 </p>
 
-Was ein fachliches Urteil nicht leistet, steht auf der Seite [Grundlage](/docs/grundlage/): die Vorlage
-selbst ist zurzeit keine geltende Vorschrift. Ihre vorläufige Anwendung ist aufgehoben,
-Veröffentlichung und Verbreitung sind bis zum Abschluss der Beratungen ausgesetzt.
-
 ## Wie weit der Katalog ausgebaut ist
 
-Drei Kennzahlen, jede misst etwas anderes. Nur die erste ist eine Bedingung, an der das Projekt
-scheitern kann; die anderen beiden beschreiben den Stand.
+Drei Kennzahlen, jede misst etwas anderes. Nur an der ersten kann ein Release scheitern.
 
-**Wie viel der Vorlage umgesetzt ist.** Von den {referenceAxis.of} Bildern des lokalen
-Vorlagenbestands beansprucht der Katalog {referenceAxis.value}. Der Rest ist nicht verschwunden,
-sondern erklärt: außerhalb des beanspruchten Umfangs, als Beispielanwendung oder Übersichtsblatt
-begründet ausgeschlossen, fachlich zurückgestellt — oder, wenn keiner dieser Gründe zutrifft,
-ausdrücklich als nicht zugeordnet gemeldet. Ein einziges nicht zugeordnetes Bild lässt die Prüfung
-scheitern; unerklärte Lücken kann es hier also nicht geben.
+**Referenzabdeckung.** Von den {referenceAxis.of} Bildern der Vorlage, die dem Projekt vorliegen,
+deckt der Katalog {referenceAxis.value} ab. Jedes übrige Bild hat einen benannten Grund. Es liegt
+außerhalb des Umfangs, ist eine Beispielanwendung oder ein Übersichtsblatt, oder es ist fachlich
+zurückgestellt. Ein Bild ohne Grund gilt als nicht zugeordnet und lässt die Prüfung scheitern.
 
-**Wie viel des Beschreibungsraums belegt ist.** Diese Zahl stellt die möglichen Angaben eines
-Zeichens — Organisation, Stärke, Fahrwerk, Körpermarken und die Piktogrammgruppen — gegen die,
-die im Katalog tatsächlich vorkommen: {ruleAxis.value} von {ruleAxis.of} Angabearten sind belegt.
-Dazu zählt sie die {snapshot.ruleIds.length} Regeln, die beschreiben, welche Angaben zusammen ein
-gültiges Zeichen ergeben. Reine Kennzahl, keine Bedingung.
+**Regelabdeckung.** Welche Arten von Angaben im Katalog mindestens einmal vorkommen, etwa
+Organisation, Größenordnung, Fahrwerk und die Piktogrammgruppen: {ruleAxis.value} von
+{ruleAxis.of}. Dazu kommen {snapshot.ruleIds.length} Regeln, die festlegen, welche Angaben
+zusammenpassen.
 
-**Wie viel sich zusammensetzen lässt.** Der Baukasten kann aus den fünf Kernangaben eines Zeichens
-mehr erzeugen, als in der Vorlage abgebildet ist. Diese Zahl sagt, wie viel — geprüft, indem jede
-Kombination wirklich zusammengesetzt wurde, nicht geschätzt. Bewusst ohne Prozentwert: Fähigkeiten,
-Körpermarken, Funktionsrollen und freie Beschriftung machen den vollen Raum unbegrenzt, und ein
-Anteil an etwas Unbegrenztem wäre eine Zahl ohne Aussage.
+**Generative Reichweite.** Wie viele gültige Zeichen sich aus Grundzeichen, Körpervariante,
+Organisation, Kopfzone und Fahrwerk zusammensetzen lassen. Jede Kombination wird dafür wirklich
+gezeichnet. Die Kachel zeigt die gültigen von allen durchgezählten Kombinationen.
+Fähigkeiten, Körpermarken, Funktionsrollen und freie Beschriftung zählen nicht mit, weil sie den Raum
+unbegrenzt machen. Einen Anteil am Ganzen gibt es deshalb nicht.
 
 <CoverageAxes />
 
-## Die Prüfliste, Zeile für Zeile
+## Alle Einträge
 
-Eine Zeile je geprüftem Abschnitt der Vorlage: Quelle und Fundstelle, Titel, Kennung im Katalog,
-Art, Zeichenprofil, beide Prüfstände und die Art des Nachweises. Filtern nach Bereich und
-Prüfstand, sortieren mit einem Klick auf die Spaltenüberschrift.
+Eine Zeile je Eintrag der Vorlage, mit Fundstelle, Titel, Kennung im Katalog, Art, Profil, beiden
+Prüfständen und Testnachweis. Filtern kannst du nach **Bereich**, **Status technisch**, **Status
+fachlich** und **Art**. Ein Klick auf eine Spaltenüberschrift sortiert.
 
-Nicht jede Zeile ist ein Zeichen: neben den {coverage.matrix.filter((row) => row.slug !== undefined).length}
-Zeilen mit eigener Seite stehen hier die Bausteine, aus denen Zeichen zusammengesetzt werden —
-Organisationsfarben, Stärken, Fahrwerke. Sie werden genauso geprüft, haben aber keine eigene Seite
-und stehen deshalb ohne Link in der Tabelle. Piktogramme, Zustände und Wetter haben dagegen
-eine eigene Seite: sie stehen auch ohne Grundzeichen auf der Karte.
+{rowsWithPage} Zeilen führen auf ihre Zeichenseite. Die übrigen {entries - rowsWithPage} sind
+Bausteine ohne eigene Seite, etwa Organisationsfarben, Größenordnungen und Fahrwerke. Sie werden
+genauso geprüft und stehen ohne Link in der Tabelle.
 
-{/* Ohne `rows`: die Insel holt die 544 Zeilen seit LFH-500 selbst aus `/catalog-snapshot.json`.
-    Als Prop serialisierte Astro sie in das `props`-Attribut der `<astro-island>` — 722 KB, die
-    diese Seite bei jedem Abruf mitschleppte. Der Fließtext oben rechnet weiterhin zur Bauzeit mit
-    `loadSnapshot()`; das ist Node-Code und landet in keinem Browserbündel. */}
+{/* Ohne `rows`: die Insel holt die Zeilen seit LFH-500 selbst aus `/catalog-snapshot.json`.
+    Als Prop serialisierte Astro sie in das `props`-Attribut der `<astro-island>` und blähte jede
+    Auslieferung dieser Seite auf. Der Fließtext oben rechnet beim Build mit `loadSnapshot()`. */}
 
 <CoverageMatrix client:visible />
 
-## Für Entwicklerinnen und Entwickler
+## Vergleich mit der Vorlage
 
-Die Zahlen dieser Seite kommen aus demselben Lauf wie `pnpm cli coverage` — `referenceInventory()`,
+Ein Bild aus der Vorlage neben das Zeichen aus dem Katalog zu stellen, geht nicht. Die Rechte an
+den Dateien der Vorlage sind ungeklärt. Deshalb kommt keine dieser Dateien ins Repository oder auf
+die Website. Das [Quellenregister](/docs/grundlage/) zeigt den Stand je Quelle.
+
+Verglichen wird trotzdem, als Messung. `matchFingerprint` aus `@einsatzzeichen/core/gates` misst die
+Körpergeometrie einer Zeichnung gegen Kennzahlen aus der Referenzdatei, mit einer Toleranz von
+0,01 SVG-Einheiten. Weicht ein Zeichen ab, steht der Grund als Notiz an seinem technischen
+Prüfstand. Dass sich die Ausgabe nicht unbemerkt ändert, zeigen die [Belege](/docs/belege/).
+
+Dass keine Referenzdatei durchrutscht, prüfen zwei Stellen. `pnpm cli verify:repository` prüft die
+eingecheckten Dateien auf Referenzdateien und verletzte Paketgrenzen. `snapshot-policy.test.ts`
+stellt sicher, dass der Katalog-Snapshot der Website keinen Referenzpfad und keinen
+Referenzdateinamen enthält. Nennt eine Prüfnotiz einen Dateinamen, wird er sichtbar geschwärzt.
+
+## Frühere Bezeichnungen
+
+<p>
+  {symbolsWithLegacyIds === 0
+    ? `Nach dem Namen eines Zeichens aus der SKK-/DV-102-Systematik von 2010/2011 kannst du noch nicht suchen. An keinem der ${snapshot.symbols.length} Zeichen ist eine frühere Kennung hinterlegt. Was eine Zuordnung verlangt, ist untersucht, die Erhebung aber nicht angesetzt.`
+    : `Eine frühere Kennung aus der SKK-/DV-102-Systematik von 2010/2011 ist an ${symbolsWithLegacyIds} der ${snapshot.symbols.length} Zeichen hinterlegt. Unter Zeichen finden kannst du danach suchen.`}
+</p>
+
+Die Untersuchung steht im Repository
+([`2026-08-28-lfh-433-legacy-migration-scoping.md`](https://github.com/rubenvitt/einsatzzeichen/blob/main/docs/superpowers/specs/2026-08-28-lfh-433-legacy-migration-scoping.md)):
+Inventar der alten Systematik, Abstand zur heutigen Vorlage und ein Vorschlag für das Datenmodell.
+Im Snapshot steht die frühere Kennung im Feld `legacyIds` von `SymbolSummary`.
+
+## Woher die Zahlen kommen
+
+Alle Zahlen dieser Seite kommen aus demselben Lauf wie `pnpm cli coverage`: `referenceInventory()`,
 `ruleCoverage()`, `validationRuleCoverage()`, `generativeReach()` und `releaseBlockers()` aus
-`@einsatzzeichen/conformance`, zur Bauzeit in den Katalog-Snapshot geschrieben. Die Website rechnet
-nichts nach; ein zweiter Rechenweg könnte vom ersten abweichen.
+`@einsatzzeichen/conformance`. Das Ergebnis steht beim Build im Katalog-Snapshot. Die Website
+rechnet nichts nach.
 
-Die Referenzabdeckung ist das einzige Gate der drei: eine nicht zugeordnete Referenzdatei lässt
-`pnpm cli coverage` mit Exit 1 scheitern. Die generative Reichweite wird mit dem echten
-`validateSpec()` und `composeFromCatalog()` ermittelt, nicht mit einer Nachbildung der Regeln.
-Die Namen der Referenzdateien stehen bewusst nicht im Snapshot (Repository-Policy, `pnpm cli
-verify:repository`); die Zahl der nicht zugeordneten Dateien steht darin.
+Die Referenzabdeckung ist das einzige Gate der drei Kennzahlen. Eine nicht zugeordnete
+Referenzdatei lässt `pnpm cli coverage` mit Exit 1 scheitern. Die generative Reichweite ermitteln
+das echte `validateSpec()` und `composeFromCatalog()`. Die Namen der Referenzdateien stehen nicht im
+Snapshot, nur die Zahl der nicht zugeordneten.

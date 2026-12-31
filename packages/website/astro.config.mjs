@@ -46,9 +46,7 @@ export default defineConfig({
     ...Object.fromEntries(
       [
         'anleitungen',
-        'anleitungen/zeichen-finden',
         'anleitungen/herunterladen',
-        'anleitungen/karte',
         'anleitungen/qgis',
         'anleitungen/dokument-und-druck',
         'anleitungen/eigenes-zeichen',
@@ -63,7 +61,14 @@ export default defineConfig({
     '/quickstart': '/docs/quickstart',
     '/explorer': '/docs/explorer',
     '/belege': '/docs/belege',
-    '/sources-und-diffs': '/docs/sources-und-diffs',
+    // Zusammengelegt (ESZ-177): Anleitung und Werkzeug stehen jetzt auf einer Seite, die frühere
+    // Seite „Sources & Diffs“ ist im Prüfstand aufgegangen.
+    '/anleitungen/zeichen-finden': '/docs/explorer',
+    '/docs/anleitungen/zeichen-finden': '/docs/explorer',
+    '/anleitungen/karte': '/docs/maplibre-lab',
+    '/docs/anleitungen/karte': '/docs/maplibre-lab',
+    '/sources-und-diffs': '/docs/coverage',
+    '/docs/sources-und-diffs': '/docs/coverage',
     // Bis 1.5 hieß das Prüfpaket `catalog` (LFH-571); gemerkte Links auf die alte Paketseite.
     '/pakete/catalog': '/docs/pakete/conformance',
     '/docs/pakete/catalog': '/docs/pakete/conformance',
@@ -94,40 +99,32 @@ export default defineConfig({
       sidebar: [
         { label: 'Überblick', link: '/docs/' },
         {
-          label: 'Anleitungen',
+          label: 'Zeichen nutzen',
           items: [
-            { label: 'Anleitungen', link: '/docs/anleitungen/' },
-            { label: 'Ein Zeichen finden', link: '/docs/anleitungen/zeichen-finden/' },
-            { label: 'Ein Zeichen herunterladen', link: '/docs/anleitungen/herunterladen/' },
-            { label: 'Ein Zeichen auf eine Karte legen', link: '/docs/anleitungen/karte/' },
-            { label: 'Zeichen in QGIS verwenden', link: '/docs/anleitungen/qgis/' },
-            { label: 'Ein Zeichen in ein Dokument setzen oder drucken', link: '/docs/anleitungen/dokument-und-druck/' },
-            { label: 'Ein Zeichen selbst zusammensetzen', link: '/docs/anleitungen/eigenes-zeichen/' },
-            { label: 'Zeichen in eigene Software einbauen', link: '/docs/anleitungen/software/' },
+            { label: 'Übersicht', link: '/docs/anleitungen/' },
+            { label: 'Zeichen finden', link: '/docs/explorer/' },
+            { label: 'Alle Zeichen', link: '/zeichen/' },
+            { label: 'Herunterladen', link: '/docs/anleitungen/herunterladen/' },
+            { label: 'In Dokumente setzen und drucken', link: '/docs/anleitungen/dokument-und-druck/' },
+            { label: 'Auf eine Karte legen', link: '/docs/maplibre-lab/' },
+            { label: 'In QGIS verwenden', link: '/docs/anleitungen/qgis/' },
+            { label: 'Selbst zusammensetzen', link: '/docs/anleitungen/eigenes-zeichen/' },
+            { label: 'Wie verlässlich sind die Zeichen?', link: '/docs/grundlage/' },
           ],
         },
         {
-          label: 'Einstiege',
+          label: 'Zeichen lernen',
+          items: [{ label: 'So ist ein Zeichen aufgebaut', link: '/docs/lernen/aufbau/' }],
+        },
+        {
+          label: 'Entwickeln',
           items: [
-            { label: 'Zeichen suchen', link: '/docs/explorer/' },
-            { label: 'Baukasten', link: '/builder/' },
-            { label: 'Karte', link: '/docs/maplibre-lab/' },
             { label: 'Quickstart', link: '/docs/quickstart/' },
-          ],
-        },
-        { label: 'Zeichen', link: '/zeichen/' },
-        {
-          label: 'Hintergrund',
-          items: [
-            { label: 'Grundlage', link: '/docs/grundlage/' },
-            { label: 'Stand der Prüfung', link: '/docs/coverage/' },
+            { label: 'In eigene Software einbauen', link: '/docs/anleitungen/software/' },
+            { label: 'Prüfstand im Detail', link: '/docs/coverage/' },
             { label: 'Belege', link: '/docs/belege/' },
-            { label: 'Sources & Diffs', link: '/docs/sources-und-diffs/' },
+            { label: 'Pakete', items: [{ autogenerate: { directory: 'docs/pakete' } }] },
           ],
-        },
-        {
-          label: 'Pakete',
-          items: [{ autogenerate: { directory: 'docs/pakete' } }],
         },
       ],
     }),

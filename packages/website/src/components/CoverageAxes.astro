@@ -80,14 +80,14 @@ const totalBlockers = coverage.blockers.length;
       {
         totalBlockers === 0 ? (
           <p>
-            Zurzeit keiner. Kein Zeichen, keine Quelle und kein Zeichenprofil hält die erste
-            Vollversion auf. Käme ein Punkt dazu, stünde er hier mit seiner Kennung.
+            Zurzeit keiner. Kein Zeichen, keine Quelle und kein Zeichenprofil hält Version 1.0
+            auf.
           </p>
         ) : (
           <>
             <p>
-              {totalBlockers} offene Punkte, nach Art gruppiert. Aufklappen zeigt, welche Zeichen
-              oder Quellen dahinterstehen:
+              {totalBlockers} offene Punkte, nach Art gruppiert. Klapp eine Gruppe auf, um ihre
+              Kennungen zu sehen.
             </p>
             <ul class="ez-coverage-keygroups">
               {blockerGroups.map((group) => (
@@ -111,14 +111,12 @@ const totalBlockers = coverage.blockers.length;
     </div>
 
     <div class="ez-note">
-      <p class="ez-note__title">Zeichen, deren fachliche Prüfung noch aussteht</p>
+      <p class="ez-note__title">Einträge, deren fachliche Prüfung noch aussteht</p>
       {
         coverage.openDomainReviewsByArea.length === 0 ? (
           <p>
-            Zurzeit keines. Für jeden der {coverage.entries} Einträge steht ein fachliches Urteil
-            im Katalog — mit Name, Datum und Notiz an jedem einzelnen Eintrag. Welches Urteil für
-            ein bestimmtes Zeichen gilt, steht in der Prüfliste unten und auf der Seite des
-            Zeichens.
+            Zurzeit keiner. Für alle {coverage.entries} Einträge liegt ein fachliches Urteil vor,
+            jeweils mit Name, Datum und Notiz. Was für ein Zeichen gilt, steht auf seiner Seite.
           </p>
         ) : (
           <ul class="ez-coverage-keygroups">
@@ -145,9 +143,8 @@ const totalBlockers = coverage.blockers.length;
   <aside class="ez-note" aria-label="Kontrastausnahmen">
     <p class="ez-note__title">Kontrastausnahmen</p>
     <p>
-      Eine Kontrastausnahme ist kein offener Punkt, sondern ein entschiedener: der Katalog führt
-      hier bewusst ein Farbpaar, das seine eigene Lesbarkeitsschwelle verfehlt, weil die Vorlage es
-      so zeichnet.
+      Diese Farbpaare haben weniger Kontrast, als der Katalog sonst verlangt. Die Vorlage zeichnet
+      sie so, deshalb bleiben sie. Das ist entschieden und kein offener Punkt.
     </p>
     {
       coverage.contrastExceptions.length === 0 ? (

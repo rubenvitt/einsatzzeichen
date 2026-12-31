@@ -1,170 +1,95 @@
 ---
-title: Ein Zeichen selbst zusammensetzen
-description: Im Baukasten ein Zeichen beschreiben — suchen, Familie wählen, nur passende Angaben setzen — und lesen, was nicht ins Bild kam und warum.
+title: Selbst zusammensetzen
+description: Im Baukasten ein Zeichen bauen, das nicht im Katalog steht, und es als Datei oder Link mitnehmen.
 ---
 
 import { loadSnapshot } from '../../../../lib/snapshot';
 
 export const snapshot = loadSnapshot();
 
-Nicht jedes Zeichen, das ihr braucht, steht im Katalog. Im [Baukasten](/builder/) beschreibst du
-eines: was es ist, wem es gehört, was es kann, welche Größe es hat. Das Bild dazu entsteht sofort.
+Steht ein Zeichen nicht im Katalog, baust du es im [Baukasten](/builder/). Du gibst an, was es
+ist, wem es gehört, was es kann und wie groß die Einheit ist. Wie ein Zeichen aufgebaut ist,
+erklärt [So ist ein Zeichen aufgebaut](/docs/lernen/aufbau/).
 
-Der Baukasten zeigt dabei nur Angaben, die zu deinem Zeichen passen. Was hier nicht passt, steht
-eingeklappt darunter, jeweils mit dem Grund. {snapshot.ruleIds.length} Regeln beschreiben, welche
-Angaben zusammenpassen; du musst sie nicht kennen, du liest sie beim Bauen.
+## Anfangen
 
-## Schritt für Schritt
+Am schnellsten geht es von einem ähnlichen Zeichen aus. Unter **Was willst du zeichnen?** stehen
+die Vorlagen, die oft gebraucht werden (**Häufig gebraucht**). Aufgeklappt zeigt **Alle Vorlagen
+nach Fachrichtung** den ganzen Katalog. Du kannst auch tippen, etwa „RTW“ oder „Bergungsgruppe“.
+Klick eine Vorlage an und ändere, was anders sein soll. Von der Seite eines Zeichens kommst du mit
+**Im Baukasten öffnen** direkt hierher. **Neu beginnen** startet mit einer leeren Einheit.
 
-1. Öffne den [Baukasten](/builder/).
+## Die Schritte
 
-2. Fang mit der Suche an. Unter **Was willst du zeichnen?** tippst du ein, was du suchst, etwa
-   „RTW“, „Bergungsgruppe“ oder eine Fundstelle wie „E.1.1“. Ein Klick auf einen Treffer lädt das
-   Zeichen, und du änderst nur, was anders sein soll. Von der Seite eines Zeichens führt dich
-   **Im Baukasten öffnen** direkt mit diesem Zeichen hierher. **Beispiel laden** holt ein
-   zufälliges Zeichen, **Neu beginnen** die leere Einheit.
+Die Leiste oben zeigt die Schritte und darunter, was du gewählt hast. Mit **Weiter** oder einem
+Klick in die Leiste wechselst du den Schritt. **Alles auf einer Seite** zeigt alle untereinander.
+Schritte, die zur gewählten Art nichts anbieten, fehlen.
 
-3. Darunter führt dich der Baukasten in Schritten. Die Leiste oben nennt sie (**Art**,
-   **Organisation**, **Aufgabe**, **Größe und Form**, **Zustand**, **Beschriftung**, **Fertig**)
-   und unter jedem Schritt, was du dort gewählt hast. **Weiter** führt zum nächsten Schritt, ein
-   Klick in die Leiste springt direkt hin. Lieber alles untereinander? **Alles auf einer Seite**
-   zeigt alle Schritte auf einmal, und dein Browser merkt sich die Wahl.
+1. **Art:** Unter **Was ist es?** wählst du die Familie: Einheit, Person, Fahrzeug, Stelle und
+   Gebäude, Behälter und Ressource, Lage, Sonderformen oder Freistehend. Hat eine Familie mehrere
+   Arten, etwa Land-, Wasser- und Luftfahrzeug, wählst du darunter die Art.
+2. **Organisation:** Sie bestimmt die Farbe, etwa Rot für die Feuerwehr und Blau für das THW. Die
+   Bundespolizei steht unter Polizei. Eine Farbe ohne Organisation findest du eingeklappt darunter.
+3. **Aufgabe:** die Fachaufgaben, also was die Einheit kann, etwa Bergung oder Sanität. Über
+   **Fachaufgabe suchen** findest du sie, ein Klick fügt sie hinzu. Wo das Symbol im Zeichen sitzt,
+   legt der Baukasten nach der Vorlage fest.
+4. **Größe und Form:**
+   - **Größe und Ebene**: die Größenordnung über dem Zeichen, von Trupp bis Verband, oder die
+     Verwaltungsstufe wie Gemeinde oder Kreis.
+   - **Funktion**: die Führungsfunktion einer Person, etwa Einsatzleiter oder Zugführer.
+   - **Fahrwerk**: das Zusatzzeichen unter einem Fahrzeug, das zeigt, wo es fahren kann.
+     **straßenfähig** (Kfz-Kategorie 1) fährt auf befestigten Wegen, **geländefähig**
+     (Kategorie 2) auf allen Wegen und bedingt im Gelände, **geländegängig** (Kategorie 3) auf
+     allen Wegen und im Gelände. Dazu kommen Amphibien-, Ketten- und Schienenfahrzeug und
+     Anhänger.
+   - **Bauform**: Kennt die Vorlage für eine Art mehrere Formen, wählst du zwischen der
+     **Grundform** und einer Variante, etwa **mit Fußband** für Versorgung und Logistik.
+5. **Zustand:** Zustände, Gefahrenhinweise und die Tendenz. Die lange Liste hat ein Suchfeld, das
+   auch ganze Gruppen wie „Brandphase“ findet.
+6. **Beschriftung:** der Text im Zeichen, etwa „ILS“ in der **Mitte** und das Kürzel des Kreises
+   **Unten rechts**. Unter **Weitere Textstellen** gibt es die übrigen Ecken und Text über und
+   unter dem Zeichen. **Größe in der Mitte** auf **Groß** setzt ein kurzes Kürzel so hoch wie
+   „LtS“ an der Leitstelle (D.2.5). Für Personen- oder Gerätedekontamination trägst du zur
+   Fachaufgabe **Dekontaminieren** in der **Mitte** „P“ oder „G“ ein.
+7. **Fertig:** Hier steht dein Zeichen in Worten. **ändern** führt zurück in den Schritt.
 
-   Im ersten Schritt, **Was ist es?**, wählst du die Familie: Einheit, Person, Fahrzeug, Stelle und Gebäude,
-   Behälter und Ressource, Lage, Sonderformen oder Freistehend. Hat eine Familie mehrere Arten,
-   etwa Land-, Wasser- und Luftfahrzeug, wählst du darunter die Art.
+Für ein Zeichen ohne Grundform, etwa einen Pfeil, eine Grenze, das Wetter oder ein einzelnes
+Piktogramm, wählst du die Familie **Freistehend** und darunter die Art. Dann gibt es nur die
+Schritte **Art**, **Merkmale** und **Fertig**. Unter **Merkmale** kombinierst du beim Wetter etwa
+die Wolke mit „Schneiend“ und der **Intensität**.
 
-4. Danach kommen nur die Schritte und Abschnitte, die zu dieser Art passen. An einer Einheit gibt
-   es kein Fahrwerk, an einem Fahrzeug keine Funktion, und bietet eine Art keinen Zustand an,
-   fehlt der Schritt **Zustand** ganz. Die möglichen Abschnitte, im Schritt **Größe und Form**
-   stehen Größe und Ebene, Funktion, Fahrwerk und Darstellung beisammen:
+## Was über der Vorschau steht
 
-   - **Organisation**: Feuerwehr, THW und die übrigen; sie bestimmt die Farbe. Für die
-     Bundespolizei wählst du Polizei. Eine Farbe ohne Organisation findest du eingeklappt darunter.
-   - **Fachaufgaben**: was die Einheit kann, als Suche mit Piktogrammen. Ein Klick fügt hinzu, ein
-     Klick auf eine gewählte Aufgabe entfernt sie. Ob ein Piktogramm in der Box oder randbündig am
-     Körper steht, entscheidet der Baukasten nach der Vorlage.
-   - **Größe und Ebene**: Stärke von Trupp bis Verband, Verwaltungsstufe oder ein Balken im Kopf.
-   - **Funktion**: die Fassung einer Führungsfunktion.
-   - **Fahrwerk**: die Art des Fahrzeugs.
-   - **Darstellung**: eine zweite Zeichnung, wo die Vorlage zwei kennt, etwa den Giebel an der
-     ortsfesten Stelle.
-   - **Zustand**: Zustände, Gefahrenhinweise und die Tendenz.
-   - **Text**: was im Zeichen steht, etwa „ILS“ in der **Mitte** und ein Kreiskürzel **unten
-     rechts**. Unter **Weitere Textstellen** gibt es die übrigen Ecken und Text über und unter dem
-     Zeichen. **Größe in der Mitte** auf **Groß** setzt ein kurzes Kürzel so hoch wie „LtS“ an der
-     Leitstelle (D.2.5).
+Über dem Bild steht, wie nah es an der Vorlage ist:
 
-   Lange Auswahlen haben ein Suchfeld darüber: die **Funktion**, der **Zustand** und bei
-   freistehenden Zeichen das Piktogramm. Die Suche findet Namen auch ohne Umlaute („Ueberschwemmt“)
-   und ganze Gruppen („Brandphase“, „Kommunikation“). Sie filtert die passenden Werte und die
-   eingeklappte Liste „passen hier nicht“ gleich; was schon gesetzt ist, bleibt stehen.
+- **Wie im Original**: Das Bild deckt sich mit der Zeichnung in der Vorlage.
+- **Nach den Regeln gebaut**: Die Vorlage zeigt dieses Zeichen nicht. Es ist nach ihren Regeln aus
+  Teilen anderer Zeichen zusammengesetzt. Welche, steht unter dem Bild.
+- **Nicht alles im Bild**: Ein Teil deiner Auswahl lässt sich nicht zeichnen und fehlt. Unter
+  **Nicht im Bild** steht, welcher und warum.
 
-   Personen- und Gerätedekontamination unterscheidet die Vorlage nur durch einen Buchstaben: Wähle
-   die Fachaufgabe **Dekontaminieren** und trag in der **Mitte** „P“ oder „G“ ein. Der Buchstabe
-   steht dann wie in C.1.8 und C.1.10 zwischen den beiden Klammern.
-
-   Im Schritt **Fertig** steht dein Zeichen in Worten, Zeile für Zeile; **ändern** führt zurück
-   in den Schritt. Lädst du über die Suche ein Zeichen, landest du gleich dort.
-
-5. Sieh dir das Ergebnis an. Der Baukasten zeigt es groß und in drei kleinen Größen, auf hellem wie
-   dunklem Untergrund. Über dem Bild steht, wie treu es ist:
-
-   - **Vermessen**: jedes Teil ist an einem Original der Vorlage nachgemessen.
-   - **Abgeleitet**: das Bild trägt Teile, die der Baukasten aus ähnlichen Zeichen übernommen hat.
-     Welche, steht aufklappbar unter dem Bild.
-   - **Vereinfacht**: eine Angabe kam nicht ins Bild. Unter **Nicht im Bild** steht, welche und
-     warum; im Formular trägt sie die Marke „nicht im Bild“, damit du sie entfernen oder ändern
-     kannst.
-
-6. Nimm das Ergebnis mit: SVG, PNG oder **Link kopieren**. Auch die Adresszeile trägt dein Zeichen;
-   wer den Link öffnet, sieht genau dein Zeichen, gespeichert wird nichts auf einem Server.
-
-## Wenn ein Wert „hier nicht passt“
-
-Unter einer Auswahl steht manchmal **3 weitere passen hier nicht**. Klappst du das auf, steht zu
-jedem Wert der Grund: zwei Zustände derselben Skala schließen sich aus, ein Kopf passt nicht an
-diese Art, ein Wert ist an dieser Art noch nicht vermessen. Meist hilft ein anderer Wert oder eine
-andere Art.
-
-Ein Zeichen, das eine solche Angabe trotzdem trägt, etwa aus einem Link, zeichnet der Baukasten
-trotzdem: Er lässt die eine Angabe weg und sagt es unter **Nicht im Bild**. Das Zeichen bricht nie
-ab.
-
-## Ein Zeichen ohne Grundzeichen
-
-Manche Zeichen stehen ohne Grundzeichen auf der Lagekarte: ein Pfeil für die Richtung einer
-Maßnahme, eine Grenze zwischen Einsatzabschnitten, das Wetter, ein Tierzustand, die
-Einzeldarstellung eines Zustands oder ein einzelnes Piktogramm, etwa ein Kommunikationszeichen.
-Dafür wählst du die Familie **Freistehend** und darunter die Art.
-
-1. Wähle den Wert. Ein Pfeil oder eine Linie steht auf dem Verlauf der Vorlage. An der Grenze mit
-   taktischer Stärke setzt der Baukasten die Stärke „Zug“ ein; du kannst sie ändern.
-2. Beim **Wetter** kombinierst du die Werte: zur Wolke etwa „Schneiend“ und darunter die
-   **Intensität**. Ein Wert bleibt immer stehen; nimm erst einen neuen dazu, dann den alten weg.
-3. Ein Personenzustand wie „Person unverletzt“ gehört an die Person; er steht deshalb unter „passt
-   hier nicht“ und lässt sich in der Familie **Person** setzen.
-
-Lädst du über die Suche ein freistehendes Zeichen, etwa die Faxübertragung, stellt der Baukasten
-selbst auf **Freistehend** um.
-
-## Warum eine Kombination nicht passt
-
-Die Regeln sind keine Willkür des Programms. Sie halten fest, was in der Vorlage zusammenpasst,
-etwa dass eine bestimmte Marke nur in einer bestimmten Zone stehen darf oder dass zwei Angaben
-sich gegenseitig ausschließen. Ein Zeichen, das gegen eine solche Regel verstößt, wäre kein
-schwieriges Zeichen, sondern ein falsches.
-
-Abgeleitet heißt dagegen nicht falsch: Die Vorlage zeigt längst nicht jede erlaubte Kombination.
-Ein Verband III über einer taktischen Formation oder ein Piktogramm in einer Grundform, in der es
-nie gezeichnet wurde, hat kein Original. Der Baukasten übernimmt die fehlenden Teile aus ähnlichen
-Zeichen, verschiebt, verkleinert oder passt sie ein. Die Lage eines Teils kann deshalb leicht von
-dem abweichen, was eine Zeichnerin gewählt hätte.
+Unter einer Auswahl steht manchmal „… weitere gehen mit deiner Auswahl nicht“. Aufgeklappt steht
+bei jedem Wert der Grund, etwa dass sich zwei Zustände ausschließen.
 
 <div class="ez-note">
-<span class="ez-note__title">Gezeichnet heißt hier nur: keine Regel verletzt</span>
+<span class="ez-note__title">Ein selbst gebautes Zeichen ist ein Entwurf</span>
 
-Wenn der Baukasten dein Zeichen zeichnet, heißt das, dass die Zusammenstellung keiner der
-{snapshot.ruleIds.length} Regeln widerspricht. Es heißt **nicht**, dass die Bedeutungskombination
-fachlich belegt oder in der Praxis üblich ist. Eine fachliche Prüfung gibt es überhaupt nur für
-die Zeichen im Katalog; für ein selbst zusammengesetztes gibt es keine, und der Baukasten
-behauptet auch keine.
-
-Ein selbst gebautes Zeichen ist ein Entwurf. Für eine verbindliche Verwendung gehört es einer
-fachkundigen Person vorgelegt.
+Zeichnet der Baukasten dein Zeichen, widerspricht es keiner der {snapshot.ruleIds.length} Regeln,
+die festhalten, was nach der Vorlage zusammenpasst. Ob die Kombination fachlich stimmt, prüft er
+nicht. Leg das Zeichen jemandem vom Fach vor, bevor du es verbindlich einsetzt.
 
 </div>
 
+## Mitnehmen
+
+**SVG** und **PNG** speichern das Zeichen als Datei. Unter **PNG-Größe** wählst du 512, 1024 oder
+2048 Pixel. **Weißer Grund** hilft bei Programmen, die Durchsichtiges schwarz oder grau zeigen.
+**SVG kopieren** legt das Zeichen in die Zwischenablage. **Link kopieren** gibt dir eine Adresse,
+die genau dein Zeichen öffnet. Gespeichert wird dabei nichts auf einem Server.
+
 ## Für Entwicklerinnen und Entwickler
 
-Der Baukasten ist ein Formular über die Beschreibung `Sign` aus `@einsatzzeichen/core`, nicht über
-den Bauplan `SymbolSpec`. Bei jeder Änderung zeichnet `draw(sign)` das Zeichen; `draw` wirft nie,
-sondern liefert neben der Zeichnung `fidelity` (vermessen, abgeleitet, vereinfacht), die
-weggelassenen Angaben in `omitted` mit Grund und den aufgelösten Bauplan in `exact`.
-
-Welche Abschnitte erscheinen und welche Werte passen, fragt der Baukasten mit `choices(sign, feld)`
-ab: ein Abschnitt steht da, wenn ein Wert gesetzt ist oder wenigstens einer passt. Fachaufgaben
-sind rund 90; befragt werden nur die gerade sichtbaren Kacheln
-(`choices(sign, 'tasks', { candidates })`). Die Familien kommen aus `KIND_FAMILIES`.
-
-Ein Treffer der Suche lädt über `fromExact(symbol.spec)`; der Weg vom Bauplan zur Beschreibung und
-zurück ist für jedes Katalogzeichen bytegleich (Roundtrip-Prüfung im Paket `conformance`). Den
-Bauplan zeigt der eingeklappte Abschnitt **Bauplan (Experte)**: oben die Beschreibung als JSON zum
-Bearbeiten, die auch einen Bauplan annimmt, darunter der aufgelöste Bauplan, wie `draw` ihn
-gezeichnet hat. Technische Körpermarken, Fassungen und Messwerte stehen in der Beschreibung unter
-`exact`.
-
-Manche Fachaufgaben zeichnet die Referenz am Landfahrzeug in einer zweiten Fassung, etwa die
-Drehleiter weiter rechts, damit ein langer Text oben links Platz hat. Steht eine solche Fachaufgabe
-randbündig im Zeichen, bietet **Bauplan (Experte)** über dem JSON die **Fassung der Fachaufgaben**
-an: „Grundfassung“ und die weiteren Fassungen, jede mit Vorschau. Die Wahl steht unter
-`exact.bodyMarkRenditions`; `renditionChoices(sign, task)` liefert dieselbe Auswahl für eigene
-Oberflächen. An anderen Körperformen überträgt die Bibliothek die Fassung (abgeleitet). Ist eine
-Fassung gewählt, nennt die Kopfzeile des Abschnitts das auch im eingeklappten Zustand.
-
-Der Zustand steht als `?spec=` in der Adresse, als Hülle `{"v":2,"sign":{…}}` in base64url
-(`encodeSignParam`). `decodeSignParam` liest auch die Hülle v1 und die rohen Links von vor LFH-577;
-alte Links bleiben gültig. Geschrieben wird entprellt über `history.replaceState`, weil Safari bei
-zu häufigem Schreiben wirft; ein unlesbarer Link setzt den Baukasten auf die leere Einheit und sagt,
-was er nicht lesen konnte. Die Codebeispiele zeigen die Kurzform mit `draw(sign)` und `sign` an
-React, Web Component und MapLibre (`src/lib/code-samples.ts`).
+Der Baukasten ist ein Formular über die Beschreibung `Sign` aus `@einsatzzeichen/core`, gezeichnet
+mit `draw(sign)`. Den Bauplan als JSON zeigt der eingeklappte Abschnitt **Bauplan (Experte)**. Mehr
+unter [In eigene Software einbauen](/docs/anleitungen/software/) und auf der
+[Paketseite core](/docs/pakete/core/).

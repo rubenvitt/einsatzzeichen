@@ -1,42 +1,22 @@
 ---
 title: core
-description: Das Produkt — Bausteine und Geometrie der Zeichen, Kompositionsmotor, Regelvalidierung, Renderer für SVG und Canvas und die Gates für Kontrast, viewBox und Textmetrik.
+description: Zeichnet Einsatzzeichen als SVG oder auf ein Canvas, aus einer einfachen Beschreibung oder einem exakten Bauplan.
 ---
 
-Diese Seite richtet sich an Entwicklerinnen und Entwickler. Wer ein Zeichen nur finden,
-herunterladen, drucken oder auf eine Karte legen möchte, braucht sie nicht — dafür gibt es
-die [Anleitungen](/docs/anleitungen/).
+`@einsatzzeichen/core` baut ein Zeichen und gibt es aus. Es ist der einzige Renderer im Projekt:
+React, Web Component, MapLibre und QGIS zeichnen alle über `renderSvg` oder `renderCanvas`. So
+sieht ein Zeichen überall gleich aus. `core` hat keine Fremdabhängigkeiten, importiert kein
+`node:*` und läuft im Browser wie in Node.
 
-`@einsatzzeichen/core` ist das Produkt: alles, was es braucht, um ein Zeichen zu bauen und
-auszugeben. Wer die Bibliothek nutzt, braucht `core`, `schema` und einen Ausgabekanal. Der Weg
-von der Beschreibung eines Zeichens zum fertigen Bild ist ein einziger Aufruf, `draw()`. Das
-[Prüfpaket](/docs/pakete/conformance/) braucht dafür niemand; es hält die Belege, an denen sich
-die Zeichen messen lassen.
+## Installation
 
-Hier liegen die Bausteine: Grundzeichen, Organisationsfarben, Stärkeangaben, Kopfmarken,
-Verwaltungsstufen, Funktionsfassungen, Fahrwerk, Körpermarken, Piktogramme, deutsche
-Bezeichnungen, die drei Render-Themes, die dokumentierten Kontrastausnahmen und die Laufweiten der
-Schrift Einsatzzeichen Sans. Bis Version 1.5 lagen sie im Paket `catalog`.
+```bash
+npm install @einsatzzeichen/core @einsatzzeichen/schema
+```
 
-`core` ist zugleich der einzige Renderer des Projekts. Jeder Ausgabekanal — React, Web
-Component, MapLibre, QGIS — geht durch `renderSvg` oder `renderCanvas`, damit aus derselben
-Zeichnung überall dasselbe Bild entsteht. Wer selbst rastert, weicht ab; das ist der Grund für die
-Regel.
+`schema` brauchst du, sobald du Typen wie `SymbolSpec` importierst.
 
-Daneben sitzt hier der Kompositionsmotor: `compose()` setzt aus einer `SymbolSpec` und den
-Bausteinen eine `Drawing` zusammen, `validateSpec()` prüft die Spec gegen die
-Validierungsregeln, bevor gezeichnet wird (beides unter `core/exact`). `drawSymbol()` ruft `compose()` mit der fertigen
-Standardbelegung `DEFAULT_PORTS` auf und gibt dem Zeichen eine Beschreibung für Screenreader mit. Und die Gates: Kontrast, viewBox, A11y-Metadaten,
-Textmetrik, Fingerprint-Vergleich gegen die Referenz.
-
-`core` hat **null Fremdabhängigkeiten**, importiert kein `node:*` und hängt **nie** von
-`conformance` ab — die Richtung geht immer `conformance → core → schema`.
-
-## Ein Zeichen beschreiben
-
-Seit 6.12 ist der einfache Einstieg eine **Beschreibung** (`Sign`): was gemeint ist, nicht wie es
-exakt gebaut wird. `draw()` wählt die Fassungen selbst, zeichnet immer etwas und sagt, was es
-weglassen musste.
+## Beispiel
 
 ```ts
 import { draw, renderSvg } from '@einsatzzeichen/core';
@@ -46,395 +26,114 @@ const { drawing, fidelity, omitted } = draw({
   organization: 'hilfsorganisation',
   tasks: ['medical-service'],
 });
-const svg = renderSvg(drawing, { size: 64 });
+const svg = renderSvg(drawing, { size: 64, idPrefix: 'ez-sanfahrzeug' });
 ```
 
-| Export | Was es tut |
+`draw()` nimmt eine Beschreibung (`Sign`) und zeichnet immer etwas. Passt ein Teil nicht zum Rest,
+lässt es ihn weg und nennt ihn mit Grund in `omitted`. `fidelity` ist `measured` (am Original der
+Vorlage nachgemessen), `derived` (aus Teilen vermessener Zeichen zusammengesetzt, siehe
+`drawing.derivations`) oder `simplified` (etwas fehlt). Darf nichts wegfallen, prüfst du vorher
+mit `check()`.
+
+## Die Beschreibung (`Sign`)
+
+| Feld | Inhalt |
 |---|---|
-| `draw(sign, options?)` | zeichnet immer; `fidelity` ist `measured`, `derived` oder `simplified`, `omitted` nennt Weggelassenes mit Grund |
-| `check(sign)` | streng: trägt die Beschreibung als Ganzes? Befunde am Feld der Beschreibung |
-| `choices(sign, field)` | welche Werte eines Feldes passen, mit deutschem Namen und Gruppe |
-| `describe(sign)` | Name und Vorlesetext |
-| `serialize(sign)`, `parse(text)` | Hülle `{"v":2,"sign":…}`; `parse` liest auch `{"v":1,…}` |
+| `kind` | Grundzeichen, etwa `formation` (taktische Formation), `person`, `vehicle-land`, `post`. Pflicht. |
+| `organization` oder `color` | Träger (`thw`, `feuerwehr`, `hilfsorganisation` …) oder eine freie Füllfarbe, nur eins von beiden |
+| `head` | was über dem Zeichen steht: Größenordnung (`trupp` bis `zug`), Verband (`verband-i` bis `verband-iii`) oder Verwaltungsstufe (`gemeinde` bis `europaeische-union`) |
+| `tasks` | Fachaufgaben im Zeichen, etwa `fire-fighting`, `medical-service` |
+| `chassis` | Fahrwerk unter dem Fahrzeug: `kfz-kategorie-1` straßenfähig, `-2` geländefähig, `-3` geländegängig |
+| `role` | Führungsstelle oder Führungskraft aus Anhang D, etwa `incident-commander`, `leader` |
+| `states` | Zustände aus 5.8 (Brandphase, Schaden, Einsatztaktik …), höchstens eine Tendenz |
+| `text` | Beschriftung nach Zone: `center`, `bottomRight`, `topLeft` … |
+| `variant`, `exact` | zweite belegte Zeichnung des Grundzeichens; Felder des Bauplans, die die Beschreibung nicht kennt |
+
+| Export (Wurzel) | Was es tut |
+|---|---|
+| `draw(sign, { title?, description? })` | zeichnet immer: `{ drawing, exact, fidelity, omitted, key }`, `key` taugt als Cache-Schlüssel |
+| `check(sign)` | streng: `{ ok: true, fidelity, drawing }` oder `{ ok: false, issues }` mit Feld der Beschreibung |
+| `choices(sign, field, { candidates? })` | welche Werte eines Feldes passen, mit deutschem Namen, Gruppe und Status |
+| `describe(sign)` | `{ title, description }`: Name und Vorlesetext |
+| `serialize`, `parse`, `encodeSignParam`, `decodeSignParam` | JSON-Hülle `{"v":2,"sign":…}` und URL-Form; `parse` liest auch v1 und wirft `SpecParseError` mit Pfad |
 | `resolve(sign)`, `fromExact(spec)` | Beschreibung ↔ Bauplan (`SymbolSpec`) |
-| `KIND_FAMILIES` | die Arten in Familien für eine erste Auswahl |
+| `KIND_FAMILIES`, `commonName`, `COLOR_LABELS` … | Gruppen und deutsche Namen für eine Auswahl |
 
-## Einstiege
+## Ausgabe
 
-Seit 7.0 trägt die Wurzel nur die Beschreibung und ihre Ausgabe. Alles andere steht in einem
-Subpfad, unverändert:
+`renderSvg(drawing, options)` liefert einen SVG-String, `renderCanvas(drawing, ctx, options)`
+zeichnet auf einen 2D-Kontext.
 
-| Einstieg | Inhalt |
+| Option | Vorgabe | Bedeutung |
+|---|---|---|
+| `size` | SVG skaliert frei | Breite in Pixeln, positive ganze Zahl; die Höhe folgt aus der viewBox |
+| `idPrefix` (nur SVG) | `'ez'` | Präfix der Element-IDs; Leerzeichen, Anführungszeichen, `<`, `>`, `&` werfen `RangeError` |
+| `theme` | `REFERENCE_THEME` | Farbprofil, siehe unten |
+| `minStrokeWidthPx` | aus | [Mindeststrichbreite](#kräftigere-striche-in-kleinen-bildern), verlangt `size` |
+
+| Theme | Für |
 |---|---|
-| `@einsatzzeichen/core` | `draw`, `check`, `choices`, `describe`, `serialize`, `parse`, `resolve`, `fromExact`, `KIND_FAMILIES`; `renderSvg`, `renderCanvas`, die Themes, `rasterDimensionsForWidth`, `RASTER_MIN_STROKE_WIDTH_PX`, `TEXT_FONT_FAMILY_ATTR` |
-| `@einsatzzeichen/core/exact` | der Bauplan: `drawSymbol`, `compose`, `DEFAULT_PORTS`, `validateSpec`, `checkSpec`, `vocabulary`, die Codecs der Hülle v1, `explainIssue`, Herkunft, freistehende Specs |
-| `@einsatzzeichen/core/blocks` | Bausteine und Geometrie: Grundzeichen, Körpermarken, Köpfe, Piktogramme, Register, Namen, Layout, Textlaufweiten |
-| `@einsatzzeichen/core/sketch` | die Kommunikationsskizze |
-| `@einsatzzeichen/core/gates` | Prüfwerkzeug: Regelkataloge, Gates für Kontrast, viewBox, Piktogramme und Textmetrik, Fingerprint |
+| `REFERENCE_THEME` | die Farben der Vorlage |
+| `ACCESSIBLE_LIGHT_THEME` | hellen Grund, geprüfter Kontrast, je Organisation ein Strichmuster in der Kontur |
+| `PRINT_MONOCHROME_THEME` | Schwarz-Weiß-Druck, Graustufen mit Strichmuster |
+| `DARK_THEME` | dunklen Grund: Farben wie `accessible-light` mit weißer Kante; das SVG bleibt durchsichtig |
 
-Wer von 6.x kommt, lässt die Importe umschreiben:
+`renderTheme(id)` holt sie nach ID (`reference`, `accessible-light`, `print-monochrome`, `dark`).
+Außerdem an der Wurzel: `rasterDimensionsForWidth(viewBox, widthPx)` für die Pixelmaße und
+`anchorOf(drawing)` für die Mitte der Grundfläche in mm, den Punkt, der auf der Karte auf dem Ort
+sitzt.
 
-```bash
-npx @einsatzzeichen/cli codemod:7 src           # zeigt, was sich ändert
-npx @einsatzzeichen/cli codemod:7 src --write   # schreibt es
-```
-
-## Installation
-
-<div class="ez-note">
-<span class="ez-note__title">Nicht veröffentlicht</span>
-
-`private: true`, `main` zeigt auf `./src/index.ts`, kein Build-Schritt. Im Workspace:
-
-```json
-{ "dependencies": { "@einsatzzeichen/core": "workspace:*" } }
-```
-
-`core` und `schema` importieren kein `node:*` und laufen deshalb auch im Browser.
-
-</div>
-
-## Hauptexporte
-
-Ohne Angabe stehen die Exporte an der Wurzel. `core/exact`, `core/blocks` und `core/gates` nennen
-den Subpfad.
-
-| Export | Was es tut |
-|---|---|
-| `renderSvg(drawing, options)` | SVG als String; `options`: `size`, `idPrefix` (ohne Leerzeichen, Anführungszeichen, `<`, `>`, `&`; sonst `RangeError`), `theme`, `minStrokeWidthPx` |
-| `renderCanvas(drawing, ctx, options)` | dieselbe Zeichnung auf einen 2D-Kontext; `options`: `size`, `theme`, `minStrokeWidthPx` |
-| `rasterDimensionsForWidth(viewBox, width)` | Rastermaße zu einer Zielbreite |
-| `RASTER_MIN_STROKE_WIDTH_PX`, `strokeWidthFloorMm` und `effectiveStrokeWidthMm` (`core/blocks`) | [Mindeststrichbreite](#kräftigere-striche-in-kleinen-bildern): empfohlener Wert (1 px) und die Rechnung dahinter |
-| `REFERENCE_THEME`, `RenderTheme`, `colorFor` (`core/blocks`) | der Farbvertrag am Rendererrand |
-| `drawSymbol(spec, options?)` (`core/exact`) | der Bauplan-Einstieg: `SymbolSpec` → `Drawing`, mit Standardbelegung und Beschreibung |
-| `DEFAULT_PORTS` (`core/exact`) | die Standardbelegung der Bausteine (`CatalogPorts`), eingefroren |
-| `compose(spec, ports, options)`, `CompositionError` (`core/exact`) | Komposition aus der `SymbolSpec` mit eigenen Bausteinen |
-| `validateSpec(spec)`, `ValidationIssue`, `VALIDATION_RULE_IDS` (`core/exact`) | Regelprüfung mit Regel-ID je Befund |
-| `matchFingerprint(...)` (`core/gates`) | Hüllenvergleich gegen die Referenz, Toleranz 0,01 SVG-Einheiten |
-| `boundsOfMm`, `strokeBoundsOfMm` (`core/blocks`) | Hüllenberechnung in Millimetern |
-| `checkContrast`, `contrastRatio`, `relativeLuminance` (`core/gates`) | Kontrastgate |
-| `checkViewBox`, `checkA11yMetadata`, `checkTextMetrics`, `checkClipping`, `checkPictogram` (`core/gates`) | die übrigen Gates |
-| `profileFor(id)`, `placeHead(...)` (`core/blocks`) | Layoutprofile und Kopfzonensetzung |
-| `BASE_SYMBOLS`, `baseDrawing(kind)`, `innerField(...)` (`core/blocks`) | die Grundzeichen und ihre Zeichnung |
-| `ORGANIZATION_COLORS`, `organizationColor(id)` (`core/blocks`) | Organisationsfarben |
-| `strengthHead`, `unitGroupingHead`, `administrativeHead`, `functionRole` (`core/blocks`) | die Kopfzonen; die technische Kopfmarke fiel mit 8.0 weg, `unitGroupingHead` mit `verband-i`/`verband-ii` zeichnet dasselbe |
-| `vehicleChassis`, `bodyMark`, `bodyMarkRun` (`core/blocks`) | Fahrwerk, Körpermarken und der Lauf, den eine Marke selbst mitbringt („P“/„G“ der Dekontamination) |
-| `ALL_PICTOGRAMS`, `pictogram(...)`, `buildPictogramRegistry()` (`core/blocks`) | die Piktogramme |
-| `RENDER_THEMES`, `renderTheme(id)`, `isRenderThemeId(value)`, `ACCESSIBLE_LIGHT_THEME`, `PRINT_MONOCHROME_THEME` | die drei konkreten Themes |
-| `CONTRAST_EXCEPTIONS`, `contrastExceptionFor(...)` (`core/gates`) | dokumentierte Kontrastausnahmen |
-| `TEXT_FONT_METRICS` (`core/blocks`) | Laufweiten der Schrift, ohne Schriftdatei |
-| `describeSymbolSpec(spec)` (`core/exact`), `ORGANIZATION_LABELS`, `STRENGTH_LABELS`, … (`core/blocks`) | deutsche Bezeichnungen |
+Kürzel stehen in der Schrift „Einsatzzeichen Sans“ (`TEXT_FONT_FAMILY_ATTR`). Im Browser lädst du
+sie mit `import '@einsatzzeichen/core/fonts/text.css'`. Ohne sie nimmt der Browser eine
+Ersatzschrift, und Kürzel laufen anders als gemessen.
 
 ## Kräftigere Striche in kleinen Bildern
 
-Die Zeichen sind wie in der Vorlage mit Strichen von 0,5 mm gezeichnet. Wird ein Zeichen als
-kleines Bild ausgegeben, etwa 16, 24 oder 32 Pixel breit, ist so ein Strich schmaler als ein
-einzelner Bildpunkt. Der Bildschirm kann ihn dann nur als blassgraue Spur zeigen, nicht als klare
-Linie. Das liegt nicht an der Zeichnung, sondern daran, dass ein Bild aus ganzen Bildpunkten
-besteht.
-
-Eine **Mindeststrichbreite** hebt solche Striche beim Zeichnen auf die Breite eines Bildpunkts an.
-Die Zeichendaten ändern sich dabei nicht: sie bleiben so fein wie die Vorlage, nur das Bild in der
-gewählten Größe wird kräftiger. In größeren Bildern sind die Striche ohnehin breit genug; dort
-ändert sich nichts.
-
-In `core` ist die Mindeststrichbreite standardmäßig **aus**. Ohne die Option erzeugen `renderSvg`
-und `renderCanvas` byteweise dieselbe Ausgabe wie zuvor. Eingeschaltet wird sie mit einer Zahl:
+Die Striche der Vorlage sind 0,5 mm breit. In einem 24 px breiten Bild ist das weniger als ein
+Pixel, der Strich wird zur blassgrauen Spur. `minStrokeWidthPx` hebt gestrichene Linien beim
+Ausgeben auf diese Breite an, die Zeichnung selbst bleibt unverändert. Empfohlen ist
+`RASTER_MIN_STROKE_WIDTH_PX` (1 px):
 
 ```ts
 import { RASTER_MIN_STROKE_WIDTH_PX, renderSvg } from '@einsatzzeichen/core';
 
-// 1 px: der empfohlene Wert, für jede Größe derselbe
+// `drawing` wie im Beispiel oben
 const svg = renderSvg(drawing, { size: 24, minStrokeWidthPx: RASTER_MIN_STROKE_WIDTH_PX });
 ```
 
-| Punkt | Verhalten |
+Bei 16 px Bildbreite werden die Striche damit vierfach so breit, ab 64 px ändert sich nichts. Nimm
+nicht mehr als 1 px, sonst wird bei 16 px die Kontur am Rand abgeschnitten. Ohne `size` oder mit
+`0`, negativem oder unendlichem Wert gibt es `RangeError`. Füllflächen und Text bleiben gleich. Bei
+`renderCanvas` zählen Gerätepixel. [`maplibre`](/docs/pakete/maplibre/) schaltet die Untergrenze
+selbst ein.
+
+## Subpfade
+
+| Import | Inhalt |
 |---|---|
-| Option | `minStrokeWidthPx` an `renderSvg` und `renderCanvas`, in Pixeln der Ausgabe |
-| Vorgabe | aus (`undefined`) |
-| Empfohlener Wert | `RASTER_MIN_STROKE_WIDTH_PX` = `1` |
-| Voraussetzung | `size` muss gesetzt sein; sonst `RangeError`, weil ein frei skalierendes SVG keinen festen Pixelmaßstab hat |
-| Ungültiger Wert | `0`, negativ oder nicht endlich: `RangeError` |
-| Was angehoben wird | gestrichene Linien, die bei `size` schmaler als der Wert würden |
-| Was bleibt | breitere Striche, Füllflächen, Text, Strichmuster; ein Strich der Breite 0 bleibt unsichtbar |
-| `renderCanvas` | gemeint sind die Pixel der Leinwand, auf hochauflösenden Bildschirmen also Gerätepixel |
+| `@einsatzzeichen/core` | Beschreibung und Ausgabe, alles oben |
+| `…/core/exact` | Bauplan `SymbolSpec`: `drawSymbol`, `compose`, Regeln, Wertevorrat, Codecs, Herkunft, freistehende Zeichen |
+| `…/core/catalog` | benannte Zeichen wie RTW oder Löschgruppe nach ID |
+| `…/core/blocks` | Bausteine: `baseDrawing`, `ORGANIZATION_COLORS`, `strengthHead`, `vehicleChassis`, `pictogram`, `pictogramDrawing`, `weatherDrawing`, `TEXT_FONT_METRICS`, `ORGANIZATION_LABELS` … |
+| `…/core/sketch` | Kommunikationsskizze nach Anhang J.5 |
+| `…/core/gates` | Prüfwerkzeug: `RULE_CATALOG`, `checkContrast`, `CONTRAST_EXCEPTIONS`, `checkViewBox`, `checkTextMetrics`, `matchFingerprint` … |
+| `…/core/fonts/*` | Schriftdateien und `text.css` |
 
-Was 1 px bei den üblichen 32 mm breiten Zeichen bedeutet:
+Bis 6.x stand alles an der Wurzel. Den Umstieg schreibt
+`npx @einsatzzeichen/cli codemod:7 src --write`, mehr auf der [CLI-Seite](/docs/pakete/cli/#umstieg-auf-70).
 
-| Ausgabebreite | 1 px entspricht | Wirkung auf 0,5-mm-Striche |
-|---|---|---|
-| 16 px | 2 mm | vierfach so breit |
-| 24 px | 1,33 mm | knapp dreifach so breit |
-| 32 px | 1 mm | doppelt so breit |
-| 64 px | 0,5 mm | unverändert |
-| ab 128 px | höchstens 0,25 mm | kein Zeichen des Katalogs ändert sich |
+## Der Bauplan (`core/exact`)
 
-Mehr als 1 px ist nicht empfohlen: Die meisten Grundzeichen führen ihre Kontur 1 mm vom Rand. Bei
-16 px reicht ein 1-px-Strich genau bis an den Rand, ein breiterer würde abgeschnitten, und enge
-Innenzeichnungen liefen zu. Die Messwerte stehen in der Entscheidungsnotiz
-[`docs/decisions/2026-09-29-lfh-584-mindeststrichbreite.md`](https://github.com/rubenvitt/einsatzzeichen/blob/main/docs/decisions/2026-09-29-lfh-584-mindeststrichbreite.md).
-
-Das Kartenpaket [`maplibre`](/docs/pakete/maplibre/) schaltet die Mindeststrichbreite von sich aus
-ein, weil Kartensymbole immer kleine Bilder sind. [React](/docs/pakete/react/) und die
-[Web Component](/docs/pakete/web-component/) reichen sie nur durch.
-
-## Aus der Grammatik speisen
-
-Eine Oberfläche oder ein Skript, das Zeichen zusammensetzen lässt, braucht mehr als die Zeichnung:
-welche Werte es gibt, welche gerade zur übrigen Beschreibung passen, warum eine Beschreibung nicht
-trägt und woher ein Zeichen stammt. Das alles liefert `core` selbst — der
-[Baukasten](/builder/) ist nur einer seiner Nutzer.
-
-| Export | Was es tut |
-|---|---|
-| `SPEC_FIELD_VALUES`, `specFieldValues(field)` | der Wertevorrat je Feld: `one-of` und `list` mit ihren Werten, `flag`, `text` und `structured` nur gekennzeichnet |
-| `vocabulary(spec, field, { candidates? })` | je Wert `allowed` (mit `derived: true`, wenn die Zeichnung abgeleitete Teile trägt) oder `blocked` — mit Grund `rule` (erklärte Regeln) oder `not-measured` (auch abgeleitet nicht zeichenbar, mit Reichweite) |
-| `checkSpec(spec, options?)` | dieselbe Prüfung für eine ganze Beschreibung: die Zeichnung oder der erklärte Grund, statt eines Wurfs |
-| `explainIssue(issue)`, `explainRejection(error)`, `RULE_EXPLANATIONS` | Titel, Erklärung und betroffenes Feld je Regel |
-| `symbolProvenance(spec)` | `verbatim` (Körperhülle an einem Original belegt, `claim: 'body-hull'`, oder die Zeichnung ist genau eine Kapiteldatei, `claim: 'reference-file'`) oder `derived` |
-| `serializeSpec`, `parseSpec`, `encodeSpecParam`, `decodeSpecParam`, `SpecParseError` | die kanonische Form als JSON und für Links; strenges Lesen mit Pfad im Fehler |
-
-Geprüft wird immer über den echten Weg: `vocabulary()` und `checkSpec()` zeichnen jeden Kandidaten
-mit `drawSymbol()`. Ein nacktes `validateSpec(spec)` reicht dafür nicht, weil erst die Komposition
-den Kontext aus Funktionsfassung und Verwaltungskopf baut. Alle elf aufzählbaren Felder mit ihrem
-vollen Vorrat (316 Werte) kosten zusammen wenige Millisekunden.
-
-`kind` ist Pflicht, und daraus folgt die Reihenfolge: ein Skript beginnt bei `vocabulary({}, 'kind')`
-und bekommt die Grundzeichenarten, die ohne weitere Angabe tragen. Jedes andere Feld verlangt eine
-gesetzte Grundzeichenart. Bei Listen (`capabilities`, `bodyMarks`) fragt das Vokabular, ob sich ein
-Wert **anhängen** lässt; der gesetzte Wert trägt `selected: true` und den Befund der Beschreibung,
-wie sie ist.
-
-```ts
-import { checkSpec, decodeSpecParam, encodeSpecParam, symbolProvenance, vocabulary } from '@einsatzzeichen/core/exact';
-import type { SymbolSpec } from '@einsatzzeichen/schema';
-
-// Welche Grundzeichenarten tragen ohne weitere Angabe?
-const kinds = vocabulary({}, 'kind').filter((option) => option.status === 'allowed');
-console.log(kinds.map((option) => option.value)); // ['formation', 'person', …]
-
-// Welche technischen Füllungen passen zur THW-Formation — und warum nicht?
-const spec: SymbolSpec = { kind: 'formation', organization: 'thw' };
-for (const option of vocabulary(spec, 'technicalFill')) {
-  if (option.status === 'blocked' && option.reason === 'rule') {
-    console.log(option.value, option.issues[0]?.title); // Organisation und Füllung schließen sich aus
-  }
-}
-
-const result = checkSpec({ ...spec, strength: 'gruppe' });
-if (result.ok) {
-  console.log(symbolProvenance({ ...spec, strength: 'gruppe' }).status); // 'verbatim' oder 'derived'
-} else if (result.reason === 'rule') {
-  for (const issue of result.issues) console.log(issue.field, issue.title, issue.explanation);
-} else {
-  console.log('nicht vermessen:', result.scope, result.message);
-}
-
-// Für einen Link: base64url über `{"v":1,"spec":{…}}`; beim Lesen streng, mit Pfad im Fehler.
-const param = encodeSpecParam(spec);
-console.log(decodeSpecParam(param)); // { kind: 'formation', organization: 'thw' }
-```
-
-## Freistehende Zeichen
-
-Manche Zeichen stehen ohne Grundzeichen auf der Lagekarte: Pfeile für Bewegungen und Maßnahmen
-(5.2), Linien und Grenzen (2.14 bis 2.20), das Wetter (5.8.7), der Zustand eines Tieres (5.8.6),
-ein Zustand aus 5.8 für sich und die Einzelpiktogramme aus Kapitel 4 und den Anhängen D, I.5, J,
-K, L und M. Ein Pfeil folgt einem Verlauf, den man selbst legt; eine Grenze trennt Abschnitte; das
-Wetter zeigt einen Wert allein oder die Wolke mit Regen, Hagel, Gewitter oder Schnee in einer von
-vier Stärken; der Tierzustand bringt die Tierform gleich mit. Diese Zeichen beschreibt eine eigene
-Art von Beschreibung neben der `SymbolSpec`, erkennbar am Feld `kind`.
-
-| `kind` | Was es zeichnet |
-|---|---|
-| `movement` | einen Pfeil aus 5.2 entlang eines Verlaufs |
-| `line` | eine Linie oder Grenze aus Kapitel 2 entlang eines Verlaufs |
-| `weather` | einen Wetterwert oder die Wolke mit einem Niederschlag (5.8.7) |
-| `animal-state` | einen Tierzustand mit der Tierform (5.8.6); ohne `state` das Tier allein (abgeleitet) |
-| `state` | die Kapiteldatei eines Zustands aus 5.8.1 bis 5.8.5 und 5.8.9, auch die Einsatztaktiken |
-| `pictogram` | die Kapiteldatei eines Piktogramms: Fähigkeit (`capability.*`), Kommunikation (`comms.*`), Schaden (`damage.*`), Vegetationsbrand (`wildfire.*`), Führung (`leadership.*`), Wasserrettung (`water-rescue-personnel.*`), Sonderform aus Kapitel 3 (`special-form.*`: Drohne, Zweirad, Zweirad motorgetrieben) |
-
-Im Grundzeichen steht die Drohne als Körpermarke, nicht als Piktogramm: `DRONE_BODY_MARKS` nennt je
-Original die Marke, etwa `formation-chevron-top` für den Winkel allein in der Formation (I.1.20) oder
-`formation-chevron-18mm` für den breiteren Winkel des Drohnentrupps der Feuerwehr (C.1.14).
-
-| Export | Was es tut |
-|---|---|
-| `drawFreestanding(spec, options?)` | freistehendes Zeichen → `Drawing`, mit Beschreibung für Screenreader |
-| `drawAnySpec(spec, options?)` | der gemeinsame Einstieg für beide Arten |
-| `checkAnySpec(spec)` | die Zeichnung oder der erklärte Grund, statt eines Wurfs |
-| `validateFreestandingSpec(spec)`, `FREESTANDING_RULE_IDS` | die Regeln der freistehenden Zeichen, mit Regel-ID; erklärt über `explainIssue()` |
-| `freestandingRedirect(spec)` | die Spec, die ein Bild schon zeichnet, wenn es nicht diese ist (eine Spec je Bild) |
-| `FREESTANDING_FIELD_VALUES` | der Wertevorrat je Feld, je Art |
-| `freestandingVocabulary(spec, field, options?)`, `FREESTANDING_VOCABULARY_FIELDS` | welche Werte eines Feldes zur übrigen freistehenden Spec passen, je Wert mit Befund |
-| `freestandingProvenance(spec)`, `anySpecProvenance(spec)` | `verbatim` mit Referenzdatei oder `derived` |
-| `pictogramDrawing(id, variant?)` | die Kapiteldatei aus dem Piktogrammregister als `Drawing` |
-| `serializeAnySpec`, `parseAnySpec`, `encodeAnySpecParam`, `decodeAnySpecParam` | die kanonische Form für beide Arten; freistehende Zeichen stehen unter `freestanding` |
-| `weatherDrawing`, `classifyWeather`, `WEATHER_CLOUD_PRECIPITATION`, `animalStateDrawing` | die Zeichenfunktionen und die Wetterregeln als Daten |
+Eine `SymbolSpec` beschreibt ein Zeichen Feld für Feld, wie die Vorlage es baut. Die Größenordnung
+heißt hier `strength`, das Fahrwerk `vehicleCategory`, die Fachaufgaben `capabilities`.
+`drawSymbol()` zeichnet streng und wirft, wenn etwas nicht passt.
 
 ```ts
 import { renderSvg } from '@einsatzzeichen/core';
-import { drawAnySpec, encodeAnySpecParam } from '@einsatzzeichen/core/exact';
-import type { AnySpec } from '@einsatzzeichen/schema';
-
-// Schneefall unter der Wolke, mittlere Stärke
-const schnee: AnySpec = { kind: 'weather', values: ['weather-cloudy', 'weather-snowing'], intensity: 'moderate' };
-const zeichen: AnySpec[] = [
-  // Gerichtete Bewegung, Verlauf in Millimetern auf 32 × 32 mm
-  { kind: 'movement', movement: 'directed-movement', path: { points: [[2, 16], [30, 16]] } },
-  // Grenze mit taktischer Stärke, auf 48 × 32 mm
-  { kind: 'line', line: 'boundary-with-strength', path: { points: [[1, 16], [47, 16]] }, strength: 'zug' },
-  schnee,
-  { kind: 'animal-state', state: 'dead-animal' },
-  // Einsatztaktik Angreifen (5.8.1.2) und Sprechfunk im DMO (J.1.3), je genau die Kapiteldatei
-  { kind: 'state', state: 'tactical-attack' },
-  { kind: 'pictogram', pictogram: 'comms.voice-radio-dmo' },
-];
-const svgs = zeichen.map((spec) => renderSvg(drawAnySpec(spec), { size: 64 }));
-const link = encodeAnySpecParam(schnee); // base64url über {"v":1,"freestanding":{…}}
-```
-
-Das Tier ohne Zustand, `{ kind: 'animal-state' }`, ist die Tierform allein. Kein Original zeigt
-es: alle drei Tierzustände tragen die Tierform und ergänzen den Zustand mit Strich, Kreuz oder
-Kontaminationszeichen, so wie die Person ohne Zustand die Raute ohne Verletzungsstrich ist. Die
-Zeichnung trägt deshalb eine Ableitungsnotiz, die Herkunft ist `derived`.
-
-Die Grenzen dieser Zeichen sind Regeln mit eigener Kennung: eine Stärke gehört nur an die Grenze
-mit taktischer Stärke, eine zweite Darstellung gibt es nur bei der Escape Route (Fluchtweg) und
-beim kontaminierten Tier, ein Wetterzeichen trägt höchstens die Wolke und einen Niederschlag. Ein
-Pfeil hängt nicht an einem Grundzeichen; die Vorlage zeigt das nur beim Transport einer Person,
-und dort gehört der Pfeil zum Personenzustand. Auch ein Verlauf, den die Zeichnung nicht tragen
-kann, kommt mit Kennung und Erklärung zurück: zu kurz für Pfeilkopf oder Striche
-(`movement-path-too-short`, `line-path-too-short`), ein Stützpunkt doppelt
-(`…-path-point-repeated`), über die Zeichenfläche hinaus (`…-path-outside-canvas`) oder am
-Doppelschaft der Einsatzrichtung zu spitz geknickt (`movement-path-bend-too-sharp`). Diese Regeln
-entstehen erst beim Zeichnen und tragen deshalb `phase: 'composition'`.
-
-### Eine Spec je Bild
-
-Zu jedem Bild gibt es genau eine Beschreibung. `state` und `pictogram` lehnen deshalb Werte ab,
-deren Bild (Wert und Variante) eine andere Spec schon zeichnet, und nennen sie in der Meldung
-(`state-not-canonical`, `pictogram-not-canonical`); `freestandingRedirect()` gibt dieselbe Spec
-als Wert zurück.
-
-| Bild | Spec |
-|---|---|
-| Tierzustand (5.8.6) | `{ kind: 'animal-state', state }` |
-| Tier ohne Zustand (abgeleitet) | `{ kind: 'animal-state' }` |
-| Wetter (5.8.7) | `{ kind: 'weather', values: [wert] }` |
-| Personenzustand (5.8.8), erste Darstellung | `{ kind: 'person', states: [wert] }` |
-| Hinweis „?“ oder „!“ in der zweiten Darstellung (5.8.1.13, 5.8.1.14) | `{ kind: 'hazard', states: [wert] }` |
-| `state.*` als Piktogramm | `{ kind: 'state', state }` |
-| Leitstelle D.2.5 als Piktogramm | die vorhandene Spec des Orts `control-center` (`drawPlace`) |
-
-Die zweite Darstellung der kontaminierten Person (5.8.8.6) zeichnet nur `state`: die Person
-zeichnet die erste. Eine Variante, die das Register nicht führt, lehnt die Variantenregel ab, nicht
-die Kanonik. Die Ziele, die eine `SymbolSpec` sind, melden über `anySpecProvenance` dieselbe
-Herkunft wie das umgeleitete Zeichen: Person mit Zustand und Gefahr mit Hinweis `verbatim` mit
-`claim: 'reference-file'`. Die Leitstelle als Ort ist `verbatim` mit `claim: 'body-hull'`, weil ihr
-Ort das Kürzel aus der Grammatik setzt.
-
-Eine zweite Darstellung gibt es nur, wo das Register eine führt (`state-variant-not-available`,
-`pictogram-variant-not-available`). Die Fähigkeiten aus Kapitel 4 dürfen für sich stehen; das Bild
-ist wörtlich die Kapiteldatei, dass eine Fähigkeit freistehend auf der Lagekarte steht, zeigt die
-Vorlage aber nicht. `freestandingProvenance()` vermerkt das mit
-`usage: 'freestanding-not-evidenced'`.
-
-```ts
-import { checkAnySpec, freestandingRedirect, freestandingVocabulary } from '@einsatzzeichen/core/exact';
-
-checkAnySpec({ kind: 'state', state: 'person-dead' }); // abgelehnt: state-not-canonical
-freestandingRedirect({ kind: 'state', state: 'person-dead' }); // { kind: 'person', states: ['person-dead'] }
-
-// Welche Zustände freistehend zeichnen: 31 erlaubt, 30 mit eigener Spec
-for (const option of freestandingVocabulary({ kind: 'state', state: 'tactical-rescue' }, 'state')) {
-  if (option.status === 'allowed') console.log(option.value);
-}
-```
-
-### Brand
-
-Ein Brand steht immer mit seiner Phase da. DV 102 kennt kein Zeichen „Brand“ ohne Phase, nur die
-drei Brandphasen aus 5.8.5: Entstehungsbrand, fortentwickelter Brand und Vollbrand. Die Flammen
-stehen ohne Träger, also auch freistehend auf der Karte. Am Ereignis, an der Gefahr oder an einem
-anderen Grundzeichen stehen sie als Zustand.
-
-| Gemeint | Spec |
-|---|---|
-| Brand freistehend, nur die Flammen | `{ kind: 'state', state: 'incipient-fire' }`, `'developed-fire'` oder `'fully-developed-fire'` |
-| Brand als Ereignis | `{ kind: 'event', states: ['developed-fire'] }` |
-| Brand an einem anderen Grundzeichen | `states: ['incipient-fire']` usw. am Grundzeichen |
-
-`fire` ist kein Wert, sondern die Kennung der Zustandsgruppe „Brandphase“, wie `damage` oder
-`weather` für ihre Gruppen. Steht ein Gruppenname an der Stelle eines Zustands, nennt die Meldung
-die gemeinten Werte. Beim Lesen lehnt `parseAnySpec` ab. Eine Spec, die am Leser vorbei kommt,
-etwa aus JSON, lehnt die Prüfung mit einer Regel ab: `state-unknown` am freistehenden Zustand,
-`state-value-unknown` in der Zustandsliste eines Grundzeichens. `checkAnySpec` gibt dann die
-erklärte Ablehnung zurück, statt zu werfen.
-
-```ts
-import {
-  checkAnySpec,
-  drawAnySpec,
-  parseAnySpec,
-} from '@einsatzzeichen/core/exact';
-
-// Zwei Flammen, ohne Grundzeichen
-drawAnySpec({ kind: 'state', state: 'developed-fire' });
-
-// SpecParseError: $.state: unbekannter Wert „fire“;
-//   „fire“ ist die Zustandsgruppe „Brandphase“ (5.8.5),
-//   kein einzelner Zustand; gemeint ist einer von
-//   incipient-fire, developed-fire, fully-developed-fire.
-parseAnySpec({ kind: 'state', state: 'fire' });
-
-// { ok: false, reason: 'rule', issues: [{ rule: 'state-unknown', … }] }
-checkAnySpec(JSON.parse('{"kind":"state","state":"fire"}'));
-```
-
-## Kommunikationsskizze
-
-Für eine taktische Fernmeldeskizze nach Anhang J.5 braucht es Zeichen, zu denen es keine
-Referenzdatei gibt: das Bedingungszeichen, die Sammelschiene, Verbindungslinien mit Funkmarke oder
-„geplant“, den Bereich und die Verbindungsarten Melder, sonstige und Satellit ohne Inhalt. Sie
-stehen **neben** dem Katalog, im Namensraum `sketch.*`, und jede Maßangabe ist vorgeschlagen, nicht
-abgelesen (`SKETCH_BLOCKS`). Die Bausteine geben Primitive in Teilen zurück, damit eine Skizze Lage,
-Hervorhebung und Bedienung selbst setzen kann.
-
-| Export | Was es tut |
-|---|---|
-| `conditionSign`, `conditionSignWidth` | Langsechseck mit Text; die Breite folgt dem Text |
-| `busBar`, `busBarMinLength` | waagerechte Schiene mit eingesetztem Bedingungszeichen |
-| `commsLink` | Verbindung auf einem Polyzug: Funk mit Zickzack in der Mitte, „geplant“ gestrichelt und mit Wort |
-| `commsArea` | Rechteck mit Strich-Punkt-Grenze und Bezeichnung |
-| `sketchPictogram`, `SKETCH_PICTOGRAM_IDS` | Melder, sonstige, Satellit im Format von `pictogram()` |
-| `SKETCH_BLOCKS` | der Befund je Baustein: vorgeschlagen, mit Herkunft |
-
-```ts
-import { renderSvg } from '@einsatzzeichen/core';
-import { busBar, commsLink } from '@einsatzzeichen/core/sketch';
-
-const schiene = busBar({ start: [4, 12], length: 80, text: 'TMO 311' });
-const funk = commsLink({ path: [[44, 12], [44, 40]], medium: 'radio', status: 'planned' });
-const svg = renderSvg(
-  {
-    viewBox: { width: 88, height: 48 },
-    children: [...schiene.rail, ...funk.line, ...funk.mark, ...funk.word, ...schiene.sign.outline, ...schiene.sign.label],
-  },
-  { size: 352 },
-);
-```
-
-## Beispiel
-
-Ein Zeichen beschreiben, zeichnen und als SVG ausgeben — ohne Prüfpaket. Die Spec ist E.1.1
-„Bergungsgruppe" des THW: blaue Gruppe mit weißer Innenkontur, „B" im Körper, „THW" unten rechts.
-
-```ts
-import { REFERENCE_THEME, renderSvg } from '@einsatzzeichen/core';
-import { CompositionError, drawSymbol } from '@einsatzzeichen/core/exact';
+import { CompositionError, NotMeasuredError, drawSymbol } from '@einsatzzeichen/core/exact';
 import type { SymbolSpec } from '@einsatzzeichen/schema';
 
+// E.1.1 Bergungsgruppe des THW
 const spec: SymbolSpec = {
   kind: 'formation',
   whiteInnerContour: true,
@@ -444,29 +143,106 @@ const spec: SymbolSpec = {
 };
 
 try {
-  const drawing = drawSymbol(spec, { title: 'Bergungsgruppe' });
-  const svg = renderSvg(drawing, { size: 64, idPrefix: 'ez-bergungsgruppe', theme: REFERENCE_THEME });
+  const svg = renderSvg(drawSymbol(spec, { title: 'Bergungsgruppe' }), { size: 64 });
 } catch (error) {
-  // Verstößt die Spec gegen eine Regel, nennt die CompositionError jede Regel-ID einzeln.
   if (error instanceof CompositionError) console.error(error.issues.map((issue) => issue.rule));
+  else if (error instanceof NotMeasuredError) console.error(error.scope, error.message);
   else throw error;
 }
 ```
 
-Ohne `title` bleibt das Zeichen ohne Titel; die Beschreibung leitet `drawSymbol()` immer selbst aus
-der Spec ab, es sei denn, man gibt `description` oder `descriptionFromSpec` mit.
+`CompositionError`: eine Regel lehnt ab, je Befund mit Regel-ID. `NotMeasuredError`: die Vorlage
+führt diese Kombination nicht. `drawSymbol(spec, { title?, description? })` schreibt den
+Vorlesetext selbst, ohne `title` gibt es kein `<title>`. Eigene Bausteine gibst du
+`compose(spec, ports, options)` als `CatalogPorts` mit. `DEFAULT_PORTS` ist eingefroren, also
+kopieren (`{ ...DEFAULT_PORTS, … }`) und einzelne Funktionen ersetzen.
 
-Wer einzelne Bausteine austauschen will, übergibt `compose()` eine abgewandelte Belegung.
-`DEFAULT_PORTS` selbst ist eingefroren; die Änderung gilt nur für die eigene Kopie:
+Für eine Oberfläche, die Zeichen zusammensetzen lässt, gibt es Abfragen ohne Wurf. Sie zeichnen
+jeden Kandidaten wirklich, weil manche Regeln erst beim Zeichnen greifen.
+
+| Export | Was es tut |
+|---|---|
+| `vocabulary(spec, field, { candidates? })` | je Wert `allowed` (ggf. `derived: true`) oder `blocked` mit `reason: 'rule'` und `issues` bzw. `'not-measured'` |
+| `checkSpec(spec)` | `{ ok: true, drawing }` oder die erklärte Ablehnung |
+| `SPEC_FIELD_VALUES`, `validateSpec`, `explainIssue` | Wertevorrat, Regelprüfung, Erklärung je Regel-ID |
+| `symbolProvenance(spec)` | `verbatim` (am Original belegt) oder `derived` |
+| `serializeSpec`, `parseSpec`, `encodeSpecParam`, `decodeSpecParam` | JSON-Hülle `{"v":1,"spec":…}` und URL-Form |
+
+Ohne `kind` liefert kein anderes Feld Werte, fang also bei `vocabulary({}, 'kind')` an. Bei Listen
+(`capabilities`, `bodyMarks`) fragt `vocabulary`, ob sich ein Wert anhängen lässt. Ein gesperrter
+Wert trägt in `issues` je Regel `title` und `explanation` für die Oberfläche.
+
+## Freistehende Zeichen
+
+Zeichen ohne Grundzeichen haben eine eigene Spec. `AnySpec` aus `schema` umfasst beide Arten.
+
+| `kind` | Zeichnet |
+|---|---|
+| `movement`, `line` | einen Pfeil (5.2) oder eine Linie bzw. Grenze (Kapitel 2) entlang eines Verlaufs |
+| `weather` | einen Wetterwert oder die Wolke mit einem Niederschlag, Stärke `weak` bis `extreme` (5.8.7) |
+| `animal-state` | einen Tierzustand mit Tierform (5.8.6), ohne `state` das Tier allein |
+| `state` | einen Zustand aus 5.8.1 bis 5.8.5 und 5.8.9, auch Einsatztaktiken und Brandphasen |
+| `pictogram` | ein Piktogramm: `capability.*`, `comms.*`, `damage.*`, `wildfire.*`, `leadership.*`, `water-rescue-personnel.*`, `special-form.*` |
 
 ```ts
-import { DEFAULT_PORTS, compose, describeSymbolSpec, type CatalogPorts } from '@einsatzzeichen/core/exact';
+import { renderSvg } from '@einsatzzeichen/core';
+import { drawAnySpec } from '@einsatzzeichen/core/exact';
+import type { AnySpec } from '@einsatzzeichen/schema';
 
-// `spec` wie im Beispiel oben
-const ports: CatalogPorts = {
-  ...DEFAULT_PORTS,
-  // Eigene Farbe für eine Organisation, alle anderen wie gehabt.
-  organizationColor: (id) => (id === 'thw' ? 'schwarz' : DEFAULT_PORTS.organizationColor(id)),
-};
-const drawing = compose(spec, ports, { descriptionFromSpec: describeSymbolSpec });
+const zeichen: AnySpec[] = [
+  // Verlauf in mm auf der Zeichenfläche (32 × 32 mm)
+  { kind: 'movement', movement: 'directed-movement', path: { points: [[2, 16], [30, 16]] } },
+  { kind: 'weather', values: ['weather-cloudy', 'weather-snowing'], intensity: 'moderate' },
+  { kind: 'pictogram', pictogram: 'comms.voice-radio-dmo' },
+];
+const svgs = zeichen.map((spec) => renderSvg(drawAnySpec(spec), { size: 64 }));
 ```
+
+Dazu in `core/exact`: `checkAnySpec`, `freestandingVocabulary`, `freestandingRedirect`,
+`anySpecProvenance` und die Codecs `serializeAnySpec`, `parseAnySpec`, `encodeAnySpecParam`,
+`decodeAnySpecParam`.
+
+Jedes Bild hat genau eine Spec. Ein Personenzustand ist `{ kind: 'person', states: [wert] }`, ein
+Hinweis „?“ oder „!“ `{ kind: 'hazard', states: [wert] }`. Als `state` oder `pictogram` lehnt die
+Prüfung sie ab (`state-not-canonical`, `pictogram-not-canonical`), `freestandingRedirect()` nennt
+die richtige Spec. Weitere Regeln:
+
+- Es gibt keinen Zustand `fire`, nur `incipient-fire`, `developed-fire` und `fully-developed-fire`.
+  `parseAnySpec` lehnt `fire` mit diesen drei ab, `checkAnySpec` meldet `state-unknown`.
+- Verläufe prüft erst das Zeichnen. Zu kurz, doppelte Punkte, außerhalb der Fläche oder zu spitz
+  geknickt ergibt eine Regel wie `movement-path-too-short`.
+- Fähigkeiten aus Kapitel 4 dürfen allein stehen, die Vorlage zeigt das aber nirgends
+  (`usage: 'freestanding-not-evidenced'` in `freestandingProvenance()`).
+
+## Benannte Zeichen (`core/catalog`)
+
+Zeichen, wie man sie im Einsatz nennt, mit stabiler ID: die Beispiele der DV 102
+(`source.kind: 'dv102'`) und typische Einsatzmittel ohne Beispiel dort (`'typical'`, meist
+abgeleitet).
+
+```ts
+import { catalogEntry } from '@einsatzzeichen/core/catalog';
+import { drawSymbol } from '@einsatzzeichen/core/exact';
+
+const rtw = catalogEntry('rettungsdienst.rettungswagen'); // undefined bei unbekannter ID
+const drawing = rtw && drawSymbol(rtw.spec, { title: rtw.name });
+```
+
+`SIGN_CATALOG` führt alle Einträge nach Sachgebiet (`CATALOG_GROUP_IDS`), jeder mit `id`, `name`,
+`abbreviation?`, `terms`, `group`, `spec`, `source` und `note?`. `catalogEntry()` folgt umbenannten
+IDs.
+
+## Kommunikationsskizze (`core/sketch`)
+
+Bausteine für die Fernmeldeskizze nach Anhang J.5. Es gibt keine Originaldateien dazu, die Maße
+sind vorgeschlagen (`SKETCH_BLOCKS`). `conditionSign` (Bedingungszeichen), `busBar`
+(Sammelschiene), `commsLink` (Verbindung), `commsArea` (Bereich) und `sketchPictogram` (Melder,
+sonstige, Satellit) liefern Primitive in Teilen. Du legst sie in eine eigene Zeichnung
+`{ viewBox, children }` und gibst sie mit `renderSvg` aus.
+
+
+## Fallstricke
+
+- Mehrere Zeichen im selben Dokument brauchen je ein eigenes `idPrefix`, sonst kollidieren die IDs.
+- `size` ist eine ganze Zahl. Bruchteile werfen.
+- Alle Längen sind Millimeter: viewBox, Verläufe, Grundfläche. Erst der Renderer rechnet in Pixel um.

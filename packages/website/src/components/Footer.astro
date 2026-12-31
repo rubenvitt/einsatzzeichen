@@ -9,24 +9,21 @@
  * die Seite selbst mitgibt, und ein fremder Absatz darin würde die Reihenfolge des Fußes
  * verschieben.
  *
- * Der Satz steht auf jeder Seite, weil die Aussage für jede Seite gilt. Er nennt zugleich den
- * Ort, an dem die Frage konkret beantwortet wird — den fachlichen Reviewstatus am Zeichen —,
- * damit er nicht als allgemeiner Haftungssatz gelesen wird.
+ * Der Satz steht auf jeder Seite, weil die Aussage für jede Seite gilt. Sein Wortlaut steht in
+ * `lib/ai-note.ts`, gemeinsam mit dem Fuß von `BaseLayout.astro`.
  *
  * Farbe und Größe kommen aus vorhandenen Starlight-Tokens (`--sl-color-gray-3`,
  * `--sl-text-2xs`); es entsteht keine neue Farbe und kein neuer Rahmen.
  */
 import Default from '@astrojs/starlight/components/Footer.astro';
+import { AI_NOTE } from '../lib/ai-note';
 ---
 
 <Default>
   <slot />
 </Default>
 
-<p class="ez-ai-note">
-  Texte und Code dieser Website sind mit KI-Unterstützung entstanden und werden von Menschen
-  geprüft; der fachliche Reviewstatus steht an jedem Zeichen.
-</p>
+<p class="ez-ai-note">{AI_NOTE}</p>
 
 <style>
   .ez-ai-note {
