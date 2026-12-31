@@ -1,3 +1,16 @@
+## [8.5.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.4.0...v8.5.0) (2026-12-31)
+
+### Website
+
+- **Meine Zeichen:** Unter der Vorschau speichert „Speichern“ das aktuelle Zeichen im Browser (`localStorage`), in der Form des Links. Die Reihe „Meine Zeichen“ steht vor der Schnellwahl.
+- **Verwalten:** Über „Meine Zeichen verwalten“ lassen sich gespeicherte Zeichen:
+  - umbenennen,
+  - löschen (mit Rückgängig-Option),
+  - als Datei sichern und aus einer Datei wieder laden,
+  - gesammelt als SVG und PNG in einer ZIP-Datei herunterladen. Die dafür nötige Bibliothek (fflate) wird erst beim Klick geladen.
+- **Datenschutz:** Es ist kein Konto nötig, und es verlässt nichts den Browser.
+- **Startseite:** Sie verlinkt jetzt die Lernseite. Die Linktexte lauten „Prüfstand im Detail“.
+
 ## [8.4.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.3.1...v8.4.0) (2026-12-31)
 
 ### Website
