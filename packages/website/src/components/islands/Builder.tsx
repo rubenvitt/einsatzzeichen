@@ -451,7 +451,15 @@ function MiniDrawing({ drawing, size, prefix }: { drawing: Drawing | null; size:
 
 /* --- Suche ------------------------------------------------------------------------------- */
 
+/**
+ * Wie viel Platz die Auswahl bekommt (ESZ-183): `start` zeigt alles, `closed` nur das Suchfeld,
+ * sobald ein Zeichen in Arbeit ist, `open` ist von dort wieder aufgeklappt.
+ */
+type SearchMode = 'start' | 'open' | 'closed';
+
 interface SearchProps {
+  mode: SearchMode;
+  onMode: (mode: SearchMode) => void;
   symbols: SymbolSummary[];
   templates: BuilderTemplates;
   query: string;
@@ -463,26 +471,60 @@ interface SearchProps {
   onOpenSaved: (entry: SavedSign) => void;
 }
 
-function SearchSection({ symbols, templates, query, onQuery, onLoad, onRandom, onReset, mine, onOpenSaved }: SearchProps) {
+function SearchSection({ mode, onMode, symbols, templates, query, onQuery, onLoad, onRandom, onReset, mine, onOpenSaved }: SearchProps) {
   const matches = useMemo(() => searchCatalog(symbols, query, CATALOG_MATCH_LIMIT), [symbols, query]);
   const byId = useMemo(() => new Map(symbols.map((symbol) => [symbol.id, symbol])), [symbols]);
+  const closed = mode === 'closed';
   return (
-    <section className="ez-builder__group ez-builder__search" aria-labelledby="ez-builder-search-label">
-      <label className="ez-builder__search-label" id="ez-builder-search-label" htmlFor="ez-builder-search">
-        Was willst du zeichnen?
-      </label>
-      <input
-        id="ez-builder-search"
-        type="search"
-        placeholder="z. B. RTW, Bergungsgruppe, Löschzug, E.1.1"
-        value={query}
-        onChange={(event) => onQuery(event.target.value)}
-      />
+    <section
+      className={`ez-builder__group ez-builder__search${closed ? ' ez-builder__search--closed' : ''}`}
+      aria-labelledby="ez-builder-search-label"
+    >
+      <div className="ez-builder__search-bar">
+        <label
+          className={closed ? 'ez-builder__sr' : 'ez-builder__search-label'}
+          id="ez-builder-search-label"
+          htmlFor="ez-builder-search"
+        >
+          Was willst du zeichnen?
+        </label>
+        <input
+          id="ez-builder-search"
+          type="search"
+          placeholder={closed ? 'Anderes Zeichen suchen' : 'z. B. RTW, Bergungsgruppe, Löschzug, E.1.1'}
+          value={query}
+          onChange={(event) => onQuery(event.target.value)}
+        />
+        {mode === 'start' ? null : (
+          <button
+            type="button"
+            className="ez-builder__quiet ez-builder__search-toggle"
+            aria-expanded={!closed}
+            aria-controls="ez-builder-templates"
+            onClick={() => onMode(closed ? 'open' : 'closed')}
+          >
+            <strong>{closed ? 'Vorlagen' : 'Einklappen'}</strong>
+          </button>
+        )}
+        {closed ? (
+          <button type="button" className="ez-builder__quiet ez-builder__search-reset" onClick={onReset}>
+            <strong>Neu beginnen</strong>
+          </button>
+        ) : null}
+      </div>
       {query.trim() === '' ? (
-        <>
+        <div className="ez-builder__search-body" id="ez-builder-templates" hidden={closed}>
           {mine.available === true && mine.list.length > 0 ? <MySignsRow list={mine.list} onOpen={onOpenSaved} /> : null}
           <div className="ez-builder__row ez-builder__row--quick">
-            <p className="ez-builder__row-label">Häufig gebraucht</p>
+            <div className="ez-builder__row-head">
+              <p className="ez-builder__row-label">Häufig gebraucht</p>
+              <button type="button" className="ez-builder__quiet" onClick={onRandom}>
+                <strong>Beispiel laden</strong>
+              </button>
+              <button type="button" className="ez-builder__quiet" onClick={onReset}>
+                <strong>Neu beginnen</strong>
+              </button>
+            </div>
             <TemplateRow
               label="Häufig gebraucht"
               templates={templates.quick}
@@ -491,17 +533,11 @@ function SearchSection({ symbols, templates, query, onQuery, onLoad, onRandom, o
               onLoad={onLoad}
             />
           </div>
-          <TemplateBrowser templates={templates} byId={byId} onLoad={onLoad} />
-          {mine.available === true ? <MySignsManager mine={mine} onOpen={onOpenSaved} /> : null}
-          <div className="ez-builder__group-actions">
-            <button type="button" className="ez-action" onClick={onRandom}>
-              <strong>Beispiel laden</strong>
-            </button>
-            <button type="button" className="ez-action" onClick={onReset}>
-              <strong>Neu beginnen</strong>
-            </button>
+          <div className="ez-builder__search-more">
+            <TemplateBrowser templates={templates} byId={byId} onLoad={onLoad} />
+            {mine.available === true ? <MySignsManager mine={mine} onOpen={onOpenSaved} /> : null}
           </div>
-        </>
+        </div>
       ) : (
         <>
           <ul className="ez-builder__matches">
@@ -1166,7 +1202,7 @@ function PersonnelSection({ sign, onChange }: { sign: BodySign; onChange: (sign:
         </div>
       </div>
       <div className="ez-builder__personnel-options">
-        <label className="ez-builder__png-white">
+        <label className="ez-builder__check">
           <input
             type="checkbox"
             checked={personnel?.totalOnly === true}
@@ -1175,7 +1211,7 @@ function PersonnelSection({ sign, onChange }: { sign: BodySign; onChange: (sign:
           />
           <span>Nur Gesamtstärke zeigen</span>
         </label>
-        <label className="ez-builder__png-white">
+        <label className="ez-builder__check">
           <input
             type="checkbox"
             checked={personnel?.singleSeparator === true}
@@ -1662,11 +1698,21 @@ interface CopyButtonProps {
   /** Als Funktion, wenn der Text erst im Browser entsteht (etwa aus `window.location`). */
   text: string | (() => string);
   label: string;
+  /** Steht nach dem Kopieren kurz im Knopf, damit daneben nichts verrutscht. */
+  done?: string;
   disabled?: boolean;
 }
 
-function CopyButton({ text, label, disabled = false }: CopyButtonProps) {
-  const [note, setNote] = useState<string | null>(null);
+const COPY_NOTE_MS = 2000;
+
+function CopyButton({ text, label, done = 'kopiert', disabled = false }: CopyButtonProps) {
+  const [copied, setCopied] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = window.setTimeout(() => setCopied(false), COPY_NOTE_MS);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
   return (
     <span className="ez-builder__copy">
       <button
@@ -1677,20 +1723,24 @@ function CopyButton({ text, label, disabled = false }: CopyButtonProps) {
           // `navigator.clipboard` fehlt in unsicheren Kontexten ganz und lehnt sonst ohne Recht ab;
           // beide Wege enden sichtbar am Knopf.
           const failed = (error: unknown) =>
-            setNote(`nicht kopiert: ${error instanceof Error ? error.message : String(error)}`);
+            setProblem(`nicht kopiert: ${error instanceof Error ? error.message : String(error)}`);
+          setProblem(null);
           try {
             const value = typeof text === 'function' ? text() : text;
-            void navigator.clipboard.writeText(value).then(() => setNote('kopiert'), failed);
+            void navigator.clipboard.writeText(value).then(() => setCopied(true), failed);
           } catch (error) {
             failed(error);
           }
         }}
       >
-        <strong>{label}</strong>
+        <strong>{copied ? done : label}</strong>
       </button>
-      {note === null ? null : (
-        <span className="ez-builder__copy-note" role="status">
-          {note}
+      <span className="ez-builder__sr" role="status">
+        {copied ? done : ''}
+      </span>
+      {problem === null ? null : (
+        <span className="ez-builder__copy-note" role="alert">
+          {problem}
         </span>
       )}
     </span>
@@ -1736,7 +1786,9 @@ function CodeTabs({ samples }: { samples: CodeSamples }) {
 
 /* --- Vorschau ---------------------------------------------------------------------------- */
 
-const PREVIEW_SIZES = [32, 64, 128];
+const PREVIEW_SIZES = [64, 32];
+/** Ist von der großen Vorschau weniger als dieser Anteil zu sehen, übernimmt die kleine. */
+const DOCK_RATIO = 0.35;
 
 type PreviewBackground = 'light' | 'dark';
 
@@ -1842,8 +1894,96 @@ interface SaveAction {
   run: () => string;
 }
 
-interface PreviewPanelProps {
+interface SegmentsProps<T extends string | number> {
+  label: string;
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onPick: (value: T) => void;
+}
+
+/** Eine Wahl aus wenigen festen Werten: alle stehen da, einer ist an. */
+function Segments<T extends string | number>({ label, value, options, onPick }: SegmentsProps<T>) {
+  return (
+    <div className="ez-builder__segments" role="group" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          className="ez-builder__segment"
+          aria-pressed={option.value === value}
+          onClick={() => onPick(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+interface PreviewCardProps {
   outcome: BuilderOutcome;
+  title: string;
+  background: PreviewBackground;
+  onBackground: (background: PreviewBackground) => void;
+}
+
+/** Das Zeichen groß und daneben so klein, wie es auf Karten und in Listen steht. */
+function PreviewCard({ outcome, title, background, onBackground }: PreviewCardProps) {
+  const drawn = outcome.state === 'ok' ? outcome.drawn : null;
+  return (
+    <section className="ez-builder__preview" aria-label="Vorschau">
+      <div className="ez-builder__preview-head">
+        <div className="ez-builder__preview-name">
+          <p className="ez-builder__preview-title" title={title}>
+            {title}
+          </p>
+          {drawn === null ? null : (
+            <span
+              className={`ez-builder__fidelity ez-builder__fidelity--${drawn.fidelity}`}
+              role="status"
+              title={FIDELITY_HINTS[drawn.fidelity]}
+            >
+              {FIDELITY_LABELS[drawn.fidelity]}
+            </span>
+          )}
+        </div>
+        <Segments
+          label="Untergrund der Vorschau"
+          value={background}
+          options={[
+            { value: 'light', label: 'Weiß' },
+            { value: 'dark', label: 'Graphit' },
+          ]}
+          onPick={onBackground}
+        />
+      </div>
+      {drawn !== null ? (
+        <div className={`ez-canvas ez-canvas--${background} ez-builder__board`}>
+          <div className="ez-builder__stage">
+            <Einsatzzeichen drawing={drawn.drawing} idPrefix="ez-builder-stage" />
+          </div>
+          <div className="ez-builder__sizes">
+            {PREVIEW_SIZES.map((size) => (
+              <figure key={size} className="ez-builder__mini">
+                <Einsatzzeichen drawing={drawn.drawing} size={size} idPrefix={`ez-builder-s${size}`} />
+                <figcaption className="ez-builder__size">{size} px</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="ez-builder__stage ez-builder__stage--void" role="status">
+          <p>Nicht zeichenbar. Der Grund steht unter der Vorschau.</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+type FileFormat = 'svg' | 'png';
+
+interface OutputCardProps {
+  drawing: Drawing | null;
   sign: Sign;
   fileBase: string;
   saveActions: readonly SaveAction[];
@@ -1852,22 +1992,20 @@ interface PreviewPanelProps {
 }
 
 /**
- * Das Ergebnis: großes Zeichen auf Weiß oder Graphit, der Status aus `draw`, die Größenreihe und
- * die Mitnahme-Aktionen. Jeder Fehlschlag einer Aktion steht am Knopf; die PNG-Kette (SVG → Image
- * → Canvas → Blob) hat drei Stellen, an denen Browser still scheitern können.
+ * Mitnehmen: erst das Format, dann ein Knopf. Jeder Fehlschlag steht darunter; die PNG-Kette
+ * (SVG → Image → Canvas → Blob) hat drei Stellen, an denen Browser still scheitern können.
  */
-function PreviewPanel({ outcome, sign, fileBase, saveActions, saveHint }: PreviewPanelProps) {
-  const [background, setBackground] = useState<PreviewBackground>('light');
+function OutputCard({ drawing, sign, fileBase, saveActions, saveHint }: OutputCardProps) {
+  const [format, setFormat] = useState<FileFormat>('svg');
   const [note, setNote] = useState<ActionNote | null>(null);
   const [pngSize, setPngSize] = useState<PngSize>(PNG_SIZES[0]);
   const [pngWhite, setPngWhite] = useState(false);
-  const pngId = useId();
 
   const fail = (error: unknown) => setNote({ tone: 'error', text: error instanceof Error ? error.message : String(error) });
 
-  function downloadSvg(drawing: Drawing) {
+  function downloadSvg(target: Drawing) {
     try {
-      const svg = renderSvg(drawing, { idPrefix: 'ez-download' });
+      const svg = renderSvg(target, { idPrefix: 'ez-download' });
       downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${fileBase}.svg`);
       setNote({ tone: 'ok', text: `${fileBase}.svg gespeichert` });
     } catch (error) {
@@ -1875,10 +2013,10 @@ function PreviewPanel({ outcome, sign, fileBase, saveActions, saveHint }: Previe
     }
   }
 
-  function downloadPng(drawing: Drawing) {
+  function downloadPng(target: Drawing) {
     const size = pngSize;
     const white = pngWhite;
-    rasterize(drawing, size, white, 'ez-download-png').then(
+    rasterize(target, size, white, 'ez-download-png').then(
       (blob) => {
         downloadBlob(blob, `${fileBase}.png`);
         setNote({ tone: 'ok', text: `${fileBase}.png gespeichert (${size} px${white ? ', weißer Grund' : ''})` });
@@ -1887,94 +2025,60 @@ function PreviewPanel({ outcome, sign, fileBase, saveActions, saveHint }: Previe
     );
   }
 
-  const drawn = outcome.state === 'ok' ? outcome.drawn : null;
-  const drawing = drawn?.drawing ?? null;
-
   return (
-    <section className="ez-builder__panel" aria-label="Vorschau und Mitnahme">
-      <div className="ez-builder__panel-head">
-        <span className="ez-builder__field-label">Vorschau</span>
-        {drawn === null ? null : (
-          <span
-            className={`ez-builder__fidelity ez-builder__fidelity--${drawn.fidelity}`}
-            role="status"
-            title={FIDELITY_HINTS[drawn.fidelity]}
-          >
-            {FIDELITY_LABELS[drawn.fidelity]}
-          </span>
-        )}
-        <div className="ez-builder__toggle" role="group" aria-label="Untergrund der Vorschau">
-          {(
-            [
-              ['light', 'Weiß'],
-              ['dark', 'Graphit'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={background === id ? 'ez-builder__toggle-button ez-builder__toggle-button--active' : 'ez-builder__toggle-button'}
-              aria-pressed={background === id}
-              onClick={() => setBackground(id)}
-            >
-              {label}
-            </button>
-          ))}
+    <section className="ez-builder__panel ez-builder__output" aria-label="Mitnehmen">
+      <Segments
+        label="Dateiformat"
+        value={format}
+        options={[
+          { value: 'svg', label: 'SVG' },
+          { value: 'png', label: 'PNG' },
+        ]}
+        onPick={setFormat}
+      />
+      {format === 'png' ? (
+        <div className="ez-builder__png-options" role="group" aria-label="PNG">
+          <Segments
+            label="PNG-Größe"
+            value={pngSize}
+            options={PNG_SIZES.map((size) => ({ value: size, label: `${size} px` }))}
+            onPick={setPngSize}
+          />
+          <label className="ez-builder__check">
+            <input type="checkbox" checked={pngWhite} onChange={(event) => setPngWhite(event.target.checked)} />
+            <span>Weißer Grund</span>
+          </label>
         </div>
-      </div>
-
-      {drawing !== null ? (
-        <>
-          <div className={`ez-canvas ez-canvas--${background} ez-builder__stage`}>
-            <Einsatzzeichen drawing={drawing} idPrefix="ez-builder-stage" />
-          </div>
-          <div className="ez-builder__sizes">
-            {PREVIEW_SIZES.map((size) => (
-              <figure key={size} className={`ez-canvas ez-canvas--${background} ez-builder__mini`}>
-                <Einsatzzeichen drawing={drawing} size={size} idPrefix={`ez-builder-s${size}`} />
-                <figcaption className="ez-builder__size">{size} px</figcaption>
-              </figure>
-            ))}
-          </div>
-        </>
-      ) : (
-        <div className="ez-builder__stage ez-builder__stage--void" role="status">
-          <p>Nicht zeichenbar — Einzelheiten unter der Vorschau.</p>
-        </div>
-      )}
-
-      <div className="ez-builder__panel-actions">
-        <button
-          type="button"
-          className="ez-action ez-action--primary ez-builder__panel-action"
-          disabled={drawing === null}
-          onClick={() => {
-            if (drawing !== null) downloadSvg(drawing);
-          }}
-        >
-          <strong>SVG</strong>
-        </button>
-        <button
-          type="button"
-          className="ez-action ez-builder__panel-action"
-          disabled={drawing === null}
-          onClick={() => {
-            if (drawing !== null) downloadPng(drawing);
-          }}
-        >
-          <strong>PNG</strong>
-        </button>
+      ) : null}
+      <button
+        type="button"
+        className="ez-action ez-action--primary ez-builder__download"
+        disabled={drawing === null}
+        onClick={() => {
+          if (drawing === null) return;
+          if (format === 'svg') downloadSvg(drawing);
+          else downloadPng(drawing);
+        }}
+      >
+        <strong>{format === 'svg' ? 'SVG herunterladen' : 'PNG herunterladen'}</strong>
+      </button>
+      <div className="ez-builder__panel-actions" data-columns={saveActions.length === 1 ? 3 : 2}>
         <CopyButton
           label="SVG kopieren"
+          done="SVG kopiert"
           disabled={drawing === null}
           text={() => (drawing === null ? '' : renderSvg(drawing, { idPrefix: 'ez-copy' }))}
         />
-        <CopyButton label="Link kopieren" text={() => `${window.location.origin}${CLEAN_PATH}?${SPEC_PARAM}=${encodeSign(sign)}`} />
+        <CopyButton
+          label="Link kopieren"
+          done="Link kopiert"
+          text={() => `${window.location.origin}${CLEAN_PATH}?${SPEC_PARAM}=${encodeSign(sign)}`}
+        />
         {saveActions.map((action) => (
           <button
             key={action.label}
             type="button"
-            className="ez-action ez-builder__panel-action ez-builder__save"
+            className="ez-action ez-builder__save"
             disabled={action.disabled === true}
             onClick={() => {
               try {
@@ -1989,26 +2093,6 @@ function PreviewPanel({ outcome, sign, fileBase, saveActions, saveHint }: Previe
         ))}
       </div>
       {saveHint === null ? null : <p className="ez-builder__panel-note">{saveHint}</p>}
-      <div className="ez-builder__png-options" role="group" aria-label="PNG">
-        <label className="ez-builder__png-size" htmlFor={`${pngId}-size`}>
-          <span className="ez-builder__field-label">PNG-Größe</span>
-          <select
-            id={`${pngId}-size`}
-            value={pngSize}
-            onChange={(event) => setPngSize((PNG_SIZES.find((size) => String(size) === event.target.value) ?? PNG_SIZES[0]) as PngSize)}
-          >
-            {PNG_SIZES.map((size) => (
-              <option key={size} value={size}>
-                {size} px
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="ez-builder__png-white">
-          <input type="checkbox" checked={pngWhite} onChange={(event) => setPngWhite(event.target.checked)} />
-          <span>Weißer Grund</span>
-        </label>
-      </div>
       {note === null ? null : (
         <p
           className={note.tone === 'error' ? 'ez-builder__panel-note ez-builder__panel-note--error' : 'ez-builder__panel-note'}
@@ -2018,6 +2102,32 @@ function PreviewPanel({ outcome, sign, fileBase, saveActions, saveHint }: Previe
         </p>
       )}
     </section>
+  );
+}
+
+interface PreviewDockProps {
+  drawing: Drawing | null;
+  title: string;
+  background: PreviewBackground;
+  /** Ist die große Vorschau oben aus dem Bild gerollt? */
+  shown: boolean;
+  onTake: () => void;
+}
+
+/** Am schmalen Schirm bleibt das Zeichen klein oben stehen, wenn die große Vorschau weggerollt ist. */
+function PreviewDock({ drawing, title, background, shown, onTake }: PreviewDockProps) {
+  return (
+    <div className="ez-builder__dock" data-shown={shown ? '' : undefined}>
+      <div className="ez-builder__dock-bar">
+        <span className={`ez-canvas ez-canvas--${background} ez-builder__dock-sign`} aria-hidden="true">
+          {drawing === null ? null : <Einsatzzeichen drawing={drawing} idPrefix="ez-builder-dock" />}
+        </span>
+        <span className="ez-builder__dock-title">{title}</span>
+        <button type="button" className="ez-action ez-builder__dock-take" onClick={onTake}>
+          <strong>Mitnehmen</strong>
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -2223,7 +2333,15 @@ function BuilderForm({ symbols, templates }: BuilderData) {
   /** Das gespeicherte Zeichen, das gerade offen ist (ESZ-175); bleibt beim Weiterbauen stehen. */
   const [savedId, setSavedId] = useState('');
   const mine = useMySigns();
+  const [searchMode, setSearchMode] = useState<SearchMode>('start');
+  const [background, setBackground] = useState<PreviewBackground>('light');
+  const [docked, setDocked] = useState(false);
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const outputRef = useRef<HTMLDivElement>(null);
   const stepperRef = useRef<HTMLDivElement>(null);
+  /** Wohin nach dem nächsten Rendern gerollt wird; erst dann steht fest, wie hoch die Auswahl ist. */
+  const reveal = useRef<'steps' | 'layout' | null>(null);
   const lastWorking = useRef<Sign>(DEFAULT_SIGN);
 
   function setAllSteps(all: boolean) {
@@ -2247,18 +2365,46 @@ function BuilderForm({ symbols, templates }: BuilderData) {
   useEffect(() => {
     setHydrated(true);
     try {
-      if (window.localStorage.getItem(ALL_STEPS_STORAGE_KEY) === '1') setAllStepsState(true);
+      if (window.localStorage.getItem(ALL_STEPS_STORAGE_KEY) === '1') {
+        setAllStepsState(true);
+        setSearchMode('closed');
+      }
     } catch {
       // Siehe setAllSteps: ohne Speicher beginnt der Baukasten Schritt für Schritt.
     }
     const param = new URLSearchParams(window.location.search).get(SPEC_PARAM);
     if (param === null || param === '') return;
     try {
-      setSignState(decodeSign(param));
+      const linked = decodeSign(param);
+      setSignState(linked);
+      // Der Baukasten schreibt auch die leere Einheit in die Adresse; neu geladen ist sie ein Anfang.
+      if (encodeSign(linked) !== encodeSign(DEFAULT_SIGN)) setSearchMode('closed');
     } catch (error) {
       setUrlError(linkErrorOf(error));
     }
   }, []);
+
+  useEffect(() => {
+    const preview = previewRef.current;
+    if (preview === null || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry !== undefined) setDocked(entry.boundingClientRect.top < 0 && entry.intersectionRatio < DOCK_RATIO);
+      },
+      { threshold: [0, DOCK_RATIO] },
+    );
+    observer.observe(preview);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const target = reveal.current === 'steps' ? stepperRef.current : reveal.current === 'layout' ? layoutRef.current : null;
+    reveal.current = null;
+    if (target === null || typeof target.getBoundingClientRect !== 'function') return;
+    const { top } = target.getBoundingClientRect();
+    const margin = Number.parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+    if (top < margin || top > window.innerHeight * 0.6) target.scrollIntoView?.({ block: 'start' });
+  }, [wantedStep]);
 
   useEffect(() => {
     if (!hydrated) return undefined;
@@ -2304,6 +2450,8 @@ function BuilderForm({ symbols, templates }: BuilderData) {
     setUrlError(null);
     setQuery('');
     // Eine geladene Vorlage ist schon ein Zeichen: „Fertig“ zeigt sie in Worten und zum Mitnehmen.
+    setSearchMode('closed');
+    reveal.current = 'layout';
     setWantedStep({ id: 'fertig', index: Number.MAX_SAFE_INTEGER });
   }
 
@@ -2320,6 +2468,8 @@ function BuilderForm({ symbols, templates }: BuilderData) {
     setSavedId(entry.id);
     setUrlError(null);
     setQuery('');
+    setSearchMode('closed');
+    reveal.current = 'layout';
     setWantedStep({ id: 'fertig', index: Number.MAX_SAFE_INTEGER });
   }
 
@@ -2411,13 +2561,12 @@ function BuilderForm({ symbols, templates }: BuilderData) {
   function goToStep(index: number) {
     const step = steps[index];
     if (step === undefined) return;
+    setSearchMode((mode) => (mode === 'start' ? 'closed' : mode));
+    reveal.current = 'steps';
     setWantedStep({ id: step.id, index });
-    // Am Handy steht die Leiste unter der Vorschau; der neue Schritt beginnt an ihr, nicht mitten im alten.
-    const anchor = stepperRef.current;
-    if (anchor !== null && typeof anchor.getBoundingClientRect === 'function' && anchor.getBoundingClientRect().top < 0) {
-      anchor.scrollIntoView?.({ block: 'start' });
-    }
   }
+
+  const title = openEntry?.name ?? suggestedName();
 
   return (
     <div className="ez-builder">
@@ -2433,20 +2582,51 @@ function BuilderForm({ symbols, templates }: BuilderData) {
         </div>
       )}
 
-      <div className="ez-builder__layout">
-        {/*
-          Das Ergebnis steht im Markup vor dem Formular und rückt auf breiten Schirmen per Grid nach
-          rechts: auf schmalen Schirmen ist jede Änderung ohne Scrollen sichtbar.
-        */}
-        <aside className="ez-builder__result">
-          <PreviewPanel
-            outcome={outcome}
-            sign={sign}
-            fileBase={loadedSymbol?.slug ?? 'einsatzzeichen'}
-            saveActions={saveActions}
-            saveHint={saveHint}
-          />
-          {drawn === null ? null : <StatusNote drawn={drawn} />}
+      <PreviewDock
+        drawing={drawn?.drawing ?? null}
+        title={title}
+        background={background}
+        shown={docked}
+        onTake={() => outputRef.current?.scrollIntoView({ block: 'center' })}
+      />
+      {/*
+        Die Reihenfolge im Markup ist die am schmalen Schirm: Auswahl, Vorschau, Schritte, Mitnehmen.
+        Auf breiten Schirmen stehen Vorschau und Mitnehmen per Grid rechts und bleiben stehen (ESZ-183).
+        `data-pending` steht, bis der Link aus `?spec=` gelesen ist und solange die aufgeschobene
+        Probe noch zur vorigen Beschreibung gehört. Sichtbar ändert es nichts; die Tests der Insel
+        warten darauf, statt Makrotasks zu zählen.
+      */}
+      <div
+        className="ez-builder__layout ez-builder__form"
+        ref={layoutRef}
+        data-pending={hydrated && deferred === sign ? undefined : ''}
+      >
+        <SearchSection
+          mode={searchMode}
+          onMode={setSearchMode}
+          symbols={symbols}
+          templates={templates}
+          query={query}
+          onQuery={setQuery}
+          onLoad={loadFromCatalog}
+          onRandom={() => {
+            const symbol = symbols[Math.floor(Math.random() * symbols.length)];
+            if (symbol !== undefined) loadFromCatalog(symbol.id);
+          }}
+          onReset={() => {
+            setSign(DEFAULT_SIGN);
+            setSavedId('');
+            setQuery('');
+            setSearchMode('start');
+            setWantedStep({ id: 'was', index: 0 });
+          }}
+          mine={mine}
+          onOpenSaved={openSaved}
+        />
+        <div className="ez-builder__preview-slot" ref={previewRef}>
+          <PreviewCard outcome={outcome} title={title} background={background} onBackground={setBackground} />
+        </div>
+        <div className="ez-builder__steps">
           {outcome.state === 'crash' ? (
             <div className="ez-note" role="alert">
               <p className="ez-note__title">Dieses Zeichen ließ sich nicht zeichnen</p>
@@ -2465,41 +2645,18 @@ function BuilderForm({ symbols, templates }: BuilderData) {
               </button>
             </div>
           ) : null}
-          {loadedSymbol === undefined ? null : <LoadedNote symbol={loadedSymbol} />}
-          {/* Für die eigene Anwendung, nicht für das Zeichen: eingeklappt, damit die Vorschau vorn steht (ESZ-170). */}
-          <details className="ez-builder__panel ez-builder__code" aria-label="Code">
-            <summary className="ez-builder__field-label">Code für die eigene Anwendung</summary>
-            <CodeTabs samples={samples} />
-          </details>
-        </aside>
-
-        {/*
-          `data-pending` steht, bis der Link aus `?spec=` gelesen ist und solange die aufgeschobene
-          Probe noch zur vorigen Beschreibung gehört. Sichtbar ändert es nichts; die Tests der Insel
-          warten darauf, statt Makrotasks zu zählen.
-        */}
-        <div className="ez-builder__form" data-pending={hydrated && deferred === sign ? undefined : ''}>
-          <SearchSection
-            symbols={symbols}
-            templates={templates}
-            query={query}
-            onQuery={setQuery}
-            onLoad={loadFromCatalog}
-            onRandom={() => {
-              const symbol = symbols[Math.floor(Math.random() * symbols.length)];
-              if (symbol !== undefined) loadFromCatalog(symbol.id);
-            }}
-            onReset={() => {
-              setSign(DEFAULT_SIGN);
-              setSavedId('');
-              setQuery('');
-              setWantedStep({ id: 'was', index: 0 });
-            }}
-            mine={mine}
-            onOpenSaved={openSaved}
-          />
-          <div className="ez-steps__anchor" ref={stepperRef} />
-          <Stepper steps={steps} current={stepIndex} all={allSteps} onStep={goToStep} onAll={setAllSteps} />
+          <div className="ez-steps__anchor" ref={stepperRef}>
+            <Stepper
+              steps={steps}
+              current={stepIndex}
+              all={allSteps}
+              onStep={goToStep}
+              onAll={(all) => {
+                setAllSteps(all);
+                setSearchMode((mode) => (mode === 'start' ? 'closed' : mode));
+              }}
+            />
+          </div>
           {steps.map((step, index) => (
             <div
               key={step.id}
@@ -2511,6 +2668,24 @@ function BuilderForm({ symbols, templates }: BuilderData) {
               {allSteps ? null : <StepNav steps={steps} current={stepIndex} onStep={goToStep} />}
             </div>
           ))}
+        </div>
+        <div className="ez-builder__output-slot" ref={outputRef}>
+          <OutputCard
+            drawing={drawn?.drawing ?? null}
+            sign={sign}
+            fileBase={loadedSymbol?.slug ?? 'einsatzzeichen'}
+            saveActions={saveActions}
+            saveHint={saveHint}
+          />
+        </div>
+        <div className="ez-builder__more">
+          {drawn === null ? null : <StatusNote drawn={drawn} />}
+          {loadedSymbol === undefined ? null : <LoadedNote symbol={loadedSymbol} />}
+          {/* Für die eigene Anwendung, nicht für das Zeichen: eingeklappt und am Ende (ESZ-170). */}
+          <details className="ez-builder__panel ez-builder__code" aria-label="Code">
+            <summary className="ez-builder__field-label">Code für die eigene Anwendung</summary>
+            <CodeTabs samples={samples} />
+          </details>
         </div>
       </div>
 
@@ -2706,6 +2881,7 @@ const BUILDER_CSS = `
 .ez-builder__template-label {
   max-width: 100%;
   overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
   hyphens: auto;
 }
 /* Acht Vorlagen: vier je Reihe, das Zeichen neben dem Namen, damit keine allein übrig bleibt. */
@@ -2745,8 +2921,20 @@ const BUILDER_CSS = `
   gap: var(--ez-space-2);
   min-width: 0;
 }
+/* Unter der Kopfleiste und der kleinen Vorschau; am Handy rollt die Kopfleiste mit weg. */
 .ez-steps__anchor {
-  scroll-margin-block-start: 4.5rem;
+  min-width: 0;
+  scroll-margin-block-start: 9.5rem;
+}
+@media (max-width: 40rem) {
+  .ez-steps__anchor {
+    scroll-margin-block-start: 5.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .ez-steps__anchor {
+    scroll-margin-block-start: 5rem;
+  }
 }
 .ez-steps__list {
   margin: 0;
@@ -2755,7 +2943,7 @@ const BUILDER_CSS = `
   display: grid;
   /* Immer eine Zeile: am schmalen Schirm rollt die Leiste quer, statt halbe Zeilen zu bilden. */
   grid-auto-flow: column;
-  grid-auto-columns: minmax(6.75rem, 1fr);
+  grid-auto-columns: minmax(6.25rem, 1fr);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
@@ -2775,7 +2963,7 @@ const BUILDER_CSS = `
   justify-items: start;
   gap: var(--ez-space-1);
   margin: 0;
-  padding: var(--ez-space-2) var(--ez-space-3);
+  padding: var(--ez-space-2);
   border: 0;
   border-block-end: 3px solid transparent;
   background: var(--ez-surface);
@@ -2822,10 +3010,11 @@ const BUILDER_CSS = `
   inline-size: 100%;
 }
 .ez-steps__label {
-  font-size: var(--sl-text-sm);
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
   hyphens: auto;
 }
 .ez-steps__summary {
@@ -2880,39 +3069,16 @@ const BUILDER_CSS = `
 .ez-builder__code[open] > summary {
   margin-block-end: var(--ez-space-3);
 }
+.ez-builder__png-options .ez-builder__segments {
+  flex: 1 1 auto;
+}
 .ez-builder__png-options {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: var(--ez-space-3) var(--ez-space-4);
+  align-items: center;
+  gap: var(--ez-space-2) var(--ez-space-4);
 }
-.ez-builder__png-size {
-  display: grid;
-  gap: var(--ez-space-1);
-}
-.ez-builder__personnel {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--ez-space-3) var(--ez-space-4);
-  align-items: end;
-  margin-bottom: var(--ez-space-3);
-}
-.ez-builder__personnel input {
-  width: 100%;
-  box-sizing: border-box;
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 40rem) {
-  .ez-builder__personnel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.ez-builder__personnel-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ez-space-2) var(--ez-space-6);
-}
-.ez-builder__png-white {
+.ez-builder__check {
   display: inline-flex;
   align-items: center;
   gap: var(--ez-space-2);
@@ -2961,36 +3127,58 @@ const BUILDER_CSS = `
   text-underline-offset: 0.2em;
   cursor: pointer;
 }
+/* --- Aufteilung (ESZ-183) --- */
 .ez-builder__layout {
+  --ez-preview-h: 15rem;
   display: grid;
-  gap: var(--ez-space-6);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ez-space-4);
   align-items: start;
   margin-block: var(--ez-space-6);
+  scroll-margin-block-start: 4.5rem;
 }
-.ez-builder__form,
-.ez-builder__result {
+.ez-builder__layout > * {
+  min-width: 0;
+}
+.ez-builder__steps,
+.ez-builder__more {
   display: grid;
   gap: var(--ez-space-4);
   min-width: 0;
 }
-.ez-builder__result .ez-note {
+.ez-builder__more .ez-note {
   margin-block: 0;
+  max-width: none;
 }
+.ez-builder__more .ez-note a {
+  color: var(--sl-color-text-accent);
+}
+/*
+ * Breit: Vorschau und Mitnehmen teilen sich rechts eine Zelle über die ganze Höhe und kleben beide.
+ * Die Vorschau hat dafür eine feste Höhe, die sich nach dem Fenster richtet.
+ */
 @media (min-width: 64rem) {
   .ez-builder__layout {
-    grid-template-columns: minmax(0, 1fr) clamp(22rem, 36vw, 30rem);
+    --ez-preview-h: clamp(13rem, 42vh, 25rem);
+    grid-template-columns: minmax(0, 1fr) clamp(21rem, 33vw, 28rem);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--ez-space-6);
   }
-  .ez-builder__form {
-    order: -1;
+  .ez-builder__search,
+  .ez-builder__steps,
+  .ez-builder__more {
+    grid-column: 1;
   }
-  /* Die Vorschau klebt und scrollt bei Überlänge in sich: sie soll beim Einstellen sichtbar bleiben. */
-  .ez-builder__result {
+  .ez-builder__preview-slot,
+  .ez-builder__output-slot {
+    grid-column: 2;
+    grid-row: 1 / -1;
     position: sticky;
-    inset-block-start: 4.5rem;
-    max-height: calc(100vh - 5.5rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding-inline-end: var(--ez-space-1);
+    inset-block-start: 5rem;
+  }
+  .ez-builder__output-slot {
+    margin-block-start: calc(var(--ez-preview-h) + var(--ez-space-4));
+    inset-block-start: calc(5rem + var(--ez-preview-h) + var(--ez-space-4));
   }
 }
 
@@ -3060,16 +3248,85 @@ const BUILDER_CSS = `
 }
 
 /* --- Suche --- */
+.ez-builder__search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ez-space-3);
+}
 .ez-builder__search-label {
+  flex: 1;
   font-size: var(--sl-text-lg);
   font-weight: 600;
   color: var(--sl-color-white);
 }
-.ez-builder__search input {
+.ez-builder__search-bar input {
+  flex: 1 1 100%;
+  order: 1;
   font-size: var(--sl-text-base);
   padding: var(--ez-space-3);
   min-height: 3rem;
   border: 2px solid var(--sl-color-white);
+}
+.ez-builder__search--closed {
+  padding: var(--ez-space-2);
+}
+.ez-builder__search--closed .ez-builder__search-bar {
+  flex-wrap: nowrap;
+}
+.ez-builder__search--closed .ez-builder__search-bar input {
+  flex: 1 1 0;
+  order: 0;
+  min-height: 2.5rem;
+  padding-block: 0.4375rem;
+  border: 1px solid var(--ez-line-strong);
+}
+@media (max-width: 40rem) {
+  .ez-builder__search-reset {
+    display: none;
+  }
+}
+.ez-builder__search-body {
+  display: grid;
+  gap: var(--ez-space-3);
+}
+.ez-builder__search-body[hidden] {
+  display: none;
+}
+.ez-builder__search-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ez-space-3) var(--ez-space-6);
+}
+.ez-builder__search-more > [open] {
+  flex: 1 0 100%;
+}
+.ez-builder__row-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ez-space-4);
+}
+.ez-builder__row-head .ez-builder__row-label {
+  flex: 1;
+}
+.ez-builder__quiet {
+  margin: 0;
+  padding: var(--ez-space-1) var(--ez-space-2);
+  border: 0;
+  border-radius: var(--ez-radius);
+  background: none;
+  color: var(--sl-color-text-accent);
+  font-family: var(--ez-font-ui);
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ez-builder__quiet strong {
+  font-weight: 500;
+}
+.ez-builder__quiet:hover {
+  background: var(--ez-tint);
 }
 .ez-builder__matches {
   list-style: none;
@@ -3299,6 +3556,7 @@ const BUILDER_CSS = `
   font-size: var(--sl-text-2xs);
   line-height: 1.35;
   text-align: center;
+  -webkit-hyphens: auto;
   hyphens: auto;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -3375,21 +3633,62 @@ const BUILDER_CSS = `
   background: var(--ez-surface);
   min-width: 0;
 }
-.ez-builder__panel-head {
+.ez-builder__preview {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ez-space-2) var(--ez-space-3);
+  flex-direction: column;
+  box-sizing: border-box;
+  height: var(--ez-preview-h);
+  overflow: hidden;
+  border: 1px solid var(--ez-line);
+  border-radius: var(--ez-radius);
+  background: var(--ez-surface);
 }
-.ez-builder__panel-head .ez-builder__toggle {
+.ez-builder__preview-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ez-space-3);
+  padding: var(--ez-space-2) var(--ez-space-2) var(--ez-space-2) var(--ez-space-4);
+}
+.ez-builder__preview-name {
+  display: grid;
+  min-width: 0;
+}
+.ez-builder__preview-title {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--ez-font-ui);
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sl-color-white);
+}
+.ez-builder__preview-head .ez-builder__segments {
   margin-inline-start: auto;
 }
+.ez-builder__preview-head .ez-builder__segment {
+  min-height: 1.75rem;
+  padding-inline: var(--ez-space-2);
+  font-size: var(--sl-text-xs);
+}
 .ez-builder__fidelity {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
   font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
-  padding: 0.2em 0.6em;
-  border-radius: var(--ez-radius);
-  border: 1px solid currentColor;
+  line-height: 1.35;
+}
+.ez-builder__fidelity::before {
+  content: '';
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.ez-builder__fidelity--measured::before {
+  background: currentColor;
 }
 .ez-builder__fidelity--measured {
   color: hsl(140, 45%, 62%);
@@ -3399,7 +3698,6 @@ const BUILDER_CSS = `
 }
 .ez-builder__fidelity--simplified {
   color: hsl(212, 80%, 72%);
-  border-style: dashed;
 }
 :root[data-theme='light'] .ez-builder__fidelity--measured {
   color: hsl(140, 60%, 24%);
@@ -3417,38 +3715,63 @@ const BUILDER_CSS = `
   display: grid;
   gap: var(--ez-space-1);
 }
-.ez-builder__toggle {
-  display: inline-flex;
-  gap: var(--ez-space-1);
-}
-.ez-builder__toggle-button {
-  font-family: var(--ez-font-ui);
-  font-size: var(--sl-text-2xs);
-  padding: 0.35em 0.7em;
-  border: 1px solid var(--ez-line);
+.ez-builder__segments {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
   border-radius: var(--ez-radius);
+  background: var(--ez-tint);
+}
+.ez-builder__segment {
+  flex: 1 1 auto;
+  min-height: 2.125rem;
+  margin: 0;
+  padding: 0 var(--ez-space-3);
+  border: 1px solid transparent;
+  border-radius: 4px;
   background: transparent;
   color: var(--sl-color-gray-2);
+  font-family: var(--ez-font-ui);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   cursor: pointer;
 }
-.ez-builder__toggle-button:hover,
-.ez-builder__toggle-button--active {
-  border-color: var(--sl-color-accent);
+.ez-builder__segment:hover {
   color: var(--sl-color-white);
 }
+.ez-builder__segment[aria-pressed='true'] {
+  border-color: var(--ez-line-strong);
+  background: var(--ez-surface);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+.ez-builder__board {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem;
+  align-items: stretch;
+  min-height: 0;
+  padding: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
 .ez-builder__stage {
-  min-height: 15rem;
-  padding: var(--ez-space-6);
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--ez-space-4);
 }
 .ez-builder__stage svg {
-  width: min(100%, 19rem);
+  width: 100%;
+  height: 100%;
+  max-width: 22rem;
+  min-height: 0;
 }
 .ez-builder__stage--void {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px dashed var(--ez-line);
-  border-radius: var(--ez-radius);
+  flex: 1;
+  border-block-start: 1px solid var(--ez-line);
   text-align: center;
 }
 .ez-builder__stage--void p {
@@ -3458,28 +3781,112 @@ const BUILDER_CSS = `
   max-width: 28ch;
 }
 .ez-builder__sizes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--ez-space-2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 16%, transparent);
 }
 .ez-builder__mini {
-  flex-direction: column;
-  gap: var(--ez-space-2);
+  display: grid;
+  justify-items: center;
+  gap: var(--ez-space-1);
   margin: 0;
-  padding: var(--ez-space-3);
 }
 .ez-builder__size {
   font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
   font-variant-numeric: tabular-nums;
   color: currentColor;
-  opacity: 0.7;
+  opacity: 0.75;
+}
+.ez-builder__download {
+  align-items: center;
+  width: 100%;
 }
 .ez-builder__panel-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ez-space-2);
+}
+.ez-builder__panel-actions[data-columns='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ez-builder .ez-builder__panel-actions button.ez-action {
   align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--ez-space-2) var(--ez-space-1);
+  text-align: center;
+}
+.ez-builder__panel-actions .ez-action strong {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+}
+
+/* --- Kleine Vorschau beim Rollen --- */
+.ez-builder__dock {
+  position: sticky;
+  inset-block-start: 4rem;
+  z-index: 4;
+  height: 0;
+}
+.ez-builder__dock-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ez-space-3);
+  margin-inline: calc(-1 * var(--ez-shell-pad));
+  padding: var(--ez-space-2) var(--ez-shell-pad);
+  border-block-end: 1px solid var(--ez-line);
+  background: var(--ez-surface);
+  visibility: hidden;
+  transform: translateY(-0.5rem);
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    visibility 0s 120ms;
+}
+.ez-builder__dock[data-shown] .ez-builder__dock-bar {
+  visibility: visible;
+  transform: none;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.ez-builder__dock-sign {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 5rem;
+  block-size: 3.5rem;
+  padding: var(--ez-space-1);
+}
+.ez-builder__dock-sign svg {
+  width: 100%;
+  height: 100%;
+}
+.ez-builder__dock-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--ez-font-ui);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sl-color-white);
+}
+.ez-builder .ez-builder__dock-take {
+  padding-block: var(--ez-space-2);
+}
+@media (max-width: 40rem) {
+  .ez-builder__dock {
+    inset-block-start: 0;
+  }
+}
+@media (min-width: 64rem) {
+  .ez-builder__dock {
+    display: none;
+  }
 }
 /* .ez-action ist in theme.css für Verweise gebaut; als Knopf braucht es die Grundwerte. */
 .ez-builder button.ez-action {
@@ -3577,6 +3984,7 @@ const BUILDER_CSS = `
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
+  .ez-builder__dock-bar,
   .ez-builder__family,
   .ez-builder__chip-option,
   .ez-builder__task,
