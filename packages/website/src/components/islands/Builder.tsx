@@ -77,6 +77,13 @@ import {
   type ProbedField,
   type SignProbe,
 } from '../../lib/builder-sign.js';
+import {
+  ALL_STEPS_STORAGE_KEY,
+  builderSteps,
+  currentStep,
+  STEP_LABELS,
+  type StepId,
+} from '../../lib/builder-steps.js';
 import { useSnapshot, type SnapshotSelect } from '../../lib/snapshot-island.js';
 import type { SymbolSummary } from '../../lib/snapshot.js';
 import StatusPair from '../StatusPair.js';
@@ -98,6 +105,10 @@ import StatusPair from '../StatusPair.js';
  *    vereinfacht, und was fehlt, steht mit Grund darunter.
  * 5. **Experte.** Die Beschreibung als JSON zum Bearbeiten (nimmt auch einen Bauplan an) und der
  *    aufgelöste Bauplan. Hier bleibt jede Möglichkeit des alten Baukastens erreichbar.
+ * 6. **Schritt für Schritt** (ESZ-170). Die Abschnitte stehen als Schritte in einer Leiste (Art,
+ *    Organisation, Aufgabe, Größe und Form, Zustand, Beschriftung, Fertig); gezeigt wird einer,
+ *    gerendert werden alle, damit Suchfelder ihren Stand behalten. „Alles auf einer Seite“ zeigt
+ *    sie untereinander wie bisher und gilt im Browser weiter.
  *
  * Gespeichert wird im Link die Absicht (`{"v":2,"sign":…}`); alte Links mit Bauplan
  * (`{"v":1,…}` und rohe Specs) liest `decodeSign` weiter.
@@ -669,7 +680,21 @@ interface BodySectionsProps {
   onChange: (sign: BodySign) => void;
 }
 
-function BodySections({ sign, probeTarget, probe, omitted, onChange }: BodySectionsProps) {
+/** Ein Schritt des geführten Ablaufs mit seinem Inhalt (ESZ-170); die Ordnung steht in `lib/builder-steps.ts`. */
+interface BuilderStep {
+  id: StepId;
+  label: string;
+  /** Was in diesem Schritt gewählt ist, kurz; leer, solange nichts gewählt ist. */
+  summary: string;
+  content: ReactNode;
+}
+
+/**
+ * Die Abschnitte eines Zeichens mit Körper, geordnet nach Schritten. Ohne Hooks: die Abschnitte
+ * selbst sind Komponenten und halten ihren Zustand (Suchfelder) über den Schrittwechsel hinweg,
+ * weil die Insel alle Schritte rendert und nur den aktiven zeigt.
+ */
+function bodySteps({ sign, probeTarget, probe, omitted, onChange }: BodySectionsProps): Omit<BuilderStep, 'label'>[] {
   const missingKeys = omittedKeys(omitted);
   const missingIn = (field: string) => (value: string) => missingKeys.has(`${field}:${value}`);
   const entries = (field: ProbedField) => withSelection(probe?.get(field), selectedOf(sign, field));
@@ -679,80 +704,111 @@ function BodySections({ sign, probeTarget, probe, omitted, onChange }: BodySecti
   const summary = (field: ProbedField) => selectedOf(sign, field).map((value) => valueLabel(field, value)).join(', ');
 
   const colorEntries = entries('color');
-  return (
-    <>
-      <Section title="Organisation" summary={summary('organization') || summary('color')}>
-        <Chips
-          label="Organisation"
-          entries={entries('organization')}
-          onPick={(value) => onChange(setSingle(sign, 'organization', value))}
-          unset={{
-            label: 'ohne',
-            onPick: () => onChange(setSingle(setSingle(sign, 'organization', undefined), 'color', undefined)),
-          }}
-          missing={missingIn('organization')}
-          icon={(value) => <Swatch color={value === '' ? undefined : swatchOf('organization', value)} />}
+  const formFields = (['head', 'role', 'chassis', 'variant'] as const).filter(visible);
+  const steps: Omit<BuilderStep, 'label'>[] = [
+    {
+      id: 'wer',
+      summary: summary('organization') || summary('color'),
+      content: (
+        <Section title="Organisation" summary={summary('organization') || summary('color')}>
+          <Chips
+            label="Organisation"
+            entries={entries('organization')}
+            onPick={(value) => onChange(setSingle(sign, 'organization', value))}
+            unset={{
+              label: 'ohne',
+              onPick: () => onChange(setSingle(setSingle(sign, 'organization', undefined), 'color', undefined)),
+            }}
+            missing={missingIn('organization')}
+            icon={(value) => <Swatch color={value === '' ? undefined : swatchOf('organization', value)} />}
+          />
+          {sectionVisible(colorEntries) ? (
+            <details className="ez-builder__details" open={sign.color !== undefined}>
+              <summary>Farbe ohne Organisation</summary>
+              <Chips
+                label="Farbe"
+                entries={colorEntries}
+                onPick={single('color')}
+                missing={missingIn('color')}
+                icon={(value) => <Swatch color={swatchOf('color', value)} />}
+              />
+            </details>
+          ) : null}
+        </Section>
+      ),
+    },
+    {
+      id: 'aufgabe',
+      summary: selectedOf(sign, 'tasks')
+        .map((task) => valueLabel('tasks', task))
+        .join(', '),
+      content: (
+        <TaskSection
+          sign={sign}
+          probeTarget={probeTarget}
+          missing={missingIn('tasks')}
+          onToggle={(task) => onChange(toggleList(sign, 'tasks', task))}
         />
-        {sectionVisible(colorEntries) ? (
-          <details className="ez-builder__details" open={sign.color !== undefined}>
-            <summary>Farbe ohne Organisation</summary>
-            <Chips
-              label="Farbe"
-              entries={colorEntries}
-              onPick={single('color')}
-              missing={missingIn('color')}
-              icon={(value) => <Swatch color={swatchOf('color', value)} />}
-            />
-          </details>
-        ) : null}
-      </Section>
+      ),
+    },
+  ];
 
-      <TaskSection
-        sign={sign}
-        probeTarget={probeTarget}
-        missing={missingIn('tasks')}
-        onToggle={(task) => onChange(toggleList(sign, 'tasks', task))}
-      />
+  if (formFields.length > 0) {
+    steps.push({
+      id: 'form',
+      summary: formFields
+        .map(summary)
+        .filter((part) => part !== '')
+        .join(' · '),
+      content: (
+        <>
+          {visible('head') ? (
+            <Section title="Größe und Ebene" summary={summary('head')}>
+              <Chips
+                label="Kopf"
+                entries={entries('head')}
+                grouped
+                variant="segment"
+                onPick={(value) => onChange(setSingle(sign, 'head', value))}
+                unset={{ label: 'ohne', onPick: () => onChange(setSingle(sign, 'head', undefined)) }}
+                missing={missingIn('head')}
+              />
+            </Section>
+          ) : null}
 
-      {visible('head') ? (
-        <Section title="Größe und Ebene" summary={summary('head')}>
-          <Chips
-            label="Kopf"
-            entries={entries('head')}
-            grouped
-            variant="segment"
-            onPick={(value) => onChange(setSingle(sign, 'head', value))}
-            unset={{ label: 'ohne', onPick: () => onChange(setSingle(sign, 'head', undefined)) }}
-            missing={missingIn('head')}
-          />
-        </Section>
-      ) : null}
+          {visible('role') ? (
+            <Section title="Funktion" summary={summary('role')}>
+              <RoleSelect sign={sign} entries={entries('role')} onChange={onChange} missing={missingIn('role')} />
+            </Section>
+          ) : null}
 
-      {visible('role') ? (
-        <Section title="Funktion" summary={summary('role')}>
-          <RoleSelect sign={sign} entries={entries('role')} onChange={onChange} missing={missingIn('role')} />
-        </Section>
-      ) : null}
+          {visible('chassis') ? (
+            <Section title="Fahrwerk" summary={summary('chassis')}>
+              <Chips label="Fahrwerk" entries={entries('chassis')} onPick={single('chassis')} missing={missingIn('chassis')} />
+            </Section>
+          ) : null}
 
-      {visible('chassis') ? (
-        <Section title="Fahrwerk" summary={summary('chassis')}>
-          <Chips label="Fahrwerk" entries={entries('chassis')} onPick={single('chassis')} missing={missingIn('chassis')} />
-        </Section>
-      ) : null}
+          {visible('variant') ? (
+            <Section title="Darstellung" summary={summary('variant')}>
+              <Chips
+                label="Zweite Zeichnung"
+                entries={entries('variant')}
+                onPick={single('variant')}
+                unset={{ label: 'Erste Zeichnung', onPick: () => onChange(setSingle(sign, 'variant', undefined)) }}
+                missing={missingIn('variant')}
+              />
+            </Section>
+          ) : null}
+        </>
+      ),
+    });
+  }
 
-      {visible('variant') ? (
-        <Section title="Darstellung" summary={summary('variant')}>
-          <Chips
-            label="Zweite Zeichnung"
-            entries={entries('variant')}
-            onPick={single('variant')}
-            unset={{ label: 'Erste Zeichnung', onPick: () => onChange(setSingle(sign, 'variant', undefined)) }}
-            missing={missingIn('variant')}
-          />
-        </Section>
-      ) : null}
-
-      {visible('states') ? (
+  if (visible('states')) {
+    steps.push({
+      id: 'zustand',
+      summary: summary('states'),
+      content: (
         <Section title="Zustand" summary={summary('states')}>
           <Chips
             label="Zustand"
@@ -762,11 +818,23 @@ function BodySections({ sign, probeTarget, probe, omitted, onChange }: BodySecti
             missing={missingIn('states')}
           />
         </Section>
-      ) : null}
+      ),
+    });
+  }
 
-      <TextSection sign={sign} onChange={onChange} />
-    </>
-  );
+  steps.push({
+    id: 'text',
+    summary: textSummary(sign),
+    content: <TextSection sign={sign} onChange={onChange} />,
+  });
+  return steps;
+}
+
+/** Die gesetzten Texte eines Zeichens, kurz, für die Schrittleiste. */
+function textSummary(sign: BodySign): string {
+  const parts = TEXT_ZONES.map(({ zone }) => textOf(sign, zone)).filter((value) => value !== '');
+  const lines = sign.text?.topLeftLines?.filter((line) => line !== '') ?? [];
+  return [...parts, ...lines].join(' · ');
 }
 
 /** Funktionsfassungen sind viele und lang benannt; eine Auswahlliste statt Knöpfen. */
@@ -1422,13 +1490,134 @@ function LoadedNote({ symbol }: { symbol: SymbolSummary }) {
 
 /* --- Die Insel --------------------------------------------------------------------------- */
 
+/* --- Geführter Ablauf (ESZ-170) ---------------------------------------------------------- */
+
+interface StepperProps {
+  steps: readonly BuilderStep[];
+  current: number;
+  all: boolean;
+  onStep: (index: number) => void;
+  onAll: (all: boolean) => void;
+}
+
+/**
+ * Die Schrittleiste. Jeder Schritt ist anwählbar, nicht nur der nächste: wer weiß, was fehlt,
+ * springt hin. Ein Schritt mit Wahl zeigt sie kurz darunter, so liest sich die Leiste zugleich als
+ * Zusammenfassung des Zeichens.
+ */
+function Stepper({ steps, current, all, onStep, onAll }: StepperProps) {
+  const listRef = useRef<HTMLOListElement>(null);
+  // Am schmalen Schirm rollt die Leiste quer; der aktive Schritt bleibt darin sichtbar.
+  useEffect(() => {
+    const list = listRef.current;
+    const active = list?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (list === null || list === undefined || active === null || active === undefined) return;
+    const left = active.offsetLeft - list.offsetLeft;
+    if (left < list.scrollLeft || left + active.offsetWidth > list.scrollLeft + list.clientWidth) {
+      list.scrollLeft = Math.max(0, left - (list.clientWidth - active.offsetWidth) / 2);
+    }
+  }, [current, all]);
+  return (
+    <nav className="ez-steps" aria-label="Schritte">
+      {all ? null : (
+        <ol className="ez-steps__list" ref={listRef}>
+          {steps.map((step, index) => {
+            const classes = ['ez-steps__step'];
+            if (index === current) classes.push('ez-steps__step--on');
+            if (step.summary !== '') classes.push('ez-steps__step--set');
+            return (
+              <li key={step.id}>
+                <button
+                  type="button"
+                  className={classes.join(' ')}
+                  aria-current={index === current ? 'step' : undefined}
+                  onClick={() => onStep(index)}
+                >
+                  <span className="ez-steps__number" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <span className="ez-steps__text">
+                    <span className="ez-steps__label">{step.label}</span>
+                    <span className="ez-steps__summary">{step.summary === '' ? '–' : step.summary}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <button type="button" className="ez-steps__mode" aria-pressed={all} onClick={() => onAll(!all)}>
+        {all ? 'Schritt für Schritt' : 'Alles auf einer Seite'}
+      </button>
+    </nav>
+  );
+}
+
+function StepNav({ steps, current, onStep }: { steps: readonly BuilderStep[]; current: number; onStep: (index: number) => void }) {
+  const previous = steps[current - 1];
+  const next = steps[current + 1];
+  return (
+    <div className="ez-steps__nav">
+      {previous === undefined ? (
+        <span />
+      ) : (
+        <button type="button" className="ez-action" onClick={() => onStep(current - 1)}>
+          <strong>Zurück</strong>
+        </button>
+      )}
+      {next === undefined ? null : (
+        <button type="button" className="ez-action ez-steps__next" onClick={() => onStep(current + 1)}>
+          <strong>Weiter</strong>
+          <span>{next.label}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** „Fertig“: das Zeichen in Worten, jede Zeile führt zurück in ihren Schritt. */
+function Recap({ steps, onStep }: { steps: readonly BuilderStep[]; onStep: (index: number) => void }) {
+  return (
+    <Section title="Dein Zeichen">
+      <dl className="ez-recap">
+        {steps.map((step, index) =>
+          step.id === 'fertig' ? null : (
+            <div className="ez-recap__row" key={step.id}>
+              <dt>{step.label}</dt>
+              <dd>{step.summary === '' ? <span className="ez-recap__empty">nichts gewählt</span> : step.summary}</dd>
+              <dd>
+                <button type="button" className="ez-recap__change" onClick={() => onStep(index)}>
+                  ändern<span className="ez-builder__sr"> ({step.label})</span>
+                </button>
+              </dd>
+            </div>
+          ),
+        )}
+      </dl>
+    </Section>
+  );
+}
+
 function BuilderForm({ symbols }: BuilderData) {
   const [sign, setSignState] = useState<Sign>(DEFAULT_SIGN);
   const [loadedId, setLoadedId] = useState('');
   const [urlError, setUrlError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [query, setQuery] = useState('');
+  const [wantedStep, setWantedStep] = useState<{ id: StepId; index: number }>({ id: 'was', index: 0 });
+  const [allSteps, setAllStepsState] = useState(false);
+  const stepperRef = useRef<HTMLDivElement>(null);
   const lastWorking = useRef<Sign>(DEFAULT_SIGN);
+
+  function setAllSteps(all: boolean) {
+    setAllStepsState(all);
+    try {
+      if (all) window.localStorage.setItem(ALL_STEPS_STORAGE_KEY, '1');
+      else window.localStorage.removeItem(ALL_STEPS_STORAGE_KEY);
+    } catch {
+      // Ohne Speicher (privates Fenster, gesperrt) gilt die Wahl nur bis zum Neuladen.
+    }
+  }
 
   /** Jede Änderung aus dem Formular löst den Bezug zum geladenen Katalogzeichen. */
   function setSign(next: Sign) {
@@ -1440,6 +1629,11 @@ function BuilderForm({ symbols }: BuilderData) {
   // Erst nach der Hydration die URL lesen: SSR und erster Client-Render zeigen dasselbe Zeichen.
   useEffect(() => {
     setHydrated(true);
+    try {
+      if (window.localStorage.getItem(ALL_STEPS_STORAGE_KEY) === '1') setAllStepsState(true);
+    } catch {
+      // Siehe setAllSteps: ohne Speicher beginnt der Baukasten Schritt für Schritt.
+    }
     const param = new URLSearchParams(window.location.search).get(SPEC_PARAM);
     if (param === null || param === '') return;
     try {
@@ -1491,9 +1685,60 @@ function BuilderForm({ symbols }: BuilderData) {
     setLoadedId(id);
     setUrlError(null);
     setQuery('');
+    // Eine geladene Vorlage ist schon ein Zeichen: „Fertig“ zeigt sie in Worten und zum Mitnehmen.
+    setWantedStep({ id: 'fertig', index: Number.MAX_SAFE_INTEGER });
   }
 
   const drawn = outcome.state === 'ok' ? outcome.drawn : null;
+
+  const contentSteps: Omit<BuilderStep, 'label'>[] = isBodySign(sign)
+    ? bodySteps({ sign, probeTarget: probeTarget ?? sign, probe, omitted: drawn?.omitted ?? [], onChange: setSign })
+    : [{ id: 'merkmale', summary: '', content: <FreestandingSections spec={sign} onChange={setSign} /> }];
+  const order = builderSteps({
+    body: isBodySign(sign),
+    form: contentSteps.some((step) => step.id === 'form'),
+    states: contentSteps.some((step) => step.id === 'zustand'),
+  });
+  const family = familyOf(sign);
+  const withoutFinish: BuilderStep[] = order
+    .filter((definition) => definition.id !== 'fertig')
+    .map((definition) => {
+      if (definition.id === 'was') {
+        return {
+          ...definition,
+          summary: family.kinds.length > 1 ? `${family.label}: ${kindLabel(sign.kind)}` : family.label,
+          content: <FamilySection sign={sign} onKind={(kind) => setSign(changeKind(sign, kind))} />,
+        };
+      }
+      const found = contentSteps.find((step) => step.id === definition.id);
+      return { ...definition, summary: found?.summary ?? '', content: found?.content ?? null };
+    });
+  const steps: BuilderStep[] = [
+    ...withoutFinish,
+    {
+      id: 'fertig',
+      label: STEP_LABELS.fertig,
+      summary: '',
+      content: (
+        <>
+          {allSteps ? null : <Recap steps={withoutFinish} onStep={(index) => goToStep(index)} />}
+          <ExpertSection sign={sign} drawn={drawn} onChange={setSign} />
+        </>
+      ),
+    },
+  ];
+  const stepIndex = currentStep(steps, wantedStep.id, wantedStep.index);
+
+  function goToStep(index: number) {
+    const step = steps[index];
+    if (step === undefined) return;
+    setWantedStep({ id: step.id, index });
+    // Am Handy steht die Leiste unter der Vorschau; der neue Schritt beginnt an ihr, nicht mitten im alten.
+    const anchor = stepperRef.current;
+    if (anchor !== null && typeof anchor.getBoundingClientRect === 'function' && anchor.getBoundingClientRect().top < 0) {
+      anchor.scrollIntoView?.({ block: 'start' });
+    }
+  }
 
   return (
     <div className="ez-builder">
@@ -1536,10 +1781,11 @@ function BuilderForm({ symbols }: BuilderData) {
             </div>
           ) : null}
           {loadedSymbol === undefined ? null : <LoadedNote symbol={loadedSymbol} />}
-          <section className="ez-builder__panel" aria-label="Code">
-            <span className="ez-builder__field-label">Code</span>
+          {/* Für die eigene Anwendung, nicht für das Zeichen: eingeklappt, damit die Vorschau vorn steht (ESZ-170). */}
+          <details className="ez-builder__panel ez-builder__code" aria-label="Code">
+            <summary className="ez-builder__field-label">Code für die eigene Anwendung</summary>
             <CodeTabs samples={samples} />
-          </section>
+          </details>
         </aside>
 
         {/*
@@ -1560,21 +1806,22 @@ function BuilderForm({ symbols }: BuilderData) {
             onReset={() => {
               setSign(DEFAULT_SIGN);
               setQuery('');
+              setWantedStep({ id: 'was', index: 0 });
             }}
           />
-          <FamilySection sign={sign} onKind={(kind) => setSign(changeKind(sign, kind))} />
-          {isBodySign(sign) ? (
-            <BodySections
-              sign={sign}
-              probeTarget={probeTarget ?? sign}
-              probe={probe}
-              omitted={drawn?.omitted ?? []}
-              onChange={setSign}
-            />
-          ) : (
-            <FreestandingSections spec={sign} onChange={setSign} />
-          )}
-          <ExpertSection sign={sign} drawn={drawn} onChange={setSign} />
+          <div className="ez-steps__anchor" ref={stepperRef} />
+          <Stepper steps={steps} current={stepIndex} all={allSteps} onStep={goToStep} onAll={setAllSteps} />
+          {steps.map((step, index) => (
+            <div
+              key={step.id}
+              className="ez-steps__panel"
+              data-step={step.id}
+              hidden={!allSteps && index !== stepIndex}
+            >
+              {step.content}
+              {allSteps ? null : <StepNav steps={steps} current={stepIndex} onStep={goToStep} />}
+            </div>
+          ))}
         </div>
       </div>
 
@@ -1664,6 +1911,194 @@ function BuilderStyle() {
 }
 
 const BUILDER_CSS = `
+/* --- Geführter Ablauf (ESZ-170) --- */
+.ez-steps {
+  display: grid;
+  gap: var(--ez-space-2);
+  min-width: 0;
+}
+.ez-steps__anchor {
+  scroll-margin-block-start: 4.5rem;
+}
+.ez-steps__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  /* Immer eine Zeile: am schmalen Schirm rollt die Leiste quer, statt halbe Zeilen zu bilden. */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(6.75rem, 1fr);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  gap: 1px;
+  border: 1px solid var(--ez-line);
+  border-radius: var(--ez-radius);
+  background: var(--ez-line);
+  overflow: hidden;
+}
+.ez-steps__list > li {
+  margin: 0;
+  display: flex;
+}
+.ez-steps__step {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--ez-space-1);
+  margin: 0;
+  padding: var(--ez-space-2) var(--ez-space-3);
+  border: 0;
+  border-block-end: 3px solid transparent;
+  background: var(--ez-surface);
+  color: var(--sl-color-gray-2);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  min-width: 0;
+}
+.ez-steps__step:hover,
+.ez-steps__step:focus-visible {
+  color: var(--sl-color-white);
+}
+.ez-steps__step--on {
+  border-block-end-color: var(--sl-color-accent);
+  color: var(--sl-color-white);
+}
+.ez-steps__number {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid var(--ez-line);
+  border-radius: 50%;
+  font-family: var(--ez-font-mono);
+  font-size: var(--sl-text-2xs);
+}
+.ez-steps__step--set .ez-steps__number {
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-accent);
+}
+.ez-steps__step--on .ez-steps__number {
+  background: var(--sl-color-accent);
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-black);
+}
+.ez-steps__text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.ez-steps__text {
+  inline-size: 100%;
+}
+.ez-steps__label {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.ez-steps__summary {
+  font-size: var(--sl-text-2xs);
+  line-height: 1.35;
+  color: var(--sl-color-gray-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ez-steps__mode {
+  justify-self: end;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--ez-font-mono);
+  font-size: var(--sl-text-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.ez-steps__mode:hover,
+.ez-steps__mode:focus-visible {
+  color: var(--sl-color-white);
+}
+.ez-steps__panel {
+  display: grid;
+  gap: var(--ez-space-4);
+  min-width: 0;
+}
+.ez-steps__panel[hidden] {
+  display: none;
+}
+.ez-steps__nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ez-space-3);
+}
+.ez-steps__next {
+  margin-inline-start: auto;
+  border-color: var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+  text-align: end;
+}
+.ez-builder__code {
+  display: block;
+}
+.ez-builder__code > summary {
+  cursor: pointer;
+}
+.ez-builder__code[open] > summary {
+  margin-block-end: var(--ez-space-3);
+}
+.ez-recap {
+  margin: 0;
+  display: grid;
+}
+.ez-recap__row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr) auto;
+  gap: var(--ez-space-3);
+  align-items: baseline;
+  padding-block: var(--ez-space-2);
+  border-block-end: 1px solid var(--ez-line);
+}
+.ez-recap__row:last-child {
+  border-block-end: 0;
+}
+.ez-recap dt {
+  font-family: var(--ez-font-mono);
+  font-size: var(--sl-text-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+.ez-recap dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--sl-color-white);
+}
+.ez-recap__empty {
+  color: var(--sl-color-gray-3);
+}
+.ez-recap__change {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
 .ez-builder__layout {
   display: grid;
   gap: var(--ez-space-6);
