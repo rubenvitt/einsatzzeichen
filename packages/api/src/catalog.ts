@@ -37,7 +37,10 @@ const WORD_SPLIT = /[^\p{L}\p{N}]+/u;
 let loaded: Loaded | null = null;
 
 export function catalogUrl(origin: string): string {
-  return `${origin.replace(/\/+$/u, '')}/api/v1/catalog.json`;
+  // Schrägstriche am Ende ohne regulären Ausdruck abschneiden: /\/+$/ ist bei vielen „/“ quadratisch (CodeQL).
+  let end = origin.length;
+  while (end > 0 && origin.charCodeAt(end - 1) === 47) end -= 1;
+  return `${origin.slice(0, end)}/api/v1/catalog.json`;
 }
 
 function indexed(sign: CatalogSign): IndexedSign {
