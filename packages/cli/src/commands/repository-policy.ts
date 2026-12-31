@@ -11,7 +11,7 @@ export const OUTPUT_CHANNEL_PACKAGE_IDS = ['react', 'web-component', 'maplibre',
  * Private Werkzeuge, die nie veröffentlicht werden: das Fachreview-Werkzeug und die Website.
  * Sie dürfen jedes veröffentlichte Paket nutzen, aber nicht aneinander hängen.
  */
-export const PRIVATE_PACKAGE_IDS = ['review', 'website'] as const;
+export const PRIVATE_PACKAGE_IDS = ['api', 'review', 'website'] as const;
 
 export const PUBLISHED_PACKAGE_IDS = [
   'cli',
@@ -47,6 +47,7 @@ export const ALLOWED_WORKSPACE_DEPENDENCIES: Readonly<
   maplibre: ['core', 'schema'],
   qgis: ['core', 'schema'],
   cli: ['conformance', 'core', 'schema'],
+  api: ['core', 'schema'],
   review: PUBLISHED_PACKAGE_IDS,
   website: PUBLISHED_PACKAGE_IDS,
 };

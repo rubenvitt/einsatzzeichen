@@ -24,6 +24,7 @@
     "@einsatzzeichen/schema": "workspace:*",
     "@einsatzzeichen/web-component": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
+    "@simplewebauthn/browser": "14.2.0",
     "astro": "7.5.3",
     "fflate": "0.8.2",
     "maplibre-gl": "6.23.1",

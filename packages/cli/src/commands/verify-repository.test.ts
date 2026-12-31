@@ -73,6 +73,17 @@ function validPolicyInput(): RepositoryPolicyInput {
         malformedDependencySections: [],
       })),
       {
+        id: 'api',
+        name: '@einsatzzeichen/api',
+        path: 'packages/api/package.json',
+        isPrivate: true,
+        dependencies: {
+          '@einsatzzeichen/core': 'workspace:*',
+          '@einsatzzeichen/schema': 'workspace:*',
+        },
+        malformedDependencySections: [],
+      },
+      {
         id: 'review',
         name: '@einsatzzeichen/review',
         path: 'packages/review/package.json',
@@ -171,6 +182,8 @@ const FORBIDDEN_EDGES: ReadonlyArray<readonly [WorkspacePackageId, WorkspacePack
   ['cli', 'review', 'review ist privat und wird nicht veröffentlicht'],
   ['core', 'website', 'website ist privat und wird nicht veröffentlicht'],
   ['review', 'website', 'private Pakete hängen nicht aneinander'],
+  ['api', 'conformance', 'api darf nur an core, schema hängen'],
+  ['website', 'api', 'private Pakete hängen nicht aneinander'],
   ['website', 'review', 'private Pakete hängen nicht aneinander'],
   ['core', 'core', 'ein Paket bezieht sich nicht über seinen eigenen Paketnamen'],
 ];

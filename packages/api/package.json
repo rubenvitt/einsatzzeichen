@@ -1,0 +1,16 @@
+{
+  "name": "@einsatzzeichen/api",
+  "version": "8.5.0",
+  "private": true,
+  "type": "module",
+  "description": "Web-API als Cloudflare Worker: jedes Zeichen als SVG unter einer Adresse (nicht publiziert)",
+  "scripts": {
+    "dev": "pnpm dlx wrangler dev",
+    "deploy": "pnpm dlx wrangler deploy"
+  },
+  "dependencies": {
+    "@einsatzzeichen/core": "workspace:*",
+    "@einsatzzeichen/schema": "workspace:*",
+    "@simplewebauthn/server": "14.2.1"
+  }
+}
