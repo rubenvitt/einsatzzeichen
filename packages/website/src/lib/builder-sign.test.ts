@@ -20,6 +20,7 @@ import {
   sectionVisible,
   setCenterSize,
   setPersonnelCount,
+  setPersonnelSingleSeparator,
   setPersonnelTotal,
   setPersonnelTotalOnly,
   setSingle,
@@ -171,6 +172,14 @@ describe('Stärke (ESZ-174)', () => {
     expect(setPersonnelTotalOnly(DEFAULT_SIGN, true)).toBe(DEFAULT_SIGN);
   });
 
+  it('schaltet zwischen doppeltem und einfachem Schrägstrich vor der Gesamtstärke', () => {
+    const counted = setPersonnelCount(DEFAULT_SIGN, 3, 8);
+    const single = setPersonnelSingleSeparator(counted, true);
+    expect(single.personnel).toEqual({ counts: [0, 0, 0, 8], singleSeparator: true });
+    expect(setPersonnelSingleSeparator(single, false).personnel).toEqual({ counts: [0, 0, 0, 8] });
+    expect(setPersonnelSingleSeparator(DEFAULT_SIGN, true)).toBe(DEFAULT_SIGN);
+  });
+
   it('behält die Stärke nur an der Formation', () => {
     const counted = setPersonnelCount(DEFAULT_SIGN, 3, 8);
     expect(changeKind(counted, 'vehicle-land')).toEqual({ kind: 'vehicle-land' });
@@ -178,8 +187,8 @@ describe('Stärke (ESZ-174)', () => {
   });
 
   it('nennt eine weggelassene Stärke beim Namen', () => {
-    expect(omissionLine({ field: 'personnel', value: '12/30/120/1200/1362', why: 'zu breit' }).what).toBe(
-      'Stärke „12/30/120/1200/1362“',
+    expect(omissionLine({ field: 'personnel', value: '12/30/120/1200//1362', why: 'zu breit' }).what).toBe(
+      'Stärke „12/30/120/1200//1362“',
     );
   });
 });

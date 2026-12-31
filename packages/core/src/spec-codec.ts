@@ -327,6 +327,7 @@ const PERSONNEL_FIELDS: FieldTable<PersonnelStrength> = {
   counts: personnelCounts,
   total: personnelCount,
   totalOnly: literalTrue,
+  singleSeparator: literalTrue,
 };
 
 const personnel = record(PERSONNEL_FIELDS, ['counts'], 'personnel');

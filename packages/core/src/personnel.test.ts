@@ -29,14 +29,19 @@ describe('Stärke als Zahlenreihe (ESZ-174)', () => {
       const personnel = { counts: [1, 1, 6, 40] as const };
       expect(personnelSum(personnel)).toBe(48);
       expect(personnelTotal(personnel)).toBe(48);
-      expect(personnelRun(personnel)).toEqual({ text: '1/1/6/40/48', total: '48' });
+      expect(personnelRun(personnel)).toEqual({ text: '1/1/6/40//48', total: '48' });
       expect(personnelSumMismatch(personnel)).toBeNull();
     });
 
     it('nimmt eine eigene Gesamtstärke und meldet die Abweichung von der Summe', () => {
       const personnel = { counts: [0, 0, 1, 8] as const, total: 11 };
-      expect(personnelRun(personnel).text).toBe('0/0/1/8/11');
+      expect(personnelRun(personnel).text).toBe('0/0/1/8//11');
       expect(personnelSumMismatch(personnel)).toEqual({ total: 11, sum: 9 });
+    });
+
+    it('trennt die Gesamtstärke auf Wunsch mit einfachem Schrägstrich ab', () => {
+      expect(personnelRun({ counts: [1, 1, 6, 40], singleSeparator: true }).text).toBe('1/1/6/40/48');
+      expect(personnelDescription({ counts: [1, 1, 6, 40], singleSeparator: true })).toBe('Stärke: 1/1/6/40/48');
     });
 
     it('zeigt auf Wunsch nur die Gesamtstärke', () => {
@@ -44,7 +49,7 @@ describe('Stärke als Zahlenreihe (ESZ-174)', () => {
     });
 
     it('beschreibt die Stärke in Worten', () => {
-      expect(personnelDescription({ counts: [0, 1, 3, 18] })).toBe('Stärke: 0/1/3/18/22');
+      expect(personnelDescription({ counts: [0, 1, 3, 18] })).toBe('Stärke: 0/1/3/18//22');
     });
   });
 
@@ -73,6 +78,8 @@ describe('Stärke als Zahlenreihe (ESZ-174)', () => {
       expect(parseSpec(serializeSpec(spec))).toEqual(spec);
       const only: SymbolSpec = { kind: 'formation', personnel: { counts: [2, 6, 18, 163], totalOnly: true } };
       expect(parseSpec(serializeSpec(only))).toEqual(only);
+      const single: SymbolSpec = { kind: 'formation', personnel: { counts: [0, 0, 1, 8], singleSeparator: true } };
+      expect(parseSpec(serializeSpec(single))).toEqual(single);
     });
 
     it.each([
@@ -81,6 +88,7 @@ describe('Stärke als Zahlenreihe (ESZ-174)', () => {
       ['Bruchzahl', { counts: [0, 0, 1.5, 8] }],
       ['zu groß', { counts: [0, 0, 1, 10000] }],
       ['totalOnly false', { counts: [0, 0, 1, 8], totalOnly: false }],
+      ['singleSeparator false', { counts: [0, 0, 1, 8], singleSeparator: false }],
       ['unbekanntes Feld', { counts: [0, 0, 1, 8], special: 2 }],
     ])('weist eine kaputte Stärke ab: %s', (_name, personnel) => {
       expect(() => parseSpec({ kind: 'formation', personnel })).toThrow();
@@ -99,7 +107,7 @@ describe('Stärke als Zahlenreihe (ESZ-174)', () => {
     it('setzt die Reihe unter den Körper und unterstreicht nur die Gesamtstärke', () => {
       const drawing = drawSymbol({ kind: 'formation', strength: 'zug', personnel: { counts: [1, 1, 6, 40] } });
       const parts = flat(drawing.children);
-      const text = parts.find((part) => part.type === 'text' && part.content === '1/1/6/40/48');
+      const text = parts.find((part) => part.type === 'text' && part.content === '1/1/6/40//48');
       expect(text).toBeDefined();
       const underline = parts.find((part) => part.type === 'line' && part.role === 'foot');
       expect(underline).toBeDefined();
@@ -108,7 +116,7 @@ describe('Stärke als Zahlenreihe (ESZ-174)', () => {
       expect(Number(underline.y1)).toBeGreaterThan(Number(text.y));
       expect(Number(underline.x2) - Number(underline.x1)).toBeGreaterThan(0);
       expect(Number(underline.x2) - Number(underline.x1)).toBeLessThan(8);
-      expect(drawing.description).toContain('Stärke: 1/1/6/40/48');
+      expect(drawing.description).toContain('Stärke: 1/1/6/40//48');
     });
 
     it('unterstreicht bei „nur Gesamtstärke“ die ganze Zahl', () => {

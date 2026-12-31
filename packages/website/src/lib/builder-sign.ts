@@ -255,6 +255,13 @@ export function setPersonnelTotalOnly(sign: BodySign, totalOnly: boolean): BodyS
   return { ...sign, personnel: totalOnly ? { ...rest, totalOnly: true } : rest } as BodySign;
 }
 
+/** Die Gesamtstärke mit einfachem statt doppeltem Schrägstrich abtrennen. */
+export function setPersonnelSingleSeparator(sign: BodySign, single: boolean): BodySign {
+  if (sign.personnel === undefined) return sign;
+  const { singleSeparator: _single, ...rest } = sign.personnel;
+  return { ...sign, personnel: single ? { ...rest, singleSeparator: true } : rest } as BodySign;
+}
+
 function withoutPersonnel(sign: BodySign): BodySign {
   const { personnel: _personnel, ...rest } = sign;
   return rest as BodySign;

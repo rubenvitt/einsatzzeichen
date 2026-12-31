@@ -909,4 +909,9 @@ export interface PersonnelStrength {
   readonly total?: number;
   /** Nur die Gesamtstärke zeigen, wie die Vorlage es „in Abhängigkeit von der Lage“ erlaubt. */
   readonly totalOnly?: true;
+  /**
+   * Die Gesamtstärke mit einfachem Schrägstrich abtrennen (`1/1/6/40/48`). Ohne das Feld steht der
+   * doppelte (`1/1/6/40//48`); die Vorlage zeigt beide Schreibweisen.
+   */
+  readonly singleSeparator?: true;
 }

@@ -8,8 +8,10 @@ import type { PersonnelStrength } from '@einsatzzeichen/schema';
  * Gesamtstärke wird unterstrichen. […] kann […] auch auf die Angabe der Gesamtstärke reduziert
  * werden.“
  *
- * Gesetzt wird die kompakte Schreibweise ohne Leerzeichen (`1/1/6/40/48`): Die Fußzone ist so
- * breit wie der Körper, und die Vorlage setzt die Leerzeichen nur in ihrer Tabelle.
+ * Gesetzt wird die kompakte Schreibweise ohne Leerzeichen (`1/1/6/40//48`): Die Fußzone ist so
+ * breit wie der Körper, und die Vorlage setzt die Leerzeichen nur in ihrer Tabelle. Vor der
+ * Gesamtstärke steht ein doppelter Schrägstrich, auf Wunsch (`singleSeparator`) ein einfacher;
+ * die Vorlage zeigt beide.
  */
 
 /** Größte Zahl je Stelle. Mehr passt in keine Fußzone und kommt in keiner Lage vor. */
@@ -34,7 +36,7 @@ export function personnelTotal(personnel: PersonnelStrength): number {
 }
 
 export interface PersonnelRun {
-  /** Der ganze Lauf, z. B. `1/1/6/40/48` oder `48`. */
+  /** Der ganze Lauf, z. B. `1/1/6/40//48` oder `48`. */
   readonly text: string;
   /** Der unterstrichene Teil am Ende des Laufs: die Gesamtstärke. */
   readonly total: string;
@@ -44,7 +46,7 @@ export interface PersonnelRun {
 export function personnelRun(personnel: PersonnelStrength): PersonnelRun {
   const total = String(personnelTotal(personnel));
   if (personnel.totalOnly === true) return { text: total, total };
-  return { text: `${personnel.counts.join('/')}/${total}`, total };
+  return { text: `${personnel.counts.join('/')}${totalSeparator(personnel)}${total}`, total };
 }
 
 /**
@@ -62,5 +64,10 @@ export function personnelSumMismatch(personnel: PersonnelStrength): { readonly t
 export function personnelDescription(personnel: PersonnelStrength): string {
   const total = personnelTotal(personnel);
   if (personnel.totalOnly === true) return `Stärke: ${total}`;
-  return `Stärke: ${personnel.counts.join('/')}/${total}`;
+  return `Stärke: ${personnel.counts.join('/')}${totalSeparator(personnel)}${total}`;
+}
+
+/** Was zwischen den vier Stellen und der Gesamtstärke steht. */
+function totalSeparator(personnel: PersonnelStrength): string {
+  return personnel.singleSeparator === true ? '/' : '//';
 }

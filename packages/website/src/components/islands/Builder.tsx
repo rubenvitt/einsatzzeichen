@@ -74,6 +74,7 @@ import {
   sectionVisible,
   setCenterSize,
   setPersonnelCount,
+  setPersonnelSingleSeparator,
   setPersonnelTotal,
   setPersonnelTotalOnly,
   setRendition,
@@ -1164,15 +1165,26 @@ function PersonnelSection({ sign, onChange }: { sign: BodySign; onChange: (sign:
           />
         </div>
       </div>
-      <label className="ez-builder__png-white">
-        <input
-          type="checkbox"
-          checked={personnel?.totalOnly === true}
-          disabled={personnel === undefined}
-          onChange={(event) => onChange(setPersonnelTotalOnly(sign, event.target.checked))}
-        />
-        <span>Nur Gesamtstärke zeigen</span>
-      </label>
+      <div className="ez-builder__personnel-options">
+        <label className="ez-builder__png-white">
+          <input
+            type="checkbox"
+            checked={personnel?.totalOnly === true}
+            disabled={personnel === undefined}
+            onChange={(event) => onChange(setPersonnelTotalOnly(sign, event.target.checked))}
+          />
+          <span>Nur Gesamtstärke zeigen</span>
+        </label>
+        <label className="ez-builder__png-white">
+          <input
+            type="checkbox"
+            checked={personnel?.singleSeparator === true}
+            disabled={personnel === undefined || personnel.totalOnly === true}
+            onChange={(event) => onChange(setPersonnelSingleSeparator(sign, event.target.checked))}
+          />
+          <span>Einfacher Schrägstrich vor der Gesamtstärke</span>
+        </label>
+      </div>
       {mismatch === null ? null : (
         <p className="ez-builder__field-hint" role="status">
           Gesamtstärke {mismatch.total}, die vier Stellen ergeben {mismatch.sum}.
@@ -2889,6 +2901,11 @@ const BUILDER_CSS = `
   .ez-builder__personnel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+.ez-builder__personnel-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ez-space-2) var(--ez-space-6);
 }
 .ez-builder__png-white {
   display: inline-flex;
