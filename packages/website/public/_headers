@@ -1,0 +1,8 @@
+# Kopfzeilen für Cloudflare Pages (ESZ-176). Die Web-API und die Zeichendateien sind offen
+# lesbar, auch von fremden Seiten aus (CORS).
+/api/*
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+
+/zeichen/*
+  Access-Control-Allow-Origin: *

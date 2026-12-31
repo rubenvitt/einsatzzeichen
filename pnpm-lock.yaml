@@ -255,6 +255,15 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
 
+  packages/api:
+    dependencies:
+      '@einsatzzeichen/core':
+        specifier: workspace:*
+        version: link:../core
+      '@einsatzzeichen/schema':
+        specifier: workspace:*
+        version: link:../schema
+
   packages/cli:
     dependencies:
       '@einsatzzeichen/conformance':

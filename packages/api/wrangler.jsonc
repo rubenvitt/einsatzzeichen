@@ -1,0 +1,9 @@
+{
+  // Eigenes, kostenloses Cloudflare-Konto (ESZ-176): Ist dessen Tageskontingent voll, fällt nur
+  // die API aus. Deployen nur nach Rubens Go.
+  "name": "einsatzzeichen-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": false }
+}
