@@ -2,10 +2,10 @@ import { decodeSignParam } from '@einsatzzeichen/core';
 import { describe, expect, it } from 'vitest';
 
 import { API_VERSION, apiCatalog, apiSignDetail, apiSignEntry, jsonResponse } from './api-catalog.js';
-import { loadSnapshot } from './snapshot.js';
+import { buildSnapshot } from './snapshot-build.js';
 
 const ORIGIN = 'https://einsatzzeichen.example/';
-const snapshot = loadSnapshot();
+const snapshot = buildSnapshot(new Date('2026-12-31T00:00:00Z'));
 
 describe('Katalog als JSON (ESZ-176)', () => {
   const catalog = apiCatalog(snapshot, ORIGIN);
