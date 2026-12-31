@@ -1,3 +1,19 @@
+## [8.3.1](https://github.com/rubenvitt/einsatzzeichen/compare/v8.3.0...v8.3.1) (2026-12-31)
+
+### Rendering & Katalog (`@einsatzzeichen/core`)
+
+- **Fahrwerk mit Bedeutung benannt:** `VEHICLE_CATEGORY_LABELS` nennt jetzt zuerst die Bedeutung: *straßenfähig*, *geländefähig* und *geländegängig* (Kfz-Kategorie 1 bis 3). Die Bezeichnungen sind an DV 102 E.2.1 bis E.2.4 belegt. In den Referenzsnapshots ändert sich dadurch nur die Beschreibung der Fahrzeugkategorie.
+- **Mehrere Fähigkeiten liegen nie mehr übereinander:** Eine Fähigkeit mit vermessener Körperfassung wird nur noch dann so gezeichnet, wenn sie allein steht. Bei zwei oder mehr Fähigkeiten stehen alle eingepasst nebeneinander. Vorher lag zum Beispiel das Strahlenzeichen über „Messen, Spüren, Detektieren“ im Fahrzeug.
+- **Mehrere abgeleitete Fachaufgaben stehen nebeneinander:** `resolve()` legte zwei Fachaufgaben ohne vermessene Kombination randbündig übereinander. Ab zwei Fachaufgaben wird jetzt die abgeleitete Box verwendet, in der die Fachaufgaben nebeneinander stehen.
+
+### Website
+
+- **Verständlichere Wörter im Baukasten:**
+  - Der Stand der Vorschau heißt jetzt „Wie im Original“, „Nach den Regeln gebaut“ oder „Nicht alles im Bild“, jeweils mit einem erklärenden Satz.
+  - „Bauform“ wird mit „Grundform“ beschrieben statt mit „erste/zweite Zeichnung“.
+  - Nicht kombinierbare Optionen erscheinen als „N weitere gehen mit deiner Auswahl nicht“.
+  - Ein neuer Einleitungssatz erklärt den Baukasten.
+
 ## [8.3.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.2.0...v8.3.0) (2026-12-31)
 
 ### Website
