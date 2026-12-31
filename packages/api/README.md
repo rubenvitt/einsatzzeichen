@@ -30,6 +30,10 @@ Eingerichtet am 31.12.2026:
   `pnpm dlx wrangler@4 d1 migrations apply einsatzzeichen-api --remote`, vor dem Push auf `main`.
 - **Geheimnisse** am Worker: `SESSION_SECRET` (Zufallswert) und `TURNSTILE_SECRET` (Widget
   „einsatzzeichen-api Konto“, Domain `einsatzzeichen.rubeen.dev`). Ein Deploy behält sie.
+- **Nutzungszahlen:** Workers Analytics Engine, Datensatz `einsatzzeichen_api` (`src/usage.ts`).
+  Je Aufruf ein Punkt mit Art, Ergebnis, Status, Thema und Schrift, täglich einer mit den
+  Kontozahlen des Vortags. Kein Konto, kein Token, keine IP, keine Beschreibung. Grafana liest das
+  über die SQL-API (Dashboard im Repo `rubenvitt/r-server`, `stacks/grafana/gen/einsatzzeichen.py`).
 - **Website** (Cloudflare Pages, nur Produktion): `PUBLIC_EZ_API_ORIGIN` = Adresse des Workers,
   `PUBLIC_EZ_TURNSTILE_SITE_KEY` = öffentlicher Schlüssel des Widgets. Ohne sie (etwa in
   Vorschauen) sagt die Kontoseite, dass die Anmeldung nicht freigeschaltet ist.

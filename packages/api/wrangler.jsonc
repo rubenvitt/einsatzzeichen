@@ -28,6 +28,9 @@
   "ratelimits": [
     { "name": "REGISTER_LIMITER", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }
   ],
-  // Täglich 03:17 UTC: Konten löschen, die 180 Tage nicht genutzt wurden.
+  // Nutzungszahlen für Grafana (usage.ts): nur Summen, ohne Konto, Token, IP oder Webseite.
+  "analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "einsatzzeichen_api" }],
+  // Täglich 03:17 UTC: Konten löschen, die 180 Tage nicht genutzt wurden, dann die
+  // Kontozahlen des Vortags festhalten.
   "triggers": { "crons": ["17 3 * * *"] }
 }

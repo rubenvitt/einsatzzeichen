@@ -15,6 +15,7 @@ import {
   secondsUntilNextUtcDay,
   utcDay,
 } from './store.js';
+import { dailyCounts, recordCall, recordDaily } from './usage.js';
 
 /**
  * Die Web-API als Cloudflare Worker (ESZ-176): jedes Zeichen, das der Baukasten bauen kann, als
@@ -222,12 +223,19 @@ interface ScheduledController {
 /** Der Worker; `worker.ts` reicht die Schriftdateien herein, die Tests kommen ohne aus. */
 export function createWorker(fonts: FontFiles = {}) {
   return {
-    fetch(request: Request, env: Env): Promise<Response> {
-      return handle(request, env, new Date(), fonts);
+    async fetch(request: Request, env: Env): Promise<Response> {
+      const response = await handle(request, env, new Date(), fonts);
+      recordCall(env.USAGE, request, response.status);
+      return response;
     },
-    /** Täglicher Lauf (Cron in wrangler.jsonc): Konten ohne Nutzung seit 180 Tagen löschen. */
+    /**
+     * Täglicher Lauf (Cron in wrangler.jsonc): Konten ohne Nutzung seit 180 Tagen löschen, dann die
+     * Kontozahlen des Vortags für Grafana festhalten.
+     */
     async scheduled(controller: ScheduledController, env: Env): Promise<void> {
-      await deleteUnusedAccounts(env.DB, utcDay(new Date(controller.scheduledTime)));
+      const today = utcDay(new Date(controller.scheduledTime));
+      const deleted = await deleteUnusedAccounts(env.DB, today);
+      recordDaily(env.USAGE, await dailyCounts(env.DB, today), deleted);
     },
   };
 }
