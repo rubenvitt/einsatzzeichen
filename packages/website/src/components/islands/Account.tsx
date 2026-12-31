@@ -244,7 +244,7 @@ export default function Account({ apiOrigin, turnstileSiteKey }: Props) {
           </dd>
           <dt>Heute</dt>
           <dd>
-            {number(account.usage.used)} von {number(account.usage.limit)} Bildern, noch {number(left)}. Ab
+            {number(account.usage.used)} von {number(account.usage.limit)} Aufrufen, noch {number(left)}. Ab
             Mitternacht UTC zählt es neu.
           </dd>
           <dt>Passkeys</dt>

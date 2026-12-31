@@ -30,8 +30,8 @@ const canonicalOrigin = apiOrigin ? (Astro.site?.origin ?? '') : '';
       <span class="ez-eyebrow">Web-API</span>
       <h1>Dein Token</h1>
       <p>
-        Mit dem Token zeichnet die API jedes Zeichen aus dem Baukasten als SVG, 1.000 Bilder am Tag,
-        kostenlos. Für den Katalog brauchst du keinen. <a href="/docs/anleitungen/web-api/">So geht's</a>
+        Mit dem Token zeichnet die API jedes Zeichen aus dem Baukasten als SVG, und KI-Werkzeuge holen
+        Zeichen über MCP. 1.000 Aufrufe am Tag, kostenlos. Für den Katalog brauchst du keinen. <a href="/docs/anleitungen/web-api/">So geht's</a>
       </p>
     </header>
     <Account client:load apiOrigin={apiOrigin} turnstileSiteKey={turnstileSiteKey} />
@@ -39,7 +39,7 @@ const canonicalOrigin = apiOrigin ? (Astro.site?.origin ?? '') : '';
       <h2>Was wir speichern</h2>
       <p>
         Den öffentlichen Teil deines Passkeys, eine Prüfsumme von Token und Wiederherstellungscode und
-        wie viele Bilder du heute abgerufen hast. Keinen Namen, keine E-Mail, keine IP-Adresse und
+        wie viele Aufrufe du heute gemacht hast. Keinen Namen, keine E-Mail, keine IP-Adresse und
         nicht, welche Zeichen du abrufst. Für die Statistik zählen wir Aufrufe nur als Summen, ohne
         Konto. Nach 180 Tagen ohne Abruf und ohne Anmeldung löschen wir das
         Konto. Vorwarnen können wir dich nicht, weil wir keine Adresse von dir haben.

@@ -5,6 +5,7 @@ import { TOKEN_PREFIX, sha256Hex } from './crypto.js';
 import type { Env } from './env.js';
 import { embedFonts, type FontFiles } from './fonts.js';
 import { OPEN_CORS, SECURITY_HEADERS, json, text } from './http.js';
+import { MCP_PATH, handleMcp } from './mcp.js';
 import {
   DAILY_LIMIT,
   RETENTION_DAYS,
@@ -63,6 +64,7 @@ export async function handle(
   fonts: FontFiles = {},
 ): Promise<Response> {
   const url = new URL(request.url);
+  if (url.pathname === MCP_PATH) return handleMcp(request, env, now, fonts);
   if (url.pathname === ACCOUNT_PREFIX || url.pathname.startsWith(`${ACCOUNT_PREFIX}/`)) {
     return handleAccount(request, env, now, url.pathname.slice(ACCOUNT_PREFIX.length));
   }
@@ -89,6 +91,7 @@ export async function handle(
         docs: DOCS_URL,
         account: ACCOUNT_PAGE,
         render: `${url.origin}/${API_VERSION}/render.svg?sign=<Beschreibung aus dem Baukasten-Link>&key=<Token>`,
+        mcp: `${url.origin}${MCP_PATH}`,
         themes: ['reference', 'accessible-light', 'print-monochrome', 'dark'],
         dailyLimit: DAILY_LIMIT,
       },
@@ -186,7 +189,7 @@ async function renderResponse(
   }
   const used = await countUse(env.DB, account.id, utcDay(now));
   if (used === null) {
-    return open(429, `Heute sind die ${String(DAILY_LIMIT)} Bilder dieses Tokens aufgebraucht. Ab Mitternacht UTC geht es weiter.`, {
+    return open(429, `Heute sind die ${String(DAILY_LIMIT)} Aufrufe dieses Tokens aufgebraucht (Bilder und MCP zusammen). Ab Mitternacht UTC geht es weiter.`, {
       'retry-after': String(secondsUntilNextUtcDay(now)),
       'x-ratelimit-limit': String(DAILY_LIMIT),
       'x-ratelimit-remaining': '0',
@@ -225,7 +228,8 @@ export function createWorker(fonts: FontFiles = {}) {
   return {
     async fetch(request: Request, env: Env): Promise<Response> {
       const response = await handle(request, env, new Date(), fonts);
-      recordCall(env.USAGE, request, response.status);
+      // MCP zählt selbst, je Werkzeug (mcp.ts).
+      if (new URL(request.url).pathname !== MCP_PATH) recordCall(env.USAGE, request, response.status);
       return response;
     },
     /**
