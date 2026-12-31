@@ -1,6 +1,6 @@
 {
   "name": "@einsatzzeichen/schema",
-  "version": "8.9.0",
+  "version": "8.10.0",
   "type": "module",
   "description": "Typen, Taxonomie und Validierung des semantischen Symbolsystems für taktische Zeichen der Gefahrenabwehr",
   "license": "MIT",

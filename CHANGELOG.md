@@ -1,3 +1,21 @@
+## [8.10.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.9.0...v8.10.0) (2026-12-31)
+
+### API
+
+#### MCP-Server (neu)
+
+Die API stellt jetzt einen MCP-Server (Model Context Protocol) bereit. KI-Assistenten und andere MCP-fähige Clients können damit direkt auf das Symbolsystem zugreifen.
+
+- **Endpunkt:** `POST /mcp` im selben Worker wie die bestehende API. Der Server ist zustandslos und unterstützt die MCP-Fassung 2026-07-28 sowie ältere Fassungen mit `initialize`.
+- **Werkzeuge:**
+  - `search_sign`: Zeichen suchen (als `search_signs` verfügbar)
+  - `get_sign`: ein Zeichen abrufen
+  - `render_sign`: ein Zeichen rendern
+  - `explain_sign`: ein Zeichen erklären
+- **Gemeinsames Tageskontingent:** Jeder Werkzeugaufruf zählt gegen dieselben 1.000 Aufrufe pro Tag wie `render.svg`.
+- **Katalog:** Der Server bezieht den Katalog von der Website und hält ihn eine Stunde im Speicher.
+- **Nutzungsstatistik:** Aufrufe werden in der Analytics Engine als `mcp:<werkzeug>` erfasst.
+
 ## [8.9.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.8.0...v8.9.0) (2026-12-31)
 
 ### API
