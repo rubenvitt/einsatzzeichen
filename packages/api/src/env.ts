@@ -24,6 +24,11 @@ export interface RateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;
 }
 
+/** Bindung `analytics_engine_datasets`: Nutzungszahlen für Grafana, siehe usage.ts. */
+export interface AnalyticsEngineDataset {
+  writeDataPoint(point: { indexes?: string[]; blobs?: string[]; doubles?: number[] }): void;
+}
+
 export interface Env {
   readonly DB: D1Database;
   /** Adresse der Website mit der Kontoseite, z. B. `https://einsatzzeichen.rubeen.dev`. */
@@ -35,4 +40,5 @@ export interface Env {
   /** Geheimer Schlüssel für Cloudflare Turnstile (`wrangler secret put`). */
   readonly TURNSTILE_SECRET?: string;
   readonly REGISTER_LIMITER?: RateLimiter;
+  readonly USAGE?: AnalyticsEngineDataset;
 }

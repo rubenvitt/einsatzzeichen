@@ -184,12 +184,15 @@ export async function deleteAccount(db: D1Database, accountId: string): Promise<
 }
 
 /** Der tägliche Lauf: Konten, deren letzte Nutzung vor `RETENTION_DAYS` Tagen oder früher lag. */
-export async function deleteUnusedAccounts(db: D1Database, today: string): Promise<void> {
+/** Löscht Konten ohne Nutzung seit RETENTION_DAYS Tagen und sagt, wie viele es waren. */
+export async function deleteUnusedAccounts(db: D1Database, today: string): Promise<number> {
   const cutoff = addDays(today, -RETENTION_DAYS);
+  const due = await db.prepare('SELECT count(*) AS n FROM accounts WHERE last_used_day <= ?1').bind(cutoff).first<{ n: number }>();
   await db.batch([
     db
       .prepare('DELETE FROM passkeys WHERE account_id IN (SELECT id FROM accounts WHERE last_used_day <= ?1)')
       .bind(cutoff),
     db.prepare('DELETE FROM accounts WHERE last_used_day <= ?1').bind(cutoff),
   ]);
+  return Number(due?.n ?? 0);
 }

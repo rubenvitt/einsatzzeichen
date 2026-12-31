@@ -159,4 +159,31 @@ describe('übrige Adressen', () => {
     await worker.scheduled({ scheduledTime: Date.parse('2027-06-29T03:17:00Z') }, env);
     expect(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM accounts').get()).toEqual({ n: 0 });
   });
+
+  it('zählt Aufrufe für Grafana nur als Summen, ohne Konto, Token oder Zeichen', async () => {
+    const points: { indexes?: string[]; blobs?: string[]; doubles?: number[] }[] = [];
+    const counted = { ...env, USAGE: { writeDataPoint: (point: (typeof points)[number]) => points.push(point) } };
+    await worker.fetch(new Request(`${BASE}/v1/render.svg?sign=${PARAM}&key=${token}&theme=dark`), counted);
+    await worker.fetch(new Request(`${BASE}/v1/render.svg?sign=${PARAM}&key=ezk_falsch`), counted);
+    await worker.fetch(new Request(`${BASE}/v1/account/login/options`, { method: 'POST', headers: { origin: TEST_ORIGIN } }), counted);
+    expect(points).toEqual([
+      { indexes: ['render'], blobs: ['render', 'ok', '200', 'dark', 'embed'], doubles: [1] },
+      { indexes: ['render'], blobs: ['render', 'denied', '401', 'reference', 'embed'], doubles: [1] },
+      { indexes: ['account:login:options'], blobs: ['account:login:options', 'ok', '200', '', ''], doubles: [1] },
+    ]);
+    expect(JSON.stringify(points)).not.toContain(token);
+    expect(JSON.stringify(points)).not.toContain(PARAM);
+  });
+
+  it('hält im täglichen Lauf die Kontozahlen des Vortags fest', async () => {
+    const points: { blobs?: string[]; doubles?: number[] }[] = [];
+    await render('');
+    await render('');
+    await worker.scheduled(
+      { scheduledTime: Date.parse('2027-01-01T03:17:00Z') },
+      { ...env, USAGE: { writeDataPoint: (point: (typeof points)[number]) => points.push(point) } },
+    );
+    // Konten 1, aktiv 1, neu 1, gelöscht 0, Bilder 2 (am 31.12., dem Vortag des Laufs)
+    expect(points).toEqual([{ indexes: ['daily'], blobs: ['daily', '2026-12-31'], doubles: [1, 1, 1, 0, 2] }]);
+  });
 });
