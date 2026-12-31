@@ -745,6 +745,11 @@ a.ez-card:hover .ez-card__title {
   line-height: 1.4;
 }
 
+:where(.ez-builder, .ez-lab, .ez-explorer, .ez-coverage-matrix, .ez-account) ::placeholder {
+  color: var(--sl-color-gray-3);
+  opacity: 1;
+}
+
 :where(.ez-builder, .ez-lab, .ez-explorer, .ez-coverage-matrix, .ez-account) select {
   padding-inline-end: 2.25rem;
   background-image: var(--ez-chevron);

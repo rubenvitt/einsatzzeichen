@@ -620,13 +620,26 @@ describe('Geführter Ablauf (ESZ-170)', () => {
 });
 
 describe('Ausgabe (ESZ-173)', () => {
-  it('bietet PNG in drei Größen, weißen Grund und kopiert das SVG', async () => {
+  function segment(root: Element, label: string): HTMLElement {
+    const found = [...root.querySelectorAll('.ez-builder__segment')].find((button) => button.textContent === label);
+    expect(found, `Kein Feld „${label}“.`).toBeDefined();
+    return found as unknown as HTMLElement;
+  }
+
+  it('bietet SVG und PNG, PNG in drei Größen mit weißem Grund, und kopiert das SVG', async () => {
     const container = await mountBuilder();
-    const panel = container.querySelector('[aria-label="Vorschau und Mitnahme"]') as HTMLElement;
-    const size = panel.querySelector('.ez-builder__png-size select') as unknown as HTMLSelectElement;
-    expect([...size.querySelectorAll('option')].map((option) => option.textContent)).toEqual(['512 px', '1024 px', '2048 px']);
-    expect(size.value).toBe('512');
-    expect(panel.querySelector('.ez-builder__png-white input[type="checkbox"]')).not.toBeNull();
+    const panel = container.querySelector('[aria-label="Mitnehmen"]') as HTMLElement;
+    expect(segment(panel, 'SVG').getAttribute('aria-pressed')).toBe('true');
+    expect(actionButton(panel, 'SVG herunterladen').hasAttribute('disabled')).toBe(false);
+    expect(panel.querySelector('[aria-label="PNG-Größe"]')).toBeNull();
+
+    segment(panel, 'PNG').click();
+    await settle();
+    expect(actionButton(panel, 'PNG herunterladen').hasAttribute('disabled')).toBe(false);
+    const sizes = panel.querySelector('[aria-label="PNG-Größe"]')!;
+    expect([...sizes.querySelectorAll('button')].map((button) => button.textContent)).toEqual(['512 px', '1024 px', '2048 px']);
+    expect(segment(sizes, '512 px').getAttribute('aria-pressed')).toBe('true');
+    expect(panel.querySelector('.ez-builder__check input[type="checkbox"]')).not.toBeNull();
 
     let copied = '';
     const clipboard = { writeText: (value: string) => ((copied = value), Promise.resolve()) };
@@ -634,7 +647,58 @@ describe('Ausgabe (ESZ-173)', () => {
     actionButton(panel, 'SVG kopieren').click();
     await settle(2);
     expect(copied).toMatch(/^<svg[\s>]/);
-    expect(panel.textContent).toContain('kopiert');
+    actionButton(panel, 'SVG kopiert');
+  });
+});
+
+describe('Platz für das Zeichen (ESZ-183)', () => {
+  function templatesHidden(container: HTMLElement): boolean {
+    return container.querySelector('#ez-builder-templates')?.hasAttribute('hidden') ?? false;
+  }
+
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('klappt die Vorlagen ein, sobald man mit einem Zeichen arbeitet, und auf Wunsch wieder auf', async () => {
+    const container = await mountBuilder();
+    expect(templatesHidden(container)).toBe(false);
+    familyButton(container, 'Fahrzeug').click();
+    await settle();
+    expect(templatesHidden(container), 'Unter dem Zeiger verrutscht beim Wählen nichts.').toBe(false);
+
+    actionButton(container, 'Weiter').click();
+    await settle();
+    expect(templatesHidden(container)).toBe(true);
+    actionButton(container, 'Vorlagen').click();
+    await settle();
+    expect(templatesHidden(container)).toBe(false);
+    actionButton(container, 'Einklappen').click();
+    await settle();
+    expect(templatesHidden(container)).toBe(true);
+
+    actionButton(container, 'Neu beginnen').click();
+    await settle();
+    expect(templatesHidden(container)).toBe(false);
+  });
+
+  it('beginnt mit einem Zeichen aus dem Link eingeklappt, mit der leeren Einheit aufgeklappt', async () => {
+    window.history.replaceState(null, '', `/builder/?spec=${encodeSign({ kind: 'formation', organization: 'thw' })}`);
+    expect(templatesHidden(await mountBuilder())).toBe(true);
+    unmount?.();
+    document.body.innerHTML = '';
+    window.history.replaceState(null, '', `/builder/?spec=${encodeSign({ kind: 'formation' })}`);
+    expect(templatesHidden(await mountBuilder())).toBe(false);
+  });
+
+  it('hält das Zeichen in der kleinen Leiste auf demselben Stand wie die Vorschau', async () => {
+    const container = await mountBuilder();
+    familyButton(container, 'Person').click();
+    await settle();
+    expect(container.querySelector('.ez-builder__dock-sign svg')).not.toBeNull();
+    expect(container.querySelector('.ez-builder__dock-title')?.textContent).toBe(
+      container.querySelector('.ez-builder__preview-title')?.textContent,
+    );
   });
 });
 
@@ -706,7 +770,7 @@ describe('Meine Zeichen (ESZ-175)', () => {
   });
 
   function panelOf(container: HTMLElement): HTMLElement {
-    return container.querySelector('[aria-label="Vorschau und Mitnahme"]') as HTMLElement;
+    return container.querySelector('[aria-label="Mitnehmen"]') as HTMLElement;
   }
 
   function stored(): { name: string; spec: string }[] {
