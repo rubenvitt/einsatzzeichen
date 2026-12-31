@@ -697,3 +697,123 @@ describe('Vorlagen (ESZ-171)', () => {
     expect(loadedTitle(container)).toContain('Einsatzleiter Rettungsdienst');
   });
 });
+
+describe('Meine Zeichen (ESZ-175)', () => {
+  const KEY = 'einsatzzeichen:meine-zeichen';
+
+  afterEach(() => {
+    window.localStorage.removeItem(KEY);
+  });
+
+  function panelOf(container: HTMLElement): HTMLElement {
+    return container.querySelector('[aria-label="Vorschau und Mitnahme"]') as HTMLElement;
+  }
+
+  function stored(): { name: string; spec: string }[] {
+    return JSON.parse(window.localStorage.getItem(KEY) ?? '{"signs":[]}').signs;
+  }
+
+  function rowLabels(container: HTMLElement): string[] {
+    return [...container.querySelectorAll('.ez-builder__my-row .ez-builder__template-label')].map((label) => label.textContent ?? '');
+  }
+
+  async function openManager(container: HTMLElement): Promise<HTMLElement> {
+    const manager = container.querySelector('.ez-builder__my') as unknown as HTMLDetailsElement;
+    expect(manager, 'Kein „Meine Zeichen verwalten“.').not.toBeNull();
+    manager.open = true;
+    manager.dispatchEvent(new DocumentEvent('toggle'));
+    await settle();
+    return manager as unknown as HTMLElement;
+  }
+
+  it('speichert eine Vorlage unter ihrer Aufschrift und zeigt sie in der Reihe', async () => {
+    const container = await mountBuilder();
+    expect(container.querySelector('.ez-builder__my-row')).toBeNull();
+    const quick = container.querySelector('.ez-builder__templates[aria-label="Häufig gebraucht"]')!;
+    const rtw = [...quick.querySelectorAll('.ez-builder__template')].find(
+      (tile) => tile.querySelector('.ez-builder__template-label')?.textContent === 'RTW',
+    ) as HTMLElement;
+    rtw.click();
+    await settle();
+    actionButton(panelOf(container), 'Speichern').click();
+    await settle();
+    expect(stored().map((entry) => entry.name)).toEqual(['RTW']);
+    expect(panelOf(container).textContent).toContain('Unter „Meine Zeichen“ gespeichert: RTW');
+    expect(actionButton(panelOf(container), 'Gespeichert').hasAttribute('disabled')).toBe(true);
+    expect(rowLabels(container)).toEqual(['RTW']);
+  });
+
+  it('öffnet ein gespeichertes Zeichen und speichert Änderungen daran oder als neues', async () => {
+    const container = await mountBuilder();
+    actionButton(panelOf(container), 'Speichern').click();
+    await settle();
+    const first = stored()[0]!;
+
+    actionButton(container, 'Neu beginnen').click();
+    await settle();
+    (container.querySelector('.ez-builder__my-row .ez-builder__template') as HTMLElement).click();
+    await settle();
+    expect(encodeSign(decodeSign(first.spec))).toBe(first.spec);
+    expect(actionButton(panelOf(container), 'Gespeichert').hasAttribute('disabled')).toBe(true);
+
+    familyButton(container, 'Fahrzeug').click();
+    await settle();
+    actionButton(panelOf(container), 'Änderung speichern').click();
+    await settle();
+    expect(stored()).toHaveLength(1);
+    expect(stored()[0]?.spec).not.toBe(first.spec);
+
+    familyButton(container, 'Person').click();
+    await settle();
+    actionButton(panelOf(container), 'Als neues speichern').click();
+    await settle();
+    expect(stored()).toHaveLength(2);
+  });
+
+  it('benennt um, löscht mit Rückgängig und sichert als Datei', async () => {
+    const container = await mountBuilder();
+    actionButton(panelOf(container), 'Speichern').click();
+    await settle();
+    const manager = await openManager(container);
+    const name = manager.querySelector('.ez-builder__my-name') as HTMLInputElement;
+    type(name, 'Mein Zug');
+    name.dispatchEvent(new DocumentEvent('focusout', { bubbles: true }));
+    await settle();
+    expect(stored()[0]?.name).toBe('Mein Zug');
+    expect(rowLabels(container)).toEqual(['Mein Zug']);
+
+    actionButton(manager, 'Löschen').click();
+    await settle();
+    expect(stored()).toEqual([]);
+    expect(manager.textContent).toContain('„Mein Zug“ gelöscht.');
+    (manager.querySelector('.ez-builder__undo') as HTMLElement).click();
+    await settle();
+    expect(stored().map((entry) => entry.name)).toEqual(['Mein Zug']);
+  });
+
+  it('liest eine Sicherungsdatei ein und überspringt Doppeltes', async () => {
+    const container = await mountBuilder();
+    actionButton(panelOf(container), 'Speichern').click();
+    await settle();
+    const existing = stored()[0]!;
+    const manager = await openManager(container);
+    const file = JSON.stringify({
+      format: 'einsatzzeichen/meine-zeichen',
+      v: 1,
+      signs: [
+        { name: 'Doppelt', spec: existing.spec },
+        { name: 'Fahrzeug', spec: encodeSign({ kind: 'vehicle-land' }) },
+        { name: 'Kaputt', spec: 'xyz' },
+      ],
+    });
+    const input = manager.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', {
+      value: [{ text: () => Promise.resolve(file) }],
+      configurable: true,
+    });
+    input.dispatchEvent(new DocumentEvent('change', { bubbles: true }));
+    await settle();
+    expect(stored().map((entry) => entry.name)).toEqual([existing.name, 'Fahrzeug']);
+    expect(manager.textContent).toContain('1 Zeichen geladen, 1 schon vorhanden, 1 nicht lesbar.');
+  });
+});

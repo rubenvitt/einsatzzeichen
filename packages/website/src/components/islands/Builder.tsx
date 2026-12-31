@@ -85,6 +85,22 @@ import {
   STEP_LABELS,
   type StepId,
 } from '../../lib/builder-steps.js';
+import {
+  addSaved,
+  exportSaved,
+  importLine,
+  importSaved,
+  MY_SIGNS_STORAGE_KEY,
+  readSaved,
+  removeSaved,
+  renameSaved,
+  restoreSaved,
+  storageAvailable,
+  uniqueFileBases,
+  updateSaved,
+  writeSaved,
+  type SavedSign,
+} from '../../lib/my-signs.js';
 import { useSnapshot, type SnapshotSelect } from '../../lib/snapshot-island.js';
 import type { BuilderTemplates, SymbolSummary, TemplateSummary } from '../../lib/snapshot.js';
 import StatusPair from '../StatusPair.js';
@@ -113,6 +129,9 @@ import StatusPair from '../StatusPair.js';
  * 7. **Vorlagen** (ESZ-171). Über der Schrittleiste eine Schnellwahl häufiger Zeichen und alle
  *    Vorlagen des Katalogs nach Fachrichtung. Welche das sind, steht zur Bauzeit im Snapshot
  *    (`lib/builder-templates.ts`); eine Vorlage lädt ihr Zeichen wie ein Treffer der Suche.
+ * 8. **Meine Zeichen** (ESZ-175). „Speichern“ legt das Zeichen im `localStorage` ab, in der Form
+ *    des Links (`lib/my-signs.ts`). Die Reihe „Meine Zeichen“ steht vor der Schnellwahl; darunter
+ *    Verwalten, Sichern als Datei, Laden aus Datei und alle auf einmal als ZIP.
  *
  * Gespeichert wird im Link die Absicht (`{"v":2,"sign":…}`); alte Links mit Bauplan
  * (`{"v":1,…}` und rohe Specs) liest `decodeSign` weiter.
@@ -430,9 +449,11 @@ interface SearchProps {
   onLoad: (id: string) => void;
   onRandom: () => void;
   onReset: () => void;
+  mine: MySigns;
+  onOpenSaved: (entry: SavedSign) => void;
 }
 
-function SearchSection({ symbols, templates, query, onQuery, onLoad, onRandom, onReset }: SearchProps) {
+function SearchSection({ symbols, templates, query, onQuery, onLoad, onRandom, onReset, mine, onOpenSaved }: SearchProps) {
   const matches = useMemo(() => searchCatalog(symbols, query, CATALOG_MATCH_LIMIT), [symbols, query]);
   const byId = useMemo(() => new Map(symbols.map((symbol) => [symbol.id, symbol])), [symbols]);
   return (
@@ -449,14 +470,19 @@ function SearchSection({ symbols, templates, query, onQuery, onLoad, onRandom, o
       />
       {query.trim() === '' ? (
         <>
-          <TemplateRow
-            label="Häufig gebraucht"
-            templates={templates.quick}
-            byId={byId}
-            prefix="ez-quick"
-            onLoad={onLoad}
-          />
+          {mine.available === true && mine.list.length > 0 ? <MySignsRow list={mine.list} onOpen={onOpenSaved} /> : null}
+          <div className="ez-builder__row">
+            <p className="ez-builder__row-label">Häufig gebraucht</p>
+            <TemplateRow
+              label="Häufig gebraucht"
+              templates={templates.quick}
+              byId={byId}
+              prefix="ez-quick"
+              onLoad={onLoad}
+            />
+          </div>
           <TemplateBrowser templates={templates} byId={byId} onLoad={onLoad} />
+          {mine.available === true ? <MySignsManager mine={mine} onOpen={onOpenSaved} /> : null}
           <div className="ez-builder__group-actions">
             <button type="button" className="ez-action" onClick={onRandom}>
               <strong>Beispiel laden</strong>
@@ -574,6 +600,301 @@ function TemplateBrowser({
             prefix={`ez-tpl-${group.id}`}
             onLoad={onLoad}
           />
+        </div>
+      ) : null}
+    </details>
+  );
+}
+
+/* --- Meine Zeichen (ESZ-175) ------------------------------------------------------------- */
+
+/** Wie viele gespeicherte Zeichen die Reihe über der Schnellwahl zeigt; der Rest steht unter „Verwalten“. */
+const MY_SIGNS_ROW_LIMIT = 8;
+
+/** PNG-Größe in der ZIP-Datei. */
+const ZIP_PNG_SIZE = 1024;
+
+const mySignDrawingCache = new Map<string, Drawing | null>();
+
+/** Die Zeichnung eines gespeicherten Zeichens; `null`, wenn die Beschreibung nicht (mehr) zeichenbar ist. */
+function drawingOfSpec(spec: string): Drawing | null {
+  const cached = mySignDrawingCache.get(spec);
+  if (cached !== undefined) return cached;
+  let drawing: Drawing | null = null;
+  try {
+    const outcome = outcomeOf(decodeSign(spec));
+    drawing = outcome.state === 'ok' ? outcome.drawn.drawing : null;
+  } catch {
+    drawing = null;
+  }
+  mySignDrawingCache.set(spec, drawing);
+  return drawing;
+}
+
+function specReadable(spec: string): boolean {
+  try {
+    decodeSign(spec);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function newSavedId(): string {
+  return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+const STORAGE_REFUSED = 'Der Browser hat das Speichern abgelehnt. Der Speicher ist voll oder gesperrt.';
+
+interface MySigns {
+  /** `null` bis nach der Hydration: SSR und erster Render zeigen nichts davon. */
+  available: boolean | null;
+  list: SavedSign[];
+  /** Schreibt die neue Liste; wirft mit verständlichem Satz, wenn der Browser ablehnt. */
+  commit: (next: SavedSign[]) => void;
+}
+
+/** Die gespeicherten Zeichen, auch aus anderen Tabs nachgezogen (`storage`-Ereignis). */
+function useMySigns(): MySigns {
+  const [available, setAvailable] = useState<boolean | null>(null);
+  const [list, setList] = useState<SavedSign[]>([]);
+  useEffect(() => {
+    const ok = storageAvailable(() => window.localStorage);
+    setAvailable(ok);
+    if (!ok) return undefined;
+    setList(readSaved(window.localStorage));
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === MY_SIGNS_STORAGE_KEY || event.key === null) setList(readSaved(window.localStorage));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+  function commit(next: SavedSign[]) {
+    try {
+      writeSaved(window.localStorage, next);
+    } catch {
+      throw new Error(STORAGE_REFUSED);
+    }
+    setList(next);
+  }
+  return { available, list, commit };
+}
+
+/** Die Reihe „Meine Zeichen“ über der Schnellwahl: Zeichen, darunter der Name. */
+function MySignsRow({ list, onOpen }: { list: readonly SavedSign[]; onOpen: (entry: SavedSign) => void }) {
+  return (
+    <div className="ez-builder__row">
+      <p className="ez-builder__row-label">Meine Zeichen</p>
+      <ul className="ez-builder__templates ez-builder__my-row" aria-label="Meine Zeichen">
+        {list.slice(0, MY_SIGNS_ROW_LIMIT).map((entry) => (
+          <li key={entry.id}>
+            <button type="button" className="ez-builder__template" onClick={() => onOpen(entry)}>
+              <MiniDrawing drawing={drawingOfSpec(entry.spec)} size={44} prefix={`ez-my-${entry.id}`} />
+              <span className="ez-builder__template-label">{entry.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Ein Name, der erst beim Verlassen des Feldes oder mit Enter gespeichert wird. */
+function NameField({ entry, onRename }: { entry: SavedSign; onRename: (name: string) => void }) {
+  const [draft, setDraft] = useState(entry.name);
+  useEffect(() => setDraft(entry.name), [entry.name]);
+  const commit = () => {
+    if (draft !== entry.name) onRename(draft);
+  };
+  return (
+    <input
+      type="text"
+      className="ez-builder__my-name"
+      aria-label="Name"
+      value={draft}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          commit();
+        }
+      }}
+    />
+  );
+}
+
+interface ManagerNote {
+  tone: 'ok' | 'error';
+  text: string;
+  undo?: () => void;
+}
+
+const SAVED_DATE = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+function savedDate(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '' : SAVED_DATE.format(date);
+}
+
+/**
+ * „Meine Zeichen verwalten“: umbenennen, öffnen, löschen (mit Rückgängig), als Datei sichern, aus
+ * Datei laden und alle als ZIP. Eingeklappt; die Liste entsteht erst beim Aufklappen.
+ */
+function MySignsManager({ mine, onOpen }: { mine: MySigns; onOpen: (entry: SavedSign) => void }) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState<ManagerNote | null>(null);
+  const [zipping, setZipping] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const { list, commit } = mine;
+
+  const fail = (error: unknown) => setNote({ tone: 'error', text: error instanceof Error ? error.message : String(error) });
+  const attempt = (work: () => void) => {
+    try {
+      work();
+    } catch (error) {
+      fail(error);
+    }
+  };
+
+  function remove(entry: SavedSign) {
+    const index = list.findIndex((item) => item.id === entry.id);
+    attempt(() => {
+      commit(removeSaved(list, entry.id));
+      setNote({
+        tone: 'ok',
+        text: `„${entry.name}“ gelöscht.`,
+        undo: () =>
+          attempt(() => {
+            commit(restoreSaved(readSaved(window.localStorage), entry, index));
+            setNote({ tone: 'ok', text: `„${entry.name}“ ist wieder da.` });
+          }),
+      });
+    });
+  }
+
+  function backup() {
+    attempt(() => {
+      downloadBlob(new Blob([exportSaved(list)], { type: 'application/json' }), 'meine-zeichen.json');
+      setNote({ tone: 'ok', text: 'meine-zeichen.json gespeichert.' });
+    });
+  }
+
+  function restore(file: File) {
+    file.text().then((text) => {
+      attempt(() => {
+        const result = importSaved(readSaved(window.localStorage), text, {
+          valid: specReadable,
+          newId: newSavedId,
+          now: new Date().toISOString(),
+        });
+        if (result.added > 0) commit(result.list);
+        setNote({ tone: result.added > 0 ? 'ok' : 'error', text: importLine(result) });
+      });
+    }, fail);
+  }
+
+  async function zipAll() {
+    setZipping(true);
+    setNote(null);
+    try {
+      const { zipSync, strToU8 } = await import('fflate');
+      const drawable = list
+        .map((entry) => ({ entry, drawing: drawingOfSpec(entry.spec) }))
+        .filter((item): item is { entry: SavedSign; drawing: Drawing } => item.drawing !== null);
+      const bases = uniqueFileBases(drawable.map((item) => item.entry.name));
+      const files: Record<string, Uint8Array | [Uint8Array, { level: 0 }]> = {};
+      for (const [index, { drawing }] of drawable.entries()) {
+        const base = bases[index] ?? `zeichen-${index + 1}`;
+        files[`${base}.svg`] = strToU8(renderSvg(drawing, { idPrefix: `ez-zip-${index}` }));
+        const png = await rasterize(drawing, ZIP_PNG_SIZE, false, `ez-zip-png-${index}`);
+        // PNG ist schon gepackt; noch einmal packen kostet Zeit und spart nichts.
+        files[`${base}.png`] = [new Uint8Array(await png.arrayBuffer()), { level: 0 }];
+      }
+      downloadBlob(new Blob([zipSync(files, { level: 6 }) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), 'meine-zeichen.zip');
+      const skipped = list.length - drawable.length;
+      setNote({
+        tone: 'ok',
+        text: `meine-zeichen.zip gespeichert: ${drawable.length} Zeichen als SVG und PNG (${ZIP_PNG_SIZE} px)${
+          skipped > 0 ? `, ${skipped} nicht zeichenbar` : ''
+        }.`,
+      });
+    } catch (error) {
+      fail(error);
+    } finally {
+      setZipping(false);
+    }
+  }
+
+  return (
+    <details className="ez-builder__browser ez-builder__my" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>
+        Meine Zeichen verwalten <span className="ez-id">{list.length}</span>
+      </summary>
+      {open ? (
+        <div className="ez-builder__browser-body">
+          {list.length === 0 ? (
+            <p className="ez-builder__field-hint">Noch keins gespeichert. Mit „Speichern“ unter der Vorschau landet ein Zeichen hier.</p>
+          ) : (
+            <ul className="ez-builder__my-list">
+              {list.map((entry) => (
+                <li key={entry.id} className="ez-builder__my-item">
+                  <MiniDrawing drawing={drawingOfSpec(entry.spec)} size={36} prefix={`ez-my-list-${entry.id}`} />
+                  <NameField entry={entry} onRename={(name) => attempt(() => commit(renameSaved(list, entry.id, name)))} />
+                  <span className="ez-id ez-builder__my-date">{savedDate(entry.savedAt)}</span>
+                  <span className="ez-builder__my-actions">
+                    <button type="button" className="ez-action" onClick={() => onOpen(entry)}>
+                      <strong>Öffnen</strong>
+                    </button>
+                    <button type="button" className="ez-action" onClick={() => remove(entry)}>
+                      <strong>Löschen</strong>
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="ez-builder__group-actions">
+            <button type="button" className="ez-action" disabled={list.length === 0 || zipping} onClick={() => void zipAll()}>
+              <strong>{zipping ? 'ZIP wird gepackt …' : 'Alle als ZIP herunterladen'}</strong>
+            </button>
+            <button type="button" className="ez-action" disabled={list.length === 0} onClick={backup}>
+              <strong>Als Datei sichern</strong>
+            </button>
+            <button type="button" className="ez-action" onClick={() => fileRef.current?.click()}>
+              <strong>Aus Datei laden</strong>
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file !== undefined) restore(file);
+              }}
+            />
+          </div>
+          {note === null ? null : (
+            <p
+              className={note.tone === 'error' ? 'ez-builder__panel-note ez-builder__panel-note--error' : 'ez-builder__panel-note'}
+              role={note.tone === 'error' ? 'alert' : 'status'}
+            >
+              {note.text}{' '}
+              {note.undo === undefined ? null : (
+                <button type="button" className="ez-builder__undo" onClick={note.undo}>
+                  Rückgängig
+                </button>
+              )}
+            </p>
+          )}
+          <p className="ez-builder__field-hint">
+            Deine Zeichen liegen nur in diesem Browser. Wer die Browserdaten löscht, löscht sie mit. „Als Datei sichern“
+            nimmt sie mit auf einen anderen Rechner.
+          </p>
         </div>
       ) : null}
     </details>
@@ -1342,6 +1663,44 @@ function downloadBlob(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * Zeichnung → PNG über SVG → Image → Canvas → Blob. Die Kette hat drei Stellen, an denen Browser
+ * still scheitern können; jede meldet sich mit eigenem Satz.
+ */
+function rasterize(drawing: Drawing, size: number, white: boolean, idPrefix: string): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    try {
+      const svg = renderSvg(drawing, { size, idPrefix });
+      const image = new Image();
+      image.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = image.naturalWidth > 0 ? image.naturalWidth : size;
+          canvas.height = image.naturalHeight > 0 ? image.naturalHeight : size;
+          const context = canvas.getContext('2d');
+          if (context === null) throw new Error('Der Browser gab keinen Canvas-Kontext her.');
+          if (white) {
+            // Für Programme, die Transparenz schwarz zeigen oder in Dokumenten grau hinterlegen.
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((blob) => {
+            if (blob === null) reject(new Error('Der Browser hat aus der Zeichnung kein PNG erzeugt (toBlob).'));
+            else resolve(blob);
+          }, 'image/png');
+        } catch (error) {
+          reject(error instanceof Error ? error : new Error(String(error)));
+        }
+      };
+      image.onerror = () => reject(new Error('Der Browser konnte das Zeichen nicht als Bild laden (SVG→PNG).'));
+      image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    } catch (error) {
+      reject(error instanceof Error ? error : new Error(String(error)));
+    }
+  });
+}
+
 /** Die abgeleiteten Teile einer Zeichnung, jeder nur einmal, in der Reihenfolge der Zeichnung. */
 function derivationParts(drawing: Drawing): string[] {
   return [...new Set((drawing.derivations ?? []).map((note) => note.part))];
@@ -1382,10 +1741,20 @@ function StatusNote({ drawn }: { drawn: Drawn }) {
   );
 }
 
+/** Ein Knopf zum Speichern unter „Meine Zeichen“ (ESZ-175). `run` gibt den Satz für die Meldung zurück. */
+interface SaveAction {
+  label: string;
+  disabled?: boolean;
+  run: () => string;
+}
+
 interface PreviewPanelProps {
   outcome: BuilderOutcome;
   sign: Sign;
   fileBase: string;
+  saveActions: readonly SaveAction[];
+  /** Warum nicht gespeichert werden kann; `null`, wenn es geht. */
+  saveHint: string | null;
 }
 
 /**
@@ -1393,7 +1762,7 @@ interface PreviewPanelProps {
  * die Mitnahme-Aktionen. Jeder Fehlschlag einer Aktion steht am Knopf; die PNG-Kette (SVG → Image
  * → Canvas → Blob) hat drei Stellen, an denen Browser still scheitern können.
  */
-function PreviewPanel({ outcome, sign, fileBase }: PreviewPanelProps) {
+function PreviewPanel({ outcome, sign, fileBase, saveActions, saveHint }: PreviewPanelProps) {
   const [background, setBackground] = useState<PreviewBackground>('light');
   const [note, setNote] = useState<ActionNote | null>(null);
   const [pngSize, setPngSize] = useState<PngSize>(PNG_SIZES[0]);
@@ -1413,41 +1782,15 @@ function PreviewPanel({ outcome, sign, fileBase }: PreviewPanelProps) {
   }
 
   function downloadPng(drawing: Drawing) {
-    try {
-      const size = pngSize;
-      const white = pngWhite;
-      const svg = renderSvg(drawing, { size, idPrefix: 'ez-download-png' });
-      const image = new Image();
-      image.onload = () => {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = image.naturalWidth > 0 ? image.naturalWidth : size;
-          canvas.height = image.naturalHeight > 0 ? image.naturalHeight : size;
-          const context = canvas.getContext('2d');
-          if (context === null) throw new Error('Der Browser gab keinen Canvas-Kontext her.');
-          if (white) {
-            // Für Programme, die Transparenz schwarz zeigen oder in Dokumenten grau hinterlegen.
-            context.fillStyle = '#ffffff';
-            context.fillRect(0, 0, canvas.width, canvas.height);
-          }
-          context.drawImage(image, 0, 0, canvas.width, canvas.height);
-          canvas.toBlob((blob) => {
-            if (blob === null) {
-              fail(new Error('Der Browser hat aus der Zeichnung kein PNG erzeugt (toBlob).'));
-              return;
-            }
-            downloadBlob(blob, `${fileBase}.png`);
-            setNote({ tone: 'ok', text: `${fileBase}.png gespeichert (${size} px${white ? ', weißer Grund' : ''})` });
-          }, 'image/png');
-        } catch (error) {
-          fail(error);
-        }
-      };
-      image.onerror = () => fail(new Error('Der Browser konnte das Zeichen nicht als Bild laden (SVG→PNG).'));
-      image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    } catch (error) {
-      fail(error);
-    }
+    const size = pngSize;
+    const white = pngWhite;
+    rasterize(drawing, size, white, 'ez-download-png').then(
+      (blob) => {
+        downloadBlob(blob, `${fileBase}.png`);
+        setNote({ tone: 'ok', text: `${fileBase}.png gespeichert (${size} px${white ? ', weißer Grund' : ''})` });
+      },
+      fail,
+    );
   }
 
   const drawn = outcome.state === 'ok' ? outcome.drawn : null;
@@ -1533,7 +1876,25 @@ function PreviewPanel({ outcome, sign, fileBase }: PreviewPanelProps) {
           text={() => (drawing === null ? '' : renderSvg(drawing, { idPrefix: 'ez-copy' }))}
         />
         <CopyButton label="Link kopieren" text={() => `${window.location.origin}${CLEAN_PATH}?${SPEC_PARAM}=${encodeSign(sign)}`} />
+        {saveActions.map((action) => (
+          <button
+            key={action.label}
+            type="button"
+            className="ez-action ez-builder__panel-action ez-builder__save"
+            disabled={action.disabled === true}
+            onClick={() => {
+              try {
+                setNote({ tone: 'ok', text: action.run() });
+              } catch (error) {
+                fail(error);
+              }
+            }}
+          >
+            <strong>{action.label}</strong>
+          </button>
+        ))}
       </div>
+      {saveHint === null ? null : <p className="ez-builder__panel-note">{saveHint}</p>}
       <div className="ez-builder__png-options" role="group" aria-label="PNG">
         <label className="ez-builder__png-size" htmlFor={`${pngId}-size`}>
           <span className="ez-builder__field-label">PNG-Größe</span>
@@ -1765,6 +2126,9 @@ function BuilderForm({ symbols, templates }: BuilderData) {
   const [query, setQuery] = useState('');
   const [wantedStep, setWantedStep] = useState<{ id: StepId; index: number }>({ id: 'was', index: 0 });
   const [allSteps, setAllStepsState] = useState(false);
+  /** Das gespeicherte Zeichen, das gerade offen ist (ESZ-175); bleibt beim Weiterbauen stehen. */
+  const [savedId, setSavedId] = useState('');
+  const mine = useMySigns();
   const stepperRef = useRef<HTMLDivElement>(null);
   const lastWorking = useRef<Sign>(DEFAULT_SIGN);
 
@@ -1842,13 +2206,75 @@ function BuilderForm({ symbols, templates }: BuilderData) {
     if (symbol === undefined) return;
     setSignState(fromExact(symbol.spec));
     setLoadedId(id);
+    setSavedId('');
     setUrlError(null);
     setQuery('');
     // Eine geladene Vorlage ist schon ein Zeichen: „Fertig“ zeigt sie in Worten und zum Mitnehmen.
     setWantedStep({ id: 'fertig', index: Number.MAX_SAFE_INTEGER });
   }
 
+  function openSaved(entry: SavedSign) {
+    let next: Sign;
+    try {
+      next = decodeSign(entry.spec);
+    } catch (error) {
+      setUrlError(linkErrorOf(error));
+      return;
+    }
+    setSignState(next);
+    setLoadedId('');
+    setSavedId(entry.id);
+    setUrlError(null);
+    setQuery('');
+    setWantedStep({ id: 'fertig', index: Number.MAX_SAFE_INTEGER });
+  }
+
   const drawn = outcome.state === 'ok' ? outcome.drawn : null;
+
+  /** Name für ein neu gespeichertes Zeichen: Aufschrift der Vorlage, Name aus dem Katalog, Text, Art. */
+  function suggestedName(): string {
+    if (loadedSymbol !== undefined) {
+      const template = [...templates.quick, ...templates.groups.flatMap((group) => group.templates)].find(
+        (candidate) => candidate.symbolId === loadedSymbol.id,
+      );
+      return template?.label ?? loadedSymbol.title;
+    }
+    const text = isBodySign(sign) ? textSummary(sign) : '';
+    return text !== '' ? text : kindLabel(sign.kind);
+  }
+
+  const currentSpec = encodeSign(sign);
+  const openEntry = mine.list.find((entry) => entry.id === savedId);
+
+  function saveNew(name: string): string {
+    const entry = { id: newSavedId(), name, spec: currentSpec, savedAt: new Date().toISOString() };
+    const next = addSaved(mine.list, entry);
+    mine.commit(next);
+    setSavedId(entry.id);
+    return `Unter „Meine Zeichen“ gespeichert: ${next[0]?.name ?? name}`;
+  }
+
+  const saveActions: SaveAction[] =
+    mine.available !== true || outcome.state !== 'ok'
+      ? []
+      : openEntry === undefined
+        ? [{ label: 'Speichern', run: () => saveNew(suggestedName()) }]
+        : openEntry.spec === currentSpec
+          ? [{ label: 'Gespeichert', disabled: true, run: () => '' }]
+          : [
+              {
+                label: 'Änderung speichern',
+                run: () => {
+                  mine.commit(updateSaved(mine.list, openEntry.id, currentSpec, new Date().toISOString()));
+                  return `„${openEntry.name}“ geändert.`;
+                },
+              },
+              { label: 'Als neues speichern', run: () => saveNew(openEntry.name) },
+            ];
+  const saveHint =
+    mine.available === false
+      ? 'Dieser Browser lässt kein Speichern zu, etwa im privaten Fenster. Der Link funktioniert trotzdem.'
+      : null;
 
   const contentSteps: Omit<BuilderStep, 'label'>[] = isBodySign(sign)
     ? bodySteps({ sign, probeTarget: probeTarget ?? sign, probe, omitted: drawn?.omitted ?? [], onChange: setSign })
@@ -1919,7 +2345,13 @@ function BuilderForm({ symbols, templates }: BuilderData) {
           rechts: auf schmalen Schirmen ist jede Änderung ohne Scrollen sichtbar.
         */}
         <aside className="ez-builder__result">
-          <PreviewPanel outcome={outcome} sign={sign} fileBase={loadedSymbol?.slug ?? 'einsatzzeichen'} />
+          <PreviewPanel
+            outcome={outcome}
+            sign={sign}
+            fileBase={loadedSymbol?.slug ?? 'einsatzzeichen'}
+            saveActions={saveActions}
+            saveHint={saveHint}
+          />
           {drawn === null ? null : <StatusNote drawn={drawn} />}
           {outcome.state === 'crash' ? (
             <div className="ez-note" role="alert">
@@ -1965,9 +2397,12 @@ function BuilderForm({ symbols, templates }: BuilderData) {
             }}
             onReset={() => {
               setSign(DEFAULT_SIGN);
+              setSavedId('');
               setQuery('');
               setWantedStep({ id: 'was', index: 0 });
             }}
+            mine={mine}
+            onOpenSaved={openSaved}
           />
           <div className="ez-steps__anchor" ref={stepperRef} />
           <Stepper steps={steps} current={stepIndex} all={allSteps} onStep={goToStep} onAll={setAllSteps} />
@@ -2071,6 +2506,76 @@ function BuilderStyle() {
 }
 
 const BUILDER_CSS = `
+/* --- Meine Zeichen (ESZ-175) --- */
+.ez-builder__row {
+  display: grid;
+  gap: var(--ez-space-1);
+}
+.ez-builder__row-label {
+  margin: 0;
+  font-family: var(--ez-font-mono);
+  font-size: var(--sl-text-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+.ez-builder__my-list {
+  display: grid;
+  gap: var(--ez-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ez-builder__my-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--ez-space-2);
+  margin: 0;
+  padding-block-end: var(--ez-space-2);
+  border-block-end: 1px solid var(--ez-line);
+}
+.ez-builder__search input.ez-builder__my-name {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: var(--ez-space-1) var(--ez-space-2);
+  font-size: var(--sl-text-sm);
+}
+.ez-builder__my-actions button.ez-action {
+  padding: var(--ez-space-1) var(--ez-space-3);
+  font-size: var(--sl-text-sm);
+}
+.ez-builder__my-date {
+  color: var(--sl-color-gray-3);
+  white-space: nowrap;
+}
+.ez-builder__my-actions {
+  display: flex;
+  gap: var(--ez-space-2);
+}
+@media (max-width: 40rem) {
+  .ez-builder__my-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .ez-builder__search input.ez-builder__my-name {
+    grid-column: 2 / -1;
+  }
+  .ez-builder__my-date {
+    grid-column: 2;
+  }
+}
+.ez-builder__undo {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sl-color-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
 /* --- Vorlagen (ESZ-171) --- */
 .ez-builder__templates {
   display: grid;
