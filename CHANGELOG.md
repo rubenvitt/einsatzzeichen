@@ -1,3 +1,12 @@
+## [8.2.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.1.0...v8.2.0) (2026-12-31)
+
+### Website
+
+- **Baukasten-Vorschau:** Das PNG lässt sich jetzt in drei Größen exportieren: 512, 1024 oder 2048 px.
+- **Weißer Hintergrund:** Das PNG kann wahlweise auf weißem Grund statt mit transparentem Hintergrund ausgegeben werden.
+- **SVG kopieren:** Das SVG lässt sich direkt in die Zwischenablage kopieren.
+- **Anleitung:** Die Anleitung zum Baukasten beschreibt die neuen Optionen.
+
 ## [8.1.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.0.1...v8.1.0) (2026-12-31)
 
 ### Website
