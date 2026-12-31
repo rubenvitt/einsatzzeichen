@@ -49,6 +49,19 @@ const INSTRUCTIONS = [
 interface Trace {
   tool?: string;
   outcome?: 'ok' | 'limit' | 'invalid' | 'error';
+  /** Nur bei render_sign: Farben und Schrift, wie render.svg sie zählt. */
+  theme?: string;
+  font?: string;
+}
+
+/**
+ * Ein GET öffnet bei älteren Clients einen Ereignisstrom, ein DELETE beendet eine Sitzung. Beides
+ * gibt es zustandslos nicht, das SDK antwortet 405, und der Client macht ohne weiter. Das ist kein
+ * ungültiger Aufruf, sondern der normale Ablauf.
+ */
+function protocolOutcome(method: string, status: number): 'ok' | 'invalid' {
+  if (status < 400) return 'ok';
+  return status === 405 && (method === 'GET' || method === 'DELETE') ? 'ok' : 'invalid';
 }
 
 function textResult(text: string, structured?: Record<string, unknown>): CallToolResult {
@@ -224,6 +237,8 @@ function buildServer(env: Env, account: AccountRow, now: Date, fonts: FontFiles,
         return invalid(error);
       }
       if ((await take('render_sign')) === null) return limitReached();
+      trace.theme = theme;
+      trace.font = font;
       const drawn = draw(sign);
       const plain = renderSvg(drawn.drawing, { theme: renderTheme(theme), ...(size === undefined ? {} : { size }) });
       const svg = font === 'embed' ? embedFonts(plain, fonts) : plain;
@@ -314,8 +329,10 @@ export async function handleMcp(request: Request, env: Env, now: Date, fonts: Fo
   recordPoint(
     env.USAGE,
     trace.tool === undefined ? 'mcp:protocol' : `mcp:${trace.tool}`,
-    trace.outcome ?? (response.status < 400 ? 'ok' : 'invalid'),
+    trace.outcome ?? protocolOutcome(request.method, response.status),
     response.status,
+    trace.theme,
+    trace.font,
   );
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(MCP_CORS)) headers.set(name, value);

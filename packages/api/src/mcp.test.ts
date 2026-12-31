@@ -216,7 +216,17 @@ describe('MCP', () => {
     expect(svg.startsWith('<svg')).toBe(true);
     expect(svg).not.toContain('@font-face');
     expect(result.structuredContent?.fidelity).toBeDefined();
-    expect(points.at(-1)?.blobs?.slice(0, 2)).toEqual(['mcp:render_sign', 'ok']);
+    expect(points.at(-1)?.blobs).toEqual(['mcp:render_sign', 'ok', '200', 'reference', 'none']);
+  });
+
+  it('zählt den 405 auf GET (kein Ereignisstrom ohne Sitzung) nicht als ungültig', async () => {
+    const response = await handle(
+      new Request(`${BASE}/mcp`, { headers: { authorization: `Bearer ${token}`, accept: 'text/event-stream' } }),
+      env,
+      NOW,
+    );
+    expect(response.status).toBe(405);
+    expect(points.at(-1)?.blobs?.slice(0, 3)).toEqual(['mcp:protocol', 'ok', '405']);
   });
 
   it('erklärt eine Beschreibung und nennt Widersprüche', async () => {
