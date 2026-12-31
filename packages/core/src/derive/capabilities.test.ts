@@ -199,6 +199,30 @@ describe('Mehrere Boxfähigkeiten', () => {
     });
   });
 
+  it('passt auch eine Fähigkeit mit Körperfassung ein, sobald eine zweite dazukommt (ESZ-178)', () => {
+    const spec: SymbolSpec = { kind: 'vehicle-land', capabilities: ['radioactive-materials', 'cbrn-detection'] };
+    // Allein steht „Messen, Spüren, Detektieren“ im Fahrzeug in seiner Körperfassung …
+    expect(capabilityInsetForm('cbrn-detection', 'vehicle-land', undefined)).toBeDefined();
+    // … zu zweit liegt sie nicht mehr unter dem eingepassten Strahlenzeichen: beide in einer Reihe.
+    const drawing = drawSymbol(spec);
+    const loose = drawing.children.filter((child) => child.role === 'pictogram' && child.type !== 'group');
+    expect(loose).toEqual([]);
+    const group = groupOf(spec);
+    // Registerreihenfolge (ESZ-103): 4.1.2 (zwei Kreise, drei Striche) vor 4.1.6 (Kern, drei Sektoren).
+    expect(group.children.map((child) => child.type)).toEqual([
+      'circle', 'circle', 'line', 'line', 'line', 'circle', 'path', 'path', 'path',
+    ]);
+    const detection = hullOf(group.children.slice(0, 5));
+    const radiation = hullOf(group.children.slice(5));
+    expect(detection.maxX).toBeLessThan(radiation.minX);
+    expect(drawing.derivations).toContainEqual({
+      dimension: 'capabilities',
+      part: '2 Boxpiktogramme nebeneinander',
+      basis: 'constructed',
+      from: 'Teilung des Innenfelds',
+    });
+  });
+
   it('stellt sie in Registerreihenfolge, gleich in welcher Reihenfolge die Spec sie nennt (ESZ-103)', () => {
     const base: SymbolSpec = { kind: 'formation', organization: 'feuerwehr', strength: 'staffel' };
     const forward = renderSvg(drawSymbol({ ...base, capabilities: ['foam-agent', 'service-water'] }), { size: 64 });
