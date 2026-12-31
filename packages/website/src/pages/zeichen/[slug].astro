@@ -438,7 +438,7 @@ const description =
   <h2 id="verwenden">Zeichen verwenden</h2>
 
   <div class="ez-actions">
-    <a class="ez-action" href={svgHref} download={`${symbol.slug}.svg`}>
+    <a class="ez-action ez-action--primary" href={svgHref} download={`${symbol.slug}.svg`}>
       <strong>Als SVG herunterladen</strong>
       <span>Bleibt in jeder Größe scharf. Für Karten, Dokumente und Druck.</span>
     </a>
@@ -816,17 +816,19 @@ const description =
     font-size: var(--sl-text-sm);
   }
 
+  .ez-head > * {
+    margin-block: 0;
+  }
+
   .ez-head dt {
-    font-family: var(--ez-font-mono);
+    font-family: var(--ez-font-ui);
     font-size: var(--sl-text-2xs);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: var(--sl-color-gray-3);
     padding-block-start: 0.15em;
   }
 
   .ez-head dd {
-    margin: 0;
+    margin-inline: 0;
   }
 
   /* Kopierbar ohne Skript: ein Klick wählt die ganze Kennung, nicht das Wort unter dem Zeiger. */
@@ -861,7 +863,7 @@ const description =
     max-height: 22rem;
     overflow: auto;
     padding: var(--ez-space-4);
-    border: 1px solid var(--sl-color-hairline);
+    border: 1px solid var(--ez-line);
     border-radius: var(--ez-radius);
     background: var(--ez-surface);
     font-family: var(--ez-font-mono);
@@ -888,17 +890,15 @@ const description =
   .ez-longnote {
     margin-block: var(--ez-space-4);
     padding: var(--ez-space-4);
-    border: 1px solid var(--sl-color-hairline);
+    border: 1px solid var(--ez-line);
     border-radius: var(--ez-radius);
     font-size: var(--sl-text-sm);
     line-height: 1.65;
   }
 
   .ez-longnote summary {
-    font-family: var(--ez-font-mono);
+    font-family: var(--ez-font-ui);
     font-size: var(--sl-text-2xs);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: var(--sl-color-gray-3);
   }
 </style>

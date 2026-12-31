@@ -1,61 +1,46 @@
 /*
- * Gestaltung der Dokumentationswebsite — „Lagekarte auf Millimeterpapier" (Spec §5.6)
- * ===================================================================================
+ * Gestaltung von einsatzzeichen.dev: „Werkblatt" (ESZ-179, freigegeben von Ruben am 31.12.2026)
+ * ============================================================================================
  *
- * Die Entscheidungen und ihre Begründung, damit spätere Änderungen wissen, wogegen sie verstoßen.
+ * Die Seite sieht aus wie das Blatt, auf dem ein Zeichen konstruiert wird: weiße Fläche, wenige
+ * Linien, ein echtes Zeichen mit seinen Maßen. Vorgänger war „Lagekarte auf Millimeterpapier"
+ * (Spec §5.6). Die Regeln, damit spätere Änderungen wissen, wogegen sie verstoßen:
  *
  * FARBE. Die Organisationsfarben gehören den Zeichen. `PALETTE` in `@einsatzzeichen/schema` belegt
- * Rot, Blau, Hellblau, Gelb, Grün, Hellgrün, Orange, Braun, Grau und Hellgrau — jede dieser Farben
- * trägt im Zeichen eine Aussage. Als Dekor der Seite würde sie diese Aussage verwässern. Übrig
- * bleibt genau ein Bereich des Farbkreises, der in keinem Zeichen vorkommt: Pflaume. Sie ist
- * deshalb die einzige Akzentfarbe der Seite (`--sl-color-accent*`), und sie erscheint sparsam:
- * Verweise, Fokusrahmen, die Kante einer Abweichung.
+ * Rot, Blau, Hellblau, Gelb, Grün, Hellgrün, Orange, Braun, Grau und Hellgrau. Übrig bleibt
+ * Pflaume, sie ist die einzige Farbe der Seite: als Fläche im Kopf (`--ez-band`), sonst für
+ * Verweise, Auswahl, Fokus und den Hauptknopf. Der Grund ist neutral, Weiß im Hellmodus und fast
+ * schwarz im Dunkelmodus. Starlights Reihenfolge bleibt: `:root` trägt die dunklen Werte,
+ * `:root[data-theme='light']` die hellen.
  *
- * Die Fläche ist Papier: ein warm-neutrales Grau (Farbton 45, sehr wenig Sättigung) im Hellmodus,
- * ein kühles Graphit (Farbton 220) im Dunkelmodus. Beide Modi sind vollständig ausgeführt.
- * Starlights Reihenfolge bleibt erhalten — `:root` trägt die dunklen Werte, `:root[data-theme=
- * 'light']` die hellen; wer das umdreht, kämpft gegen `props.css`.
+ * STATUS OHNE FARBE. Statusmarken tragen ihre Aussage durch Form (Haken, Ring, Dreieck), Text und
+ * Rahmenart: gefüllt heißt geprüft, gestrichelt heißt offen, eine Akzentkante heißt Abweichung.
  *
- * STATUS OHNE FARBE. Weil Rot und Grün den Zeichen gehören, tragen die Statusmarken ihre Aussage
- * ohne Farbe: durch Form (Haken, Ring, Dreieck), durch Text und durch die Rahmenart —
- * durchgezogen heißt geprüft, gestrichelt heißt offen, eine Akzentkante heißt Abweichung. Das ist
- * zugleich die barrierefreie Fassung: die Marke bleibt unterscheidbar, wenn Farbe wegfällt.
+ * SCHRIFT. „Einsatzzeichen Sans" (`--ez-font-ui`), die Schrift in den Zeichen selbst, steht in
+ * Überschriften, Navigation, Knöpfen und Marken. Jede Seite lädt sie ohnehin für die Zeichen.
+ * Fließtext läuft in der Systemschrift (`--ez-font-text`). Monospace (`--ez-font-mono`) ist Code
+ * und Kennungen vorbehalten. Keine gesperrten Versalien. Überschriften bleiben moderat: höchstens
+ * 2,75 rem auf der Startseite, 2,25 rem sonst. Es ist ein Werkzeug, kein Plakat.
  *
- * SCHRIFT. Kein externer Request. Der Fließtext bekommt keine eigene Schriftdatei und bleibt auf
- * dem System-Stack. Ausgeliefert wird genau eine Datei, und sie gehört nicht dem Fließtext,
- * sondern den Zeichen: „Einsatzzeichen Sans", weil `renderSvg()` sie in jedes Zeichen mit Kürzel schreibt (siehe
- * das `@font-face` unten). Die Persönlichkeit der Seite kommt deshalb nicht aus einer Schriftwahl,
- * sondern aus dem Satz: Überschriften eng (`letter-spacing: -0.018em`), Kennungen, Kennzahlen,
- * Rubriken und Statusmarken durchgehend in der Monospace mit weiter Laufweite — die
- * Anschriftenschrift technischer Zeichnungen. Alle Zahlen laufen tabellarisch (`tabular-nums`),
- * damit Spalten untereinander stehen.
+ * LINIEN. `--ez-line` gliedert (Karten, Trenner) und darf leise sein. `--ez-line-strong` begrenzt,
+ * was man bedient oder was eine Aussage trägt (Felder, gestrichelte Marke), und hält mindestens
+ * 3:1 gegen Karte und Seitengrund (WCAG 1.4.11).
  *
- * ABSTÄNDE. Ein 4er-Raster (`--ez-space-*`, 0,25 rem Schritt) für alles. Karten haben 1 px
- * Haarlinie und 3 px Radius — nahezu rechtwinklig, wie ein Planfeld; kein Schatten außer dem, den
- * Starlight ohnehin führt.
+ * ABSTÄNDE. Ein 4er-Raster (`--ez-space-*`). Radius 6 px für alles, kein Schatten.
  *
- * KARTENHINTERGRÜNDE FÜR VORSCHAUEN. Ein Zeichen wird auf beiden Untergründen gezeigt, unabhängig
- * vom Seitenthema: `.ez-canvas--light` (Weiß) und `.ez-canvas--dark` (Graphit). Grund: die
- * Referenzpalette ist auf weißen Untergrund gerechnet, und wer die Seite dunkel liest, muss
- * trotzdem sehen, was auf Papier herauskommt. Beide Karten tragen ein feines Raster wie
- * Millimeterpapier — die Millimeter-Regel des Projekts als sichtbares Element statt als Fußnote.
- * Bewusst ohne Millimeterangabe: der Rasterschritt ist ein Bildschirmmaß (`--ez-grid-step`), das
- * Zeichen darüber trägt seine eigene Millimeterskala aus der viewBox. Beide gleichzusetzen wäre
- * eine Zahl, die nicht stimmt.
+ * ZEICHENFLÄCHEN. Ein Zeichen wird auf beiden Untergründen gezeigt, unabhängig vom Seitenthema:
+ * `.ez-canvas--light` (Weiß) und `.ez-canvas--dark` (Graphit), denn die Referenzpalette ist auf
+ * weißen Untergrund gerechnet. Das Raster steht nur hinter Zeichen, nie hinter Text. Der
+ * Rasterschritt (`--ez-grid-step`) ist ein Bildschirmmaß. Nur die Maßzeichnung der Startseite
+ * (`Masszeichnung.astro`) hat ein echtes Millimeterraster, weil dort alles in Millimetern liegt.
  *
- * SIGNATURELEMENT. Die Statusmarke als Prüfstempel plus das Raster hinter jedem Zeichen.
- * Sonst bleibt die Seite still: keine Verläufe, keine Illustrationen, keine Bewegung außer einem
- * Farbwechsel an Rahmen beim Überfahren.
- *
- * BENUTZUNG DURCH ANDERE SEITEN. Die Klassen `.ez-*` sind der gemeinsame Vorrat: Erklärer,
- * Coverage, Builder und die Symbolseiten bauen darauf auf und erfinden keine eigenen Farben.
- * `customCss` liegt außerhalb von `@layer starlight.*` und gewinnt damit ohne `!important` — jede
- * Regel hier ist deshalb an eine `.ez-`-Klasse gebunden, außer den Tokenblöcken.
+ * BENUTZUNG DURCH ANDERE SEITEN. Die Klassen `.ez-*` sind der gemeinsame Vorrat. `customCss` liegt
+ * außerhalb von `@layer starlight.*` und gewinnt damit ohne `!important`. Regeln hängen deshalb an
+ * einer `.ez-`-Klasse; Ausnahmen sind die Tokenblöcke und der Abschnitt „Starlight".
  */
 
 /*
- * „Einsatzzeichen Sans", selbst ausgeliefert — die einzige mitgelieferte Schrift, und sie gehört
- * nicht dem Fließtext, sondern den Zeichen: `renderSvg()` schreibt
+ * „Einsatzzeichen Sans" ist die einzige mitgelieferte Schrift: `renderSvg()` schreibt
  * `font-family="Einsatzzeichen Sans"` in jedes Zeichen
  * mit Kürzel oder Trägerkürzel (`TEXT_FONT_FAMILY_ATTR` in core). Ohne die Datei setzt der Browser
  * eine Ersatzschrift mit anderen Vorschubbreiten, und das Kürzel steht nicht mehr da, wo die
@@ -71,64 +56,82 @@
 /* --- Token: Dunkelmodus (Starlights Voreinstellung steht auf `:root`) -------------------- */
 
 :root {
-  --sl-color-white: hsl(45, 12%, 96%);
-  --sl-color-gray-1: hsl(45, 8%, 89%);
-  --sl-color-gray-2: hsl(45, 5%, 76%);
-  --sl-color-gray-3: hsl(220, 5%, 55%);
-  --sl-color-gray-4: hsl(220, 6%, 38%);
-  --sl-color-gray-5: hsl(220, 8%, 24%);
-  --sl-color-gray-6: hsl(220, 10%, 15%);
-  --sl-color-black: hsl(220, 12%, 9%);
+  --sl-color-white: #f4f2f4;
+  --sl-color-gray-1: #dedbde;
+  --sl-color-gray-2: #bcb8bd;
+  --sl-color-gray-3: #9b969c;
+  --sl-color-gray-4: #5b575d;
+  --sl-color-gray-5: #39363b;
+  --sl-color-gray-6: #232125;
+  --sl-color-black: #161517;
 
-  --sl-color-accent-low: hsl(318, 30%, 21%);
-  --sl-color-accent: hsl(318, 42%, 56%);
-  --sl-color-accent-high: hsl(318, 55%, 85%);
+  --sl-color-accent-low: #46163a;
+  --sl-color-accent: #df7fb9;
+  --sl-color-accent-high: #f3bedb;
 
-  --sl-color-hairline-light: var(--sl-color-gray-5);
+  --sl-color-bg-nav: var(--ez-band);
+  --sl-color-bg-sidebar: var(--sl-color-black);
+  --sl-color-hairline-light: var(--ez-line);
   --sl-color-hairline: var(--sl-color-gray-6);
+  --sl-color-hairline-shade: transparent;
 
-  --ez-surface: hsl(220, 11%, 13%);
-  /*
-   * Rahmen und Statuslinien. Starlights `--sl-color-hairline` (gray-6) erreicht auf `--ez-surface`
-   * nur 1,06:1 und ist damit praktisch unsichtbar — für einen Rahmen, der eine Fläche begrenzt,
-   * zu wenig, und für die gestrichelte Kante von `.ez-status--pending` unzulässig: dort trägt die
-   * Rahmenart die Aussage, sie muss also wahrnehmbar sein. Dieser Wert erreicht 3,31:1 gegen die
-   * Kartenfläche und 3,67:1 gegen den Seitengrund (WCAG 1.4.11).
-   */
-  --ez-line: hsl(220, 6%, 45%);
+  --ez-surface: #1e1c1f;
+  --ez-tint: #2a272b;
+  --ez-line: #413d43;
+  --ez-line-strong: #7c767e;
+
+  /* Kopf und Band der Startseite. Der Text darauf ist in beiden Modi hell. */
+  --ez-band: #3f1030;
+  --ez-band-ink: #ffffff;
+  --ez-band-soft: #e6c3d8;
+  --ez-band-line: #7a3a63;
+
+  --ez-primary: #f3bedb;
+  --ez-primary-hover: #ffffff;
+  --ez-on-primary: #2b0a20;
+
   --ez-canvas-light: #ffffff;
-  --ez-canvas-light-ink: hsl(220, 12%, 12%);
+  --ez-canvas-light-ink: #1a171b;
   --ez-canvas-dark: hsl(220, 14%, 8%);
   --ez-canvas-dark-ink: hsl(45, 10%, 92%);
-  --ez-grid-line-on-light: hsla(220, 20%, 20%, 0.07);
-  --ez-grid-line-on-dark: hsla(45, 30%, 95%, 0.08);
+  --ez-grid-line-on-light: rgb(30 20 30 / 0.07);
+  --ez-grid-line-on-dark: rgb(255 250 255 / 0.08);
 }
 
 /* --- Token: Hellmodus -------------------------------------------------------------------- */
 
 :root[data-theme='light'] {
-  --sl-color-white: hsl(220, 14%, 11%);
-  --sl-color-gray-1: hsl(220, 11%, 17%);
-  --sl-color-gray-2: hsl(220, 9%, 27%);
-  --sl-color-gray-3: hsl(220, 7%, 43%);
-  --sl-color-gray-4: hsl(45, 6%, 62%);
-  --sl-color-gray-5: hsl(45, 10%, 80%);
-  --sl-color-gray-6: hsl(45, 16%, 91%);
-  --sl-color-gray-7: hsl(45, 22%, 95%);
-  --sl-color-black: hsl(45, 24%, 97%);
+  --sl-color-white: #1a171b;
+  --sl-color-gray-1: #2a262b;
+  --sl-color-gray-2: #49444b;
+  --sl-color-gray-3: #6b656e;
+  --sl-color-gray-4: #a5a0a7;
+  --sl-color-gray-5: #d9d6da;
+  --sl-color-gray-6: #ecebed;
+  --sl-color-gray-7: #f5f4f5;
+  --sl-color-black: #ffffff;
 
-  --sl-color-accent-high: hsl(318, 52%, 26%);
-  --sl-color-accent: hsl(318, 44%, 40%);
-  --sl-color-accent-low: hsl(318, 40%, 91%);
+  --sl-color-accent-high: #5c1745;
+  --sl-color-accent: #8f1f63;
+  --sl-color-accent-low: #f7e6f0;
 
-  --sl-color-hairline-light: var(--sl-color-gray-5);
+  --sl-color-bg-nav: var(--ez-band);
+  --sl-color-hairline-light: var(--ez-line);
   --sl-color-hairline: var(--sl-color-gray-5);
-  --sl-color-hairline-shade: var(--sl-color-gray-6);
+  --sl-color-hairline-shade: transparent;
 
-  /* Weiße Karten auf warmem Papiergrund — der Unterschied trägt die Gliederung, kein Schatten. */
   --ez-surface: #ffffff;
-  /* 3,49:1 gegen die weiße Karte, 3,29:1 gegen den Papiergrund. */
-  --ez-line: hsl(220, 7%, 55%);
+  --ez-tint: #f3f1f4;
+  --ez-line: #d6d2d8;
+  --ez-line-strong: #8a848d;
+
+  --ez-band: #5c1745;
+  --ez-band-soft: #f0d3e4;
+  --ez-band-line: #96507d;
+
+  --ez-primary: #5c1745;
+  --ez-primary-hover: #8f1f63;
+  --ez-on-primary: #ffffff;
 }
 
 /* --- Token: Satz und Raster -------------------------------------------------------------- */
@@ -136,6 +139,15 @@
 :root {
   --sl-content-width: 48rem;
 
+  /* Starlights Überschriften sind für lange Texte gemacht; hier stehen sie über Werkzeugen. */
+  --sl-text-h1: 2.25rem;
+  --sl-text-h2: 1.625rem;
+  --sl-text-h3: 1.25rem;
+  --sl-text-h4: 1.0625rem;
+
+  --ez-font-ui: 'Einsatzzeichen Sans', ui-sans-serif, system-ui, sans-serif;
+  --ez-font-text: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
   --ez-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono',
     'Courier New', monospace;
   --ez-space-1: 0.25rem;
@@ -145,8 +157,22 @@
   --ez-space-6: 1.5rem;
   --ez-space-8: 2rem;
   --ez-space-12: 3rem;
-  --ez-radius: 3px;
+  --ez-shell-pad: 1rem;
+  --ez-radius: 6px;
   --ez-grid-step: 8px;
+}
+
+@media (max-width: 49.99rem) {
+  :root {
+    --sl-text-h1: 1.875rem;
+    --sl-text-h2: 1.5rem;
+  }
+}
+
+@media (min-width: 50rem) {
+  :root {
+    --ez-shell-pad: 1.5rem;
+  }
 }
 
 /* --- Grundsatz --------------------------------------------------------------------------- */
@@ -155,20 +181,204 @@
   --sl-line-height-headings: 1.15;
 }
 
-.sl-markdown-content h1,
-.sl-markdown-content h2,
-.sl-markdown-content h3 {
-  letter-spacing: -0.018em;
+.ez-page :is(h1, h2, h3),
+.content-panel :is(h1, h2, h3, h4) {
+  font-family: var(--ez-font-ui);
+  font-weight: 700;
+  letter-spacing: -0.012em;
 }
+
+/* --- Kopf ---------------------------------------------------------------------------------- */
+
+.ez-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--ez-font-ui);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ez-band-ink);
+  white-space: nowrap;
+}
+
+.ez-site-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--ez-space-6);
+}
+
+.ez-site-nav__link {
+  padding-block: 0.25rem;
+  border-block-end: 2px solid transparent;
+  font-family: var(--ez-font-ui);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--ez-band-soft);
+}
+
+.ez-site-nav__link:hover {
+  color: var(--ez-band-ink);
+}
+
+.ez-site-nav__link[aria-current='page'] {
+  color: var(--ez-band-ink);
+  border-block-end-color: currentColor;
+}
+
+.ez-wordmark:focus-visible,
+.ez-site-nav__link:focus-visible {
+  outline: 2px solid var(--ez-band-ink);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* --- Starlight: was die Dokumentation von sich aus mitbringt ------------------------------- */
+
+header.header {
+  border-block-end: 0;
+}
+
+header.header button[data-open-modal] {
+  color: var(--ez-band-ink);
+  border-color: var(--ez-band-line);
+  border-radius: var(--ez-radius);
+}
+
+header.header button[data-open-modal]:hover {
+  color: var(--ez-band-ink);
+  border-color: var(--ez-band-ink);
+}
+
+header.header button[data-open-modal]:focus-visible,
+header.header starlight-theme-select select:focus-visible {
+  outline: 2px solid var(--ez-band-ink);
+  outline-offset: 2px;
+}
+
+header.header button[data-open-modal] kbd {
+  background: transparent;
+  color: var(--ez-band-soft);
+}
+
+@media (min-width: 50rem) {
+  header.header button[data-open-modal] {
+    background: rgb(0 0 0 / 0.2);
+  }
+}
+
+/* Zwischen Handy und Schreibtisch reicht der Platz neben der Navigation nur für die Lupe. */
+@media (min-width: 50rem) and (max-width: 63.99rem) {
+  header.header button[data-open-modal] {
+    width: auto;
+    padding-inline: 0.6rem;
+  }
+
+  header.header button[data-open-modal] > :not(svg) {
+    display: none !important;
+  }
+}
+
+/* „Abbrechen" ist länger als das englische Wort, für das Starlight den Platz bemisst. */
+@media (max-width: 49.99rem) {
+  site-search #starlight__search {
+    --sl-search-cancel-space: 6.25rem;
+  }
+}
+
+/* Starlight bemisst das Feld für „Dark"; „Dunkel" stünde sonst als „Dun…" da. */
+header.header starlight-theme-select select {
+  --sl-select-width: 7.25em;
+}
+
+header.header starlight-theme-select label,
+header.header starlight-theme-select label:hover {
+  color: var(--ez-band-ink);
+}
+
+/* „Auf dieser Seite" am Handy: eigene Leiste auf dem Seitengrund, nicht Teil des Bands. */
+mobile-starlight-toc > nav {
+  border-block-start: 0;
+  background-color: var(--sl-color-bg);
+}
+
+mobile-starlight-toc .toggle {
+  border-color: var(--ez-line-strong);
+  border-radius: var(--ez-radius);
+}
+
+/* Im Handymenü liegt die Navigation auf dem Seitengrund statt auf dem Band. */
+.ez-menu-nav .ez-site-nav a.ez-site-nav__link,
+.ez-menu-nav .ez-site-nav a.ez-site-nav__link:hover {
+  background: transparent;
+  color: var(--sl-color-white);
+}
+
+.sidebar-content,
+.right-sidebar-panel h2 {
+  font-family: var(--ez-font-ui);
+}
+
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+
+.right-sidebar-panel h2 {
+  font-size: var(--sl-text-sm);
+}
+
+/* Titel und Text gehören zusammen, dazwischen keine Trennlinie über die ganze Breite. */
+.content-panel + .content-panel {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+.pagination-links a {
+  border-color: var(--ez-line);
+  border-radius: var(--ez-radius);
+  box-shadow: none;
+}
+
+.pagination-links .link-title {
+  font-family: var(--ez-font-ui);
+  font-size: var(--sl-text-lg);
+  font-weight: 700;
+}
+
+/*
+ * Starlight setzt zwischen Geschwistern im Text einen Außenabstand. In einem Gitter oder einer
+ * Reiterleiste rückt er alles außer dem ersten Kind nach unten; dort regelt `gap` den Abstand.
+ */
+.ez-grid > *,
+.ez-actions > *,
+.ez-preview__tabs > *,
+.ez-codetabs__tabs > *,
+.ez-preview__cell > *,
+.ez-coverage-matrix__filters > *,
+.ez-coverage-matrix__filters label > *,
+.ez-lab__controls > *,
+.ez-lab__field > *,
+.ez-lab__zooms > *,
+.ez-lab__side > *,
+.ez-lab__meta > *,
+.ez-card > * {
+  margin-block: 0;
+}
+
+/* --- Gemeinsame Bausteine ------------------------------------------------------------------ */
 
 .ez-eyebrow {
   display: block;
-  font-family: var(--ez-font-mono);
-  font-size: var(--sl-text-2xs);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--sl-color-gray-3);
-  margin-block-end: var(--ez-space-3);
+  font-family: var(--ez-font-ui);
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--sl-color-text-accent);
+  margin-block-end: var(--ez-space-2);
 }
 
 .ez-id,
@@ -200,10 +410,10 @@
   padding: 0.2em 0.55em;
   border: 1px solid var(--ez-line);
   border-radius: var(--ez-radius);
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
+  font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--sl-color-gray-2);
   background: transparent;
@@ -219,16 +429,16 @@
   min-width: 0;
 }
 
-/* Rahmenart trägt die Aussage — die Farbe bleibt den Zeichen vorbehalten. */
+/* Fläche und Rahmenart tragen die Aussage; die Farbe bleibt den Zeichen vorbehalten. */
 .ez-status--approved {
-  border-style: solid;
-  border-color: var(--ez-line);
+  border-color: transparent;
+  background: var(--ez-tint);
   color: var(--sl-color-white);
 }
 
 .ez-status--pending {
   border-style: dashed;
-  border-color: var(--ez-line);
+  border-color: var(--ez-line-strong);
   color: var(--sl-color-gray-3);
 }
 
@@ -335,8 +545,9 @@ a.ez-card:focus-visible {
 }
 
 .ez-card__title {
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-lg);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--sl-color-white);
   line-height: 1.25;
 }
@@ -368,7 +579,7 @@ a.ez-card:hover .ez-card__title {
 }
 
 .ez-figure__value {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-variant-numeric: tabular-nums;
   font-size: var(--sl-text-3xl);
   line-height: 1;
@@ -389,10 +600,9 @@ a.ez-card:hover .ez-card__title {
 }
 
 .ez-figure__source {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
   color: var(--sl-color-gray-3);
-  letter-spacing: 0.02em;
 }
 
 /* --- Hinweisblock „noch nicht" ------------------------------------------------------------ */
@@ -400,9 +610,9 @@ a.ez-card:hover .ez-card__title {
 .ez-note {
   margin-block: var(--ez-space-6);
   padding: var(--ez-space-4);
-  border: 1px dashed var(--ez-line);
   border-inline-start: 3px solid var(--sl-color-accent);
-  border-radius: var(--ez-radius);
+  border-radius: 0 var(--ez-radius) var(--ez-radius) 0;
+  background: var(--ez-tint);
   font-size: var(--sl-text-sm);
   line-height: 1.65;
 }
@@ -416,11 +626,10 @@ a.ez-card:hover .ez-card__title {
 }
 
 .ez-note__title {
-  font-family: var(--ez-font-mono);
-  font-size: var(--sl-text-2xs);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--sl-color-gray-3);
+  font-family: var(--ez-font-ui);
+  font-size: var(--sl-text-base);
+  font-weight: 700;
+  color: var(--sl-color-white);
 }
 
 /* --- Tabellen mit Kennungen --------------------------------------------------------------- */
@@ -445,11 +654,9 @@ a.ez-card:hover .ez-card__title {
 }
 
 .ez-table th {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--sl-color-gray-3);
   white-space: nowrap;
 }
@@ -460,108 +667,55 @@ a.ez-card:hover .ez-card__title {
   white-space: nowrap;
 }
 
-/* --- Startseiten-Hero (Override von Starlights `Hero`) ------------------------------------ */
-
-.ez-hero {
-  display: grid;
-  gap: var(--ez-space-8);
-  padding-block: var(--ez-space-8) var(--ez-space-4);
-  align-items: center;
-}
-
-@media (min-width: 50rem) {
-  .ez-hero {
-    grid-template-columns: 3fr 2fr;
-    gap: var(--ez-space-12);
-    padding-block: var(--ez-space-12) var(--ez-space-8);
-  }
-}
-
-.ez-hero__copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ez-space-4);
-}
-
-.ez-hero__copy h1 {
-  margin: 0;
-  font-size: clamp(var(--sl-text-3xl), calc(1rem + 3.6vw), var(--sl-text-5xl));
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-  color: var(--sl-color-white);
-}
-
-.ez-hero__tagline {
-  margin: 0;
-  font-size: var(--sl-text-lg);
-  line-height: 1.6;
-  color: var(--sl-color-gray-2);
-  max-width: 42ch;
-}
-
-.ez-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ez-space-3);
-  margin-block-start: var(--ez-space-2);
-}
+/* --- Knöpfe -------------------------------------------------------------------------------- */
 
 .ez-action {
   display: inline-flex;
   flex-direction: column;
   gap: 0.15rem;
-  padding: var(--ez-space-3) var(--ez-space-4);
-  border: 1px solid var(--ez-line);
+  padding: 0.625rem var(--ez-space-4);
+  border: 1px solid var(--ez-line-strong);
   border-radius: var(--ez-radius);
   text-decoration: none;
+  background: var(--ez-surface);
   color: var(--sl-color-white);
-  transition: border-color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
 }
 
-.ez-action:hover,
-.ez-action:focus-visible {
+.ez-action:hover:not(:disabled) {
   border-color: var(--sl-color-accent);
+  background: var(--ez-tint);
 }
 
 .ez-action strong {
-  font-weight: 600;
-  font-size: var(--sl-text-base);
+  font-family: var(--ez-font-ui);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: inherit;
 }
 
 .ez-action span {
-  font-family: var(--ez-font-mono);
-  font-size: var(--sl-text-2xs);
-  letter-spacing: 0.06em;
-  color: var(--sl-color-gray-3);
-}
-
-/* Das einzige Bild der Startseite: ein echtes Zeichen aus dem Katalog, groß. */
-.ez-hero__plate {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--ez-space-3);
-}
-
-.ez-hero__plate .ez-canvas {
-  padding: var(--ez-space-6);
-}
-
-.ez-hero__plate .ez-canvas svg {
-  width: min(100%, 15rem);
-}
-
-.ez-hero__caption {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ez-space-2);
-  font-size: var(--sl-text-2xs);
-  line-height: 1.5;
-  color: var(--sl-color-gray-3);
-}
-
-.ez-hero__caption .ez-id {
   font-size: var(--sl-text-xs);
+  line-height: 1.45;
+  color: var(--sl-color-gray-3);
+}
+
+/* Der Hauptknopf: höchstens einer je Bereich, für das, was die meisten hier tun wollen. */
+.ez-action--primary {
+  border-color: var(--ez-primary);
+  background: var(--ez-primary);
+  color: var(--ez-on-primary);
+}
+
+.ez-action--primary:hover:not(:disabled) {
+  border-color: var(--ez-primary-hover);
+  background: var(--ez-primary-hover);
+}
+
+.ez-action--primary span {
+  color: inherit;
 }
 
 /* --- Belege: Kontaktbögen ------------------------------------------------------------------ */
@@ -576,10 +730,9 @@ a.ez-card:hover .ez-card__title {
 .ez-sheets > summary {
   cursor: pointer;
   padding: var(--ez-space-3) var(--ez-space-4);
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-sm);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
   color: var(--sl-color-white);
 }
 
@@ -615,9 +768,8 @@ a.ez-card:hover .ez-card__title {
 }
 
 .ez-sheet figcaption {
-  font-family: var(--ez-font-mono);
+  font-family: var(--ez-font-ui);
   font-size: var(--sl-text-2xs);
-  letter-spacing: 0.02em;
   color: var(--sl-color-gray-3);
   overflow-wrap: anywhere;
 }

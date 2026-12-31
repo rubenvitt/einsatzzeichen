@@ -14,6 +14,7 @@ import { renderSvg } from '@einsatzzeichen/core';
 import { drawSymbol } from '@einsatzzeichen/core/exact';
 import type { SymbolSpec } from '@einsatzzeichen/schema';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Masszeichnung from '../components/Masszeichnung.astro';
 import Builder from '../components/islands/Builder.tsx';
 import { loadSnapshot, type SymbolSummary } from '../lib/snapshot';
 
@@ -89,6 +90,20 @@ const steps = STEPS.map((step, index) => {
 // belegt, dass die Schritte nicht nachgestellt sind.
 const stepTarget = mustFind('e-1-1');
 
+/*
+ * Das Zeichen im Kopfband: der Sanitäts- und Betreuungszug (SBZ) im Katastrophenschutz, von Ruben
+ * am 31.12.2026 gewählt. Der Katalog führt dasselbe Bild als Einsatzeinheit (F.1.4: Zug, Sanität,
+ * Betreuung). Punkte der Linien in Millimetern, auf dem Bild geprüft.
+ */
+const heroSymbol = mustFind('f-1-4');
+const heroName = ['Sanitäts- und', 'Betreuungszug'];
+const heroCallouts = [
+  { x: 23.2, y: 3.5, text: 'Drei Punkte: Zug' },
+  { x: 28, y: 9, text: 'Weiß: Hilfsorganisation', area: true },
+  { x: 31.3, y: 16, text: 'Kreuz: Sanität' },
+  { x: 27.25, y: 21, text: 'Dach: Betreuung' },
+];
+
 const symbolCount = snapshot.symbols.length;
 const sectionCount = snapshot.coverage.matrix.length;
 const ruleCount = snapshot.ruleIds.length;
@@ -97,19 +112,24 @@ const ruleCount = snapshot.ruleIds.length;
 <BaseLayout
   title="Einsatzzeichen: taktische Zeichen kostenlos erstellen"
   description={`Taktische Zeichen für Feuerwehr, THW, Rettungsdienst und Katastrophenschutz: Vorlage wählen oder Schritt für Schritt bauen, als SVG oder PNG herunterladen. ${symbolCount} Zeichen, kostenlos und ohne Anmeldung.`}
-  wide
 >
+  <header class="ez-home-band">
+    <div class="ez-shell ez-home-band__inner">
+      <div>
+        <h1>Taktische Zeichen, sofort fertig.</h1>
+        <p>
+          Für Feuerwehr, THW, Rettungsdienst und Katastrophenschutz. Kostenlos und ohne Anmeldung.
+        </p>
+      </div>
+      <Masszeichnung symbol={heroSymbol} name={heroName} callouts={heroCallouts} />
+    </div>
+  </header>
+
   <div class="ez-shell">
-    <header class="ez-home-head">
-      <p class="ez-eyebrow">Taktische Zeichen im Bevölkerungsschutz</p>
-      <h1>Taktische Zeichen, sofort fertig.</h1>
-      <p>Nimm eine Vorlage oder bau dein Zeichen Schritt für Schritt. Kostenlos und ohne Anmeldung.</p>
-    </header>
     <Builder client:load />
   </div>
 
   <section class="ez-shell ez-landing-section" aria-labelledby="fuer-wen">
-    <p class="ez-eyebrow">Weiter</p>
     <h2 id="fuer-wen">Was hast du vor?</h2>
     <div class="ez-grid ez-home-paths">
       <div class="ez-card">
@@ -150,7 +170,6 @@ const ruleCount = snapshot.ruleIds.length;
   </section>
 
   <section class="ez-shell ez-landing-section" aria-labelledby="entstehung">
-    <p class="ez-eyebrow">Zeichen lernen</p>
     <h2 id="entstehung">So entsteht ein Zeichen</h2>
     <p class="ez-landing-section__intro">
       Jedes Zeichen setzt sich aus Teilen zusammen. Hier wächst die{' '}
@@ -185,22 +204,39 @@ const ruleCount = snapshot.ruleIds.length;
 </BaseLayout>
 
 <style>
-  .ez-home-head {
-    padding-block: var(--ez-space-6) var(--ez-space-4);
+  .ez-home-band {
+    background: var(--ez-band);
+    color: var(--ez-band-ink);
   }
 
-  .ez-home-head h1 {
-    margin: var(--ez-space-2) 0 0;
-    font-size: clamp(var(--sl-text-3xl), calc(1rem + 3vw), var(--sl-text-5xl));
+  .ez-home-band__inner {
+    display: grid;
+    gap: var(--ez-space-4);
+    align-items: center;
+    padding-block: var(--ez-space-2) var(--ez-space-6);
+  }
+
+  @media (min-width: 48rem) {
+    .ez-home-band__inner {
+      grid-template-columns: minmax(0, 1fr) clamp(22rem, 36vw, 30rem);
+      gap: var(--ez-space-6);
+      padding-block: var(--ez-space-2) var(--ez-space-8);
+    }
+  }
+
+  .ez-home-band h1 {
+    margin: 0;
+    font-size: clamp(2rem, 3.2vw, 2.75rem);
     line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--sl-color-white);
+    text-wrap: balance;
   }
 
-  .ez-home-head p:last-child {
-    margin: var(--ez-space-3) 0 0;
-    max-width: 62ch;
-    color: var(--sl-color-gray-2);
+  .ez-home-band p {
+    margin: var(--ez-space-2) 0 0;
+    max-width: 46ch;
+    line-height: 1.55;
+    color: var(--ez-band-soft);
+    text-wrap: pretty;
   }
 
   .ez-home-paths {
@@ -216,9 +252,8 @@ const ruleCount = snapshot.ruleIds.length;
 
   .ez-landing-section h2 {
     margin: 0;
-    font-size: clamp(var(--sl-text-2xl), calc(1rem + 2vw), var(--sl-text-4xl));
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-size: var(--sl-text-h2);
+    line-height: 1.2;
     color: var(--sl-color-white);
   }
 
@@ -261,11 +296,9 @@ const ruleCount = snapshot.ruleIds.length;
   }
 
   .ez-grow__added {
-    font-family: var(--ez-font-mono);
+    font-family: var(--ez-font-ui);
     font-size: var(--sl-text-2xs);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--sl-color-gray-3);
   }
 
@@ -274,7 +307,8 @@ const ruleCount = snapshot.ruleIds.length;
   }
 
   .ez-grow__name {
-    font-weight: 600;
+    font-family: var(--ez-font-ui);
+    font-weight: 700;
     color: var(--sl-color-white);
   }
 
@@ -304,7 +338,7 @@ const ruleCount = snapshot.ruleIds.length;
   }
 
   .ez-home-figure {
-    font-family: var(--ez-font-mono);
+    font-family: var(--ez-font-ui);
     font-variant-numeric: tabular-nums;
     color: var(--sl-color-white);
   }

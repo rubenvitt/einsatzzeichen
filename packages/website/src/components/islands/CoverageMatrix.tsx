@@ -253,10 +253,8 @@ export default function CoverageMatrix() {
           padding: var(--ez-space-4);
           border: 1px dashed var(--sl-color-gray-4);
           border-radius: var(--ez-radius);
-          font-family: var(--ez-font-mono);
+          font-family: var(--ez-font-ui);
           font-size: var(--sl-text-2xs);
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
           color: var(--sl-color-gray-3);
           text-align: center;
         }
@@ -270,7 +268,24 @@ export default function CoverageMatrix() {
           display: flex;
           flex-direction: column;
           gap: var(--ez-space-1);
+          min-width: 0;
+          font-family: var(--ez-font-ui);
+          font-size: var(--sl-text-2xs);
+          color: var(--sl-color-gray-3);
+        }
+        .ez-coverage-matrix__filters select {
+          max-width: 100%;
+          padding: var(--ez-space-2) var(--ez-space-3);
+          border: 1px solid var(--ez-line-strong);
+          border-radius: var(--ez-radius);
+          background: var(--ez-surface);
+          color: var(--sl-color-white);
+          font-family: var(--ez-font-text);
           font-size: var(--sl-text-sm);
+        }
+        .ez-coverage-matrix__filters select:focus-visible {
+          outline: 2px solid var(--sl-color-accent);
+          outline-offset: 2px;
         }
         .ez-coverage-matrix__count {
           font-size: var(--sl-text-sm);

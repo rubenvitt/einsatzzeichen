@@ -95,6 +95,9 @@ export default defineConfig({
       // Hero-Override ist mit der eigenständigen Landingpage (`src/pages/index.astro`) entfallen.
       components: {
         Footer: './src/components/Footer.astro',
+        // Ein Kopf für die ganze Website (ESZ-179).
+        Header: './src/components/starlight/Header.astro',
+        MobileMenuFooter: './src/components/starlight/MobileMenuFooter.astro',
       },
       sidebar: [
         { label: 'Überblick', link: '/docs/' },

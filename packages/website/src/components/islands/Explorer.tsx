@@ -283,12 +283,12 @@ function ExplorerView({ symbols: allSymbols, groups }: ExplorerData) {
           display: flex;
           flex-direction: column;
           gap: var(--ez-space-1);
+          min-width: 0;
+          max-width: 100%;
         }
         .ez-explorer__field-label {
-          font-family: var(--ez-font-mono);
+          font-family: var(--ez-font-ui);
           font-size: var(--sl-text-2xs);
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
           color: var(--sl-color-gray-3);
         }
         .ez-explorer__field--search {
@@ -296,12 +296,13 @@ function ExplorerView({ symbols: allSymbols, groups }: ExplorerData) {
         }
         .ez-explorer__field input,
         .ez-explorer__field select {
+          max-width: 100%;
           font: inherit;
           font-size: var(--sl-text-sm);
           padding: var(--ez-space-2) var(--ez-space-3);
-          border: 1px solid var(--sl-color-hairline);
+          border: 1px solid var(--ez-line-strong);
           border-radius: var(--ez-radius);
-          background: transparent;
+          background: var(--ez-surface);
           color: var(--sl-color-white);
         }
         .ez-explorer__field input:focus-visible,
@@ -311,7 +312,7 @@ function ExplorerView({ symbols: allSymbols, groups }: ExplorerData) {
         }
         .ez-explorer__count {
           margin: 0 0 var(--ez-space-4);
-          font-family: var(--ez-font-mono);
+          font-family: var(--ez-font-ui);
           font-variant-numeric: tabular-nums;
           font-size: var(--sl-text-sm);
           color: var(--sl-color-gray-2);
@@ -339,7 +340,7 @@ function GateStyle() {
     <style>{`
       .ez-explorer-gate__loading {
         margin-block: var(--ez-space-6);
-        font-family: var(--ez-font-mono);
+        font-family: var(--ez-font-ui);
         font-size: var(--sl-text-sm);
         color: var(--sl-color-gray-2);
       }
