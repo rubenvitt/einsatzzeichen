@@ -2,7 +2,7 @@ import { encodeSignParam } from '@einsatzzeichen/core';
 import type { Sign } from '@einsatzzeichen/schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { forgetCatalog, type CatalogSign } from './catalog.js';
+import { catalogUrl, forgetCatalog, type CatalogSign } from './catalog.js';
 import type { AnalyticsEngineDataset } from './env.js';
 import { handle } from './index.js';
 import { readSignInput } from './mcp.js';
@@ -255,5 +255,13 @@ describe('readSignInput', () => {
     expect(readSignInput(`https://einsatzzeichen.rubeen.dev/builder/?spec=${encodeURIComponent(PARAM)}`)).toEqual(expected);
     expect(readSignInput(JSON.stringify({ v: 2, sign: SIGN }))).toEqual(expected);
     expect(readSignInput(SIGN as unknown as Record<string, unknown>)).toEqual(expected);
+  });
+});
+
+describe('catalogUrl', () => {
+  it('schneidet Schrägstriche am Ende ab, auch sehr viele', () => {
+    expect(catalogUrl('https://example.org')).toBe('https://example.org/api/v1/catalog.json');
+    expect(catalogUrl('https://example.org///')).toBe('https://example.org/api/v1/catalog.json');
+    expect(catalogUrl(`https://example.org${'/'.repeat(100_000)}`)).toBe('https://example.org/api/v1/catalog.json');
   });
 });

@@ -2,7 +2,7 @@ import { check, decodeSignParam, describe, draw, parse, renderSvg, renderTheme, 
 import { McpServer, createMcpHandler, type CallToolResult } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 
-import { loadCatalog, searchCatalog, type CatalogSign } from './catalog.js';
+import { loadCatalog, searchCatalog, type CatalogSign, type IndexedSign } from './catalog.js';
 import { TOKEN_PREFIX, sha256Hex } from './crypto.js';
 import type { Env } from './env.js';
 import { embedFonts, type FontFiles } from './fonts.js';
@@ -99,6 +99,24 @@ const signInput = z
     'Die Beschreibung des Zeichens: der Wert `sign` aus search_signs, ein Baukasten-Link, das JSON {"v":2,"sign":{…}} oder nur das sign-Objekt.',
   );
 
+// Einmal je Isolat gebaut: zod-Schemata zu bauen kostet Rechenzeit, und der Gratis-Tarif hat 10 ms.
+const SEARCH_INPUT = z.object({
+  query: z.string().min(1).max(200).describe('Suchwörter, deutsch. Alle Wörter müssen passen.'),
+  limit: z.number().int().min(1).max(25).default(10).describe('Höchstens so viele Treffer (1 bis 25).'),
+});
+const GET_INPUT = z.object({ slug: z.string().min(1).max(200).describe('Kürzel, z. B. „base-formation“.') });
+const RENDER_INPUT = z.object({
+  sign: signInput,
+  theme: z.enum(THEMES).default('reference').describe('Farben: reference (Vorgabe), accessible-light, print-monochrome, dark.'),
+  size: z.number().int().min(16).max(4096).optional().describe('Breite in Pixeln. Ohne Angabe skaliert das SVG frei.'),
+  font: z
+    .enum(['none', 'embed'])
+    .default('none')
+    .describe('none (Vorgabe): Schrift nicht eingebettet, das SVG bleibt klein. embed: Schrift steckt im Bild.'),
+});
+const EXPLAIN_INPUT = z.object({ sign: signInput });
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+
 function buildServer(env: Env, account: AccountRow, now: Date, fonts: FontFiles, trace: Trace): McpServer {
   const server = new McpServer(SERVER_INFO, { instructions: INSTRUCTIONS });
 
@@ -118,23 +136,18 @@ function buildServer(env: Env, account: AccountRow, now: Date, fonts: FontFiles,
     return errorResult(`Die Beschreibung lässt sich nicht lesen: ${error instanceof Error ? error.message : String(error)}`);
   };
 
-  const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-
   server.registerTool(
     'search_signs',
     {
       title: 'Zeichen suchen',
       description:
         'Sucht taktische Zeichen im Katalog nach Name, Alltagsname, Kapitel oder Kennung, z. B. „Löschzug Feuerwehr“ oder „Betreuungsstelle“. Liefert je Treffer slug, Name und die Beschreibung `sign` für render_sign.',
-      inputSchema: z.object({
-        query: z.string().min(1).max(200).describe('Suchwörter, deutsch. Alle Wörter müssen passen.'),
-        limit: z.number().int().min(1).max(25).default(10).describe('Höchstens so viele Treffer (1 bis 25).'),
-      }),
-      annotations: readOnly,
+      inputSchema: SEARCH_INPUT,
+      annotations: READ_ONLY,
     },
     async ({ query, limit }) => {
       if ((await take('search_signs')) === null) return limitReached();
-      let signs: readonly CatalogSign[];
+      let signs: readonly IndexedSign[];
       try {
         signs = await loadCatalog(env.ACCOUNT_ORIGIN);
       } catch (error) {
@@ -156,12 +169,12 @@ function buildServer(env: Env, account: AccountRow, now: Date, fonts: FontFiles,
       title: 'Zeichen holen',
       description:
         'Holt ein Zeichen aus dem Katalog über seinen slug (aus search_signs): Name, Kapitel, Fundstelle, Vorlesetext, die Beschreibung als Objekt zum Abwandeln und Links zu SVG, PNG und Baukasten.',
-      inputSchema: z.object({ slug: z.string().min(1).max(200).describe('Kürzel, z. B. „base-formation“.') }),
-      annotations: readOnly,
+      inputSchema: GET_INPUT,
+      annotations: READ_ONLY,
     },
     async ({ slug }) => {
       if ((await take('get_sign')) === null) return limitReached();
-      let signs: readonly CatalogSign[];
+      let signs: readonly IndexedSign[];
       try {
         signs = await loadCatalog(env.ACCOUNT_ORIGIN);
       } catch (error) {
@@ -199,16 +212,8 @@ function buildServer(env: Env, account: AccountRow, now: Date, fonts: FontFiles,
       title: 'Zeichen zeichnen',
       description:
         'Zeichnet eine Beschreibung als SVG, genau wie render.svg der Web-API. Gibt das SVG als Text zurück, dazu, ob etwas weggelassen wurde.',
-      inputSchema: z.object({
-        sign: signInput,
-        theme: z.enum(THEMES).default('reference').describe('Farben: reference (Vorgabe), accessible-light, print-monochrome, dark.'),
-        size: z.number().int().min(16).max(4096).optional().describe('Breite in Pixeln. Ohne Angabe skaliert das SVG frei.'),
-        font: z
-          .enum(['none', 'embed'])
-          .default('none')
-          .describe('none (Vorgabe): Schrift nicht eingebettet, das SVG bleibt klein. embed: Schrift steckt im Bild.'),
-      }),
-      annotations: readOnly,
+      inputSchema: RENDER_INPUT,
+      annotations: READ_ONLY,
     },
     async ({ sign: input, theme, size, font }) => {
       let sign: Sign;
@@ -237,8 +242,8 @@ function buildServer(env: Env, account: AccountRow, now: Date, fonts: FontFiles,
       title: 'Zeichen erklären',
       description:
         'Sagt in Worten, was eine Beschreibung zeigt, und prüft sie streng: ob jede Angabe gezeichnet werden kann und welche Regel sonst widerspricht. Hilft, ein selbst gebautes Zeichen zu prüfen.',
-      inputSchema: z.object({ sign: signInput }),
-      annotations: readOnly,
+      inputSchema: EXPLAIN_INPUT,
+      annotations: READ_ONLY,
     },
     async ({ sign: input }) => {
       let sign: Sign;
