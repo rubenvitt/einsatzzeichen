@@ -1,3 +1,12 @@
+## [8.12.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.11.1...v8.12.0) (2026-12-31)
+
+### Website
+
+- **Impressum:** Die Website hat jetzt ein Impressum, das über einen Link im Seitenfuß erreichbar ist.
+- **Einheitliche Formularfelder:** Auswahllisten, Checkboxen, Radiobuttons, Schieberegler und Texteingaben sehen jetzt überall gleich aus.
+- **Safari:** Dort zeichnete die Auswahlliste bisher einen eigenen Rahmen. Der Pfeil saß am Rand, die Schrift war eine andere, und der gewählte Wert war im Dark Mode nicht lesbar. Das ist behoben.
+- **Kartentestseite:** Die Seite läuft bei 1280 px Breite nicht mehr über ihre Spalte hinaus.
+
 ## [8.11.1](https://github.com/rubenvitt/einsatzzeichen/compare/v8.11.0...v8.11.1) (2026-12-31)
 
 ### API / MCP
