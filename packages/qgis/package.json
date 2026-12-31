@@ -1,6 +1,6 @@
 {
   "name": "@einsatzzeichen/qgis",
-  "version": "8.11.0",
+  "version": "8.11.1",
   "type": "module",
   "description": "QGIS-Symbolbibliothek-Export für Einsatzzeichen",
   "license": "MIT",

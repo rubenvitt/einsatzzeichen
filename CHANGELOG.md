@@ -1,3 +1,10 @@
+## [8.11.1](https://github.com/rubenvitt/einsatzzeichen/compare/v8.11.0...v8.11.1) (2026-12-31)
+
+### API / MCP
+
+- **Genauere Nutzungszahlen für Grafana:** `render_sign` zählt Farben und Schrift jetzt genauso wie `render.svg`. Dadurch zeigt das Dashboard „Themen der Bilder“ auch Bilder, die über MCP erzeugt wurden.
+- **Weniger Fehlalarme bei älteren MCP-Clients:** Ein 405 auf `GET` oder `DELETE` zählt nicht mehr als ungültiger Aufruf. Ältere Clients fragen so nach einem Ereignisstrom, den es im zustandslosen Betrieb nicht gibt, und machen danach normal weiter. Diese Anfragen verfälschen die Fehlerstatistik nicht mehr.
+
 ## [8.11.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.10.1...v8.11.0) (2026-12-31)
 
 ### Website
