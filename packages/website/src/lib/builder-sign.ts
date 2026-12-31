@@ -448,9 +448,16 @@ export function omittedKeys(omitted: readonly Omission[]): ReadonlySet<string> {
 }
 
 export const FIDELITY_LABELS: Readonly<Record<Fidelity, string>> = Object.freeze({
-  measured: 'Vermessen',
-  derived: 'Abgeleitet',
-  simplified: 'Vereinfacht',
+  measured: 'Wie im Original',
+  derived: 'Nach den Regeln gebaut',
+  simplified: 'Nicht alles im Bild',
+});
+
+/** Ein Satz je Stand, für den Tooltip der Marke (ESZ-178). */
+export const FIDELITY_HINTS: Readonly<Record<Fidelity, string>> = Object.freeze({
+  measured: 'Deckt sich mit der Zeichnung in der Vorlage.',
+  derived: 'Die Vorlage zeigt dieses Zeichen nicht. Es ist nach ihren Regeln zusammengesetzt.',
+  simplified: 'Ein Teil deiner Auswahl lässt sich nicht zeichnen und fehlt im Bild.',
 });
 
 /* --- Familien ---------------------------------------------------------------------------- */

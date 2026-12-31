@@ -42,6 +42,7 @@ import {
 } from '../../lib/builder-freestanding.js';
 import {
   DEFAULT_SIGN,
+  FIDELITY_HINTS,
   FIDELITY_LABELS,
   KIND_FAMILIES,
   OPEN_TEXT_ZONES,
@@ -224,7 +225,9 @@ function BlockedList({ entries }: { entries: readonly Choice[] }) {
   return (
     <details className="ez-builder__blocked">
       <summary>
-        {entries.length === 1 ? 'Ein weiterer passt hier nicht' : `${entries.length} weitere passen hier nicht`}
+        {entries.length === 1
+          ? 'Einer geht mit deiner Auswahl nicht'
+          : `${entries.length} weitere gehen mit deiner Auswahl nicht`}
       </summary>
       <ul>
         {entries.map((entry) => (
@@ -902,12 +905,12 @@ function bodySteps({ sign, probeTarget, probe, omitted, onChange }: BodySections
           ) : null}
 
           {visible('variant') ? (
-            <Section title="Darstellung" summary={summary('variant')}>
+            <Section title="Bauform" summary={summary('variant')}>
               <Chips
-                label="Zweite Zeichnung"
+                label="Bauform"
                 entries={entries('variant')}
                 onPick={single('variant')}
-                unset={{ label: 'Erste Zeichnung', onPick: () => onChange(setSingle(sign, 'variant', undefined)) }}
+                unset={{ label: 'Grundform', onPick: () => onChange(setSingle(sign, 'variant', undefined)) }}
                 missing={missingIn('variant')}
               />
             </Section>
@@ -1367,7 +1370,9 @@ function StatusNote({ drawn }: { drawn: Drawn }) {
   if (drawn.fidelity !== 'derived' || parts.length === 0) return null;
   return (
     <details className="ez-note ez-builder__details ez-builder__derived">
-      <summary>{parts.length === 1 ? 'Ein abgeleiteter Teil' : `${parts.length} abgeleitete Teile`}</summary>
+      <summary>
+        {FIDELITY_HINTS.derived} {parts.length === 1 ? 'Welcher Teil?' : `Welche ${parts.length} Teile?`}
+      </summary>
       <ul className="ez-builder__derived-list">
         {parts.map((part, index) => (
           <li key={index}>{part}</li>
@@ -1453,7 +1458,11 @@ function PreviewPanel({ outcome, sign, fileBase }: PreviewPanelProps) {
       <div className="ez-builder__panel-head">
         <span className="ez-builder__field-label">Vorschau</span>
         {drawn === null ? null : (
-          <span className={`ez-builder__fidelity ez-builder__fidelity--${drawn.fidelity}`} role="status">
+          <span
+            className={`ez-builder__fidelity ez-builder__fidelity--${drawn.fidelity}`}
+            role="status"
+            title={FIDELITY_HINTS[drawn.fidelity]}
+          >
             {FIDELITY_LABELS[drawn.fidelity]}
           </span>
         )}
