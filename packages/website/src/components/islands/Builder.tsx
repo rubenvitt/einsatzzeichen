@@ -42,6 +42,7 @@ import {
 } from '../../lib/builder-freestanding.js';
 import {
   DEFAULT_SIGN,
+  FIDELITY_HINTS,
   FIDELITY_LABELS,
   KIND_FAMILIES,
   OPEN_TEXT_ZONES,
@@ -85,7 +86,7 @@ import {
   type StepId,
 } from '../../lib/builder-steps.js';
 import { useSnapshot, type SnapshotSelect } from '../../lib/snapshot-island.js';
-import type { SymbolSummary } from '../../lib/snapshot.js';
+import type { BuilderTemplates, SymbolSummary, TemplateSummary } from '../../lib/snapshot.js';
 import StatusPair from '../StatusPair.js';
 
 /**
@@ -109,6 +110,9 @@ import StatusPair from '../StatusPair.js';
  *    Organisation, Aufgabe, Größe und Form, Zustand, Beschriftung, Fertig); gezeigt wird einer,
  *    gerendert werden alle, damit Suchfelder ihren Stand behalten. „Alles auf einer Seite“ zeigt
  *    sie untereinander wie bisher und gilt im Browser weiter.
+ * 7. **Vorlagen** (ESZ-171). Über der Schrittleiste eine Schnellwahl häufiger Zeichen und alle
+ *    Vorlagen des Katalogs nach Fachrichtung. Welche das sind, steht zur Bauzeit im Snapshot
+ *    (`lib/builder-templates.ts`); eine Vorlage lädt ihr Zeichen wie ein Treffer der Suche.
  *
  * Gespeichert wird im Link die Absicht (`{"v":2,"sign":…}`); alte Links mit Bauplan
  * (`{"v":1,…}` und rohe Specs) liest `decodeSign` weiter.
@@ -120,16 +124,22 @@ import StatusPair from '../StatusPair.js';
 /** Was der Baukasten aus dem Snapshot braucht. */
 interface BuilderData {
   symbols: SymbolSummary[];
+  templates: BuilderTemplates;
 }
 
 /** Auf Modulebene: eine je Render neue Auswahl löste in `useSnapshot` einen neuen Abruf aus. */
-const selectBuilderData: SnapshotSelect<BuilderData> = (snapshot) => ({ symbols: snapshot.symbols });
+const selectBuilderData: SnapshotSelect<BuilderData> = (snapshot) => ({
+  symbols: snapshot.symbols,
+  templates: snapshot.templates,
+});
 
 const SPEC_PARAM = 'spec';
 /** Entprellung des URL-Schreibens; Safari wirft bei zu vielen `replaceState` in kurzer Zeit. */
 const URL_WRITE_DELAY_MS = 250;
 const CLEAN_PATH = '/builder/';
-const PNG_SIZE = 512;
+/** PNG-Größen zur Wahl (ESZ-173); die erste ist die Vorgabe. */
+const PNG_SIZES = [512, 1024, 2048] as const;
+type PngSize = (typeof PNG_SIZES)[number];
 const CATALOG_MATCH_LIMIT = 12;
 /** So viele Fachaufgaben stehen ohne „alle zeigen“ als Kachel da. */
 const TASK_LIMIT = 24;
@@ -215,7 +225,9 @@ function BlockedList({ entries }: { entries: readonly Choice[] }) {
   return (
     <details className="ez-builder__blocked">
       <summary>
-        {entries.length === 1 ? 'Ein weiterer passt hier nicht' : `${entries.length} weitere passen hier nicht`}
+        {entries.length === 1
+          ? 'Einer geht mit deiner Auswahl nicht'
+          : `${entries.length} weitere gehen mit deiner Auswahl nicht`}
       </summary>
       <ul>
         {entries.map((entry) => (
@@ -412,6 +424,7 @@ function MiniDrawing({ drawing, size, prefix }: { drawing: Drawing | null; size:
 
 interface SearchProps {
   symbols: SymbolSummary[];
+  templates: BuilderTemplates;
   query: string;
   onQuery: (query: string) => void;
   onLoad: (id: string) => void;
@@ -419,8 +432,9 @@ interface SearchProps {
   onReset: () => void;
 }
 
-function SearchSection({ symbols, query, onQuery, onLoad, onRandom, onReset }: SearchProps) {
+function SearchSection({ symbols, templates, query, onQuery, onLoad, onRandom, onReset }: SearchProps) {
   const matches = useMemo(() => searchCatalog(symbols, query, CATALOG_MATCH_LIMIT), [symbols, query]);
+  const byId = useMemo(() => new Map(symbols.map((symbol) => [symbol.id, symbol])), [symbols]);
   return (
     <section className="ez-builder__group ez-builder__search" aria-labelledby="ez-builder-search-label">
       <label className="ez-builder__search-label" id="ez-builder-search-label" htmlFor="ez-builder-search">
@@ -434,14 +448,24 @@ function SearchSection({ symbols, query, onQuery, onLoad, onRandom, onReset }: S
         onChange={(event) => onQuery(event.target.value)}
       />
       {query.trim() === '' ? (
-        <div className="ez-builder__group-actions">
-          <button type="button" className="ez-action" onClick={onRandom}>
-            <strong>Beispiel laden</strong>
-          </button>
-          <button type="button" className="ez-action" onClick={onReset}>
-            <strong>Neu beginnen</strong>
-          </button>
-        </div>
+        <>
+          <TemplateRow
+            label="Häufig gebraucht"
+            templates={templates.quick}
+            byId={byId}
+            prefix="ez-quick"
+            onLoad={onLoad}
+          />
+          <TemplateBrowser templates={templates} byId={byId} onLoad={onLoad} />
+          <div className="ez-builder__group-actions">
+            <button type="button" className="ez-action" onClick={onRandom}>
+              <strong>Beispiel laden</strong>
+            </button>
+            <button type="button" className="ez-action" onClick={onReset}>
+              <strong>Neu beginnen</strong>
+            </button>
+          </div>
+        </>
       ) : (
         <>
           <ul className="ez-builder__matches">
@@ -461,6 +485,98 @@ function SearchSection({ symbols, query, onQuery, onLoad, onRandom, onReset }: S
         </>
       )}
     </section>
+  );
+}
+
+/* --- Vorlagen (ESZ-171) ----------------------------------------------------------------- */
+
+interface TemplateRowProps {
+  label: string;
+  templates: TemplateSummary[];
+  byId: ReadonlyMap<string, SymbolSummary>;
+  prefix: string;
+  onLoad: (id: string) => void;
+}
+
+/** Eine Reihe Kacheln: Zeichen, darunter die kurze Aufschrift; der volle Name steht im Tooltip. */
+function TemplateRow({ label, templates, byId, prefix, onLoad }: TemplateRowProps) {
+  return (
+    <ul className="ez-builder__templates" aria-label={label}>
+      {templates.map((template) => {
+        const symbol = byId.get(template.symbolId);
+        return (
+          <li key={template.symbolId}>
+            <button
+              type="button"
+              className="ez-builder__template"
+              title={template.name === template.label ? undefined : template.name}
+              onClick={() => onLoad(template.symbolId)}
+            >
+              <MiniDrawing
+                drawing={symbol?.drawing ?? null}
+                size={44}
+                prefix={`${prefix}-${symbol?.slug ?? template.symbolId}`}
+              />
+              <span className="ez-builder__template-label">{template.label}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * Alle Vorlagen nach Fachrichtung, eingeklappt. Die Kacheln entstehen erst beim Aufklappen: eine
+ * Fachrichtung hat bis zu hundert Zeichen, und wer sucht, braucht keins davon.
+ */
+function TemplateBrowser({
+  templates,
+  byId,
+  onLoad,
+}: {
+  templates: BuilderTemplates;
+  byId: ReadonlyMap<string, SymbolSummary>;
+  onLoad: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [groupId, setGroupId] = useState(templates.groups[0]?.id ?? '');
+  const group = templates.groups.find((candidate) => candidate.id === groupId) ?? templates.groups[0];
+  const total = templates.groups.reduce((sum, candidate) => sum + candidate.templates.length, 0);
+  return (
+    <details className="ez-builder__browser" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>
+        Alle Vorlagen nach Fachrichtung <span className="ez-id">{total}</span>
+      </summary>
+      {open && group !== undefined ? (
+        <div className="ez-builder__browser-body">
+          <div className="ez-builder__chip-row" role="group" aria-label="Fachrichtung">
+            {templates.groups.map((candidate) => {
+              const on = candidate.id === group.id;
+              return (
+                <button
+                  key={candidate.id}
+                  type="button"
+                  className={on ? 'ez-builder__chip-option ez-builder__chip-option--on' : 'ez-builder__chip-option'}
+                  aria-pressed={on}
+                  onClick={() => setGroupId(candidate.id)}
+                >
+                  <span>{candidate.title}</span>
+                  <span className="ez-id">{candidate.templates.length}</span>
+                </button>
+              );
+            })}
+          </div>
+          <TemplateRow
+            label={group.title}
+            templates={group.templates}
+            byId={byId}
+            prefix={`ez-tpl-${group.id}`}
+            onLoad={onLoad}
+          />
+        </div>
+      ) : null}
+    </details>
   );
 }
 
@@ -789,12 +905,12 @@ function bodySteps({ sign, probeTarget, probe, omitted, onChange }: BodySections
           ) : null}
 
           {visible('variant') ? (
-            <Section title="Darstellung" summary={summary('variant')}>
+            <Section title="Bauform" summary={summary('variant')}>
               <Chips
-                label="Zweite Zeichnung"
+                label="Bauform"
                 entries={entries('variant')}
                 onPick={single('variant')}
-                unset={{ label: 'Erste Zeichnung', onPick: () => onChange(setSingle(sign, 'variant', undefined)) }}
+                unset={{ label: 'Grundform', onPick: () => onChange(setSingle(sign, 'variant', undefined)) }}
                 missing={missingIn('variant')}
               />
             </Section>
@@ -1131,15 +1247,17 @@ interface CopyButtonProps {
   /** Als Funktion, wenn der Text erst im Browser entsteht (etwa aus `window.location`). */
   text: string | (() => string);
   label: string;
+  disabled?: boolean;
 }
 
-function CopyButton({ text, label }: CopyButtonProps) {
+function CopyButton({ text, label, disabled = false }: CopyButtonProps) {
   const [note, setNote] = useState<string | null>(null);
   return (
     <span className="ez-builder__copy">
       <button
         type="button"
         className="ez-action ez-builder__copy-button"
+        disabled={disabled}
         onClick={() => {
           // `navigator.clipboard` fehlt in unsicheren Kontexten ganz und lehnt sonst ohne Recht ab;
           // beide Wege enden sichtbar am Knopf.
@@ -1252,7 +1370,9 @@ function StatusNote({ drawn }: { drawn: Drawn }) {
   if (drawn.fidelity !== 'derived' || parts.length === 0) return null;
   return (
     <details className="ez-note ez-builder__details ez-builder__derived">
-      <summary>{parts.length === 1 ? 'Ein abgeleiteter Teil' : `${parts.length} abgeleitete Teile`}</summary>
+      <summary>
+        {FIDELITY_HINTS.derived} {parts.length === 1 ? 'Welcher Teil?' : `Welche ${parts.length} Teile?`}
+      </summary>
       <ul className="ez-builder__derived-list">
         {parts.map((part, index) => (
           <li key={index}>{part}</li>
@@ -1276,6 +1396,9 @@ interface PreviewPanelProps {
 function PreviewPanel({ outcome, sign, fileBase }: PreviewPanelProps) {
   const [background, setBackground] = useState<PreviewBackground>('light');
   const [note, setNote] = useState<ActionNote | null>(null);
+  const [pngSize, setPngSize] = useState<PngSize>(PNG_SIZES[0]);
+  const [pngWhite, setPngWhite] = useState(false);
+  const pngId = useId();
 
   const fail = (error: unknown) => setNote({ tone: 'error', text: error instanceof Error ? error.message : String(error) });
 
@@ -1291,23 +1414,30 @@ function PreviewPanel({ outcome, sign, fileBase }: PreviewPanelProps) {
 
   function downloadPng(drawing: Drawing) {
     try {
-      const svg = renderSvg(drawing, { size: PNG_SIZE, idPrefix: 'ez-download-png' });
+      const size = pngSize;
+      const white = pngWhite;
+      const svg = renderSvg(drawing, { size, idPrefix: 'ez-download-png' });
       const image = new Image();
       image.onload = () => {
         try {
           const canvas = document.createElement('canvas');
-          canvas.width = image.naturalWidth > 0 ? image.naturalWidth : PNG_SIZE;
-          canvas.height = image.naturalHeight > 0 ? image.naturalHeight : PNG_SIZE;
+          canvas.width = image.naturalWidth > 0 ? image.naturalWidth : size;
+          canvas.height = image.naturalHeight > 0 ? image.naturalHeight : size;
           const context = canvas.getContext('2d');
           if (context === null) throw new Error('Der Browser gab keinen Canvas-Kontext her.');
-          context.drawImage(image, 0, 0);
+          if (white) {
+            // Für Programme, die Transparenz schwarz zeigen oder in Dokumenten grau hinterlegen.
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
           canvas.toBlob((blob) => {
             if (blob === null) {
               fail(new Error('Der Browser hat aus der Zeichnung kein PNG erzeugt (toBlob).'));
               return;
             }
             downloadBlob(blob, `${fileBase}.png`);
-            setNote({ tone: 'ok', text: `${fileBase}.png gespeichert (${PNG_SIZE} px)` });
+            setNote({ tone: 'ok', text: `${fileBase}.png gespeichert (${size} px${white ? ', weißer Grund' : ''})` });
           }, 'image/png');
         } catch (error) {
           fail(error);
@@ -1328,7 +1458,11 @@ function PreviewPanel({ outcome, sign, fileBase }: PreviewPanelProps) {
       <div className="ez-builder__panel-head">
         <span className="ez-builder__field-label">Vorschau</span>
         {drawn === null ? null : (
-          <span className={`ez-builder__fidelity ez-builder__fidelity--${drawn.fidelity}`} role="status">
+          <span
+            className={`ez-builder__fidelity ez-builder__fidelity--${drawn.fidelity}`}
+            role="status"
+            title={FIDELITY_HINTS[drawn.fidelity]}
+          >
             {FIDELITY_LABELS[drawn.fidelity]}
           </span>
         )}
@@ -1393,7 +1527,32 @@ function PreviewPanel({ outcome, sign, fileBase }: PreviewPanelProps) {
         >
           <strong>PNG</strong>
         </button>
+        <CopyButton
+          label="SVG kopieren"
+          disabled={drawing === null}
+          text={() => (drawing === null ? '' : renderSvg(drawing, { idPrefix: 'ez-copy' }))}
+        />
         <CopyButton label="Link kopieren" text={() => `${window.location.origin}${CLEAN_PATH}?${SPEC_PARAM}=${encodeSign(sign)}`} />
+      </div>
+      <div className="ez-builder__png-options" role="group" aria-label="PNG">
+        <label className="ez-builder__png-size" htmlFor={`${pngId}-size`}>
+          <span className="ez-builder__field-label">PNG-Größe</span>
+          <select
+            id={`${pngId}-size`}
+            value={pngSize}
+            onChange={(event) => setPngSize((PNG_SIZES.find((size) => String(size) === event.target.value) ?? PNG_SIZES[0]) as PngSize)}
+          >
+            {PNG_SIZES.map((size) => (
+              <option key={size} value={size}>
+                {size} px
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="ez-builder__png-white">
+          <input type="checkbox" checked={pngWhite} onChange={(event) => setPngWhite(event.target.checked)} />
+          <span>Weißer Grund</span>
+        </label>
       </div>
       {note === null ? null : (
         <p
@@ -1598,7 +1757,7 @@ function Recap({ steps, onStep }: { steps: readonly BuilderStep[]; onStep: (inde
   );
 }
 
-function BuilderForm({ symbols }: BuilderData) {
+function BuilderForm({ symbols, templates }: BuilderData) {
   const [sign, setSignState] = useState<Sign>(DEFAULT_SIGN);
   const [loadedId, setLoadedId] = useState('');
   const [urlError, setUrlError] = useState<string | null>(null);
@@ -1796,6 +1955,7 @@ function BuilderForm({ symbols }: BuilderData) {
         <div className="ez-builder__form" data-pending={hydrated && deferred === sign ? undefined : ''}>
           <SearchSection
             symbols={symbols}
+            templates={templates}
             query={query}
             onQuery={setQuery}
             onLoad={loadFromCatalog}
@@ -1893,7 +2053,7 @@ function BuilderGate() {
     );
   }
 
-  return <BuilderForm symbols={state.data.symbols} />;
+  return <BuilderForm symbols={state.data.symbols} templates={state.data.templates} />;
 }
 
 export default function Builder() {
@@ -1911,6 +2071,62 @@ function BuilderStyle() {
 }
 
 const BUILDER_CSS = `
+/* --- Vorlagen (ESZ-171) --- */
+.ez-builder__templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: var(--ez-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ez-builder__templates > li {
+  margin: 0;
+}
+.ez-builder__template {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--ez-space-1);
+  padding: var(--ez-space-2) var(--ez-space-1);
+  border: 1px solid var(--ez-line);
+  border-radius: var(--ez-radius);
+  background: transparent;
+  color: var(--sl-color-white);
+  font: inherit;
+  font-size: var(--sl-text-xs);
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+.ez-builder__template:hover,
+.ez-builder__template:focus-visible {
+  border-color: var(--sl-color-accent);
+}
+.ez-builder__template-label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.ez-builder__browser > summary {
+  cursor: pointer;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-white);
+}
+.ez-builder__browser > summary .ez-id {
+  margin-inline-start: 0.4em;
+}
+.ez-builder__browser-body {
+  display: grid;
+  gap: var(--ez-space-3);
+  margin-block-start: var(--ez-space-3);
+}
+.ez-builder__browser .ez-builder__chip-option .ez-id {
+  color: var(--sl-color-gray-3);
+}
 /* --- Geführter Ablauf (ESZ-170) --- */
 .ez-steps {
   display: grid;
@@ -2056,6 +2272,26 @@ const BUILDER_CSS = `
 }
 .ez-builder__code[open] > summary {
   margin-block-end: var(--ez-space-3);
+}
+.ez-builder__png-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ez-space-3) var(--ez-space-4);
+}
+.ez-builder__png-size {
+  display: grid;
+  gap: var(--ez-space-1);
+}
+.ez-builder__png-white input {
+  accent-color: var(--sl-color-accent);
+}
+.ez-builder__png-white {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ez-space-2);
+  font-size: var(--sl-text-sm);
+  cursor: pointer;
 }
 .ez-recap {
   margin: 0;
@@ -2756,7 +2992,8 @@ const BUILDER_CSS = `
   .ez-builder__family,
   .ez-builder__chip-option,
   .ez-builder__task,
-  .ez-builder__match {
+  .ez-builder__match,
+  .ez-builder__template {
     transition: none;
   }
 }

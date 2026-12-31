@@ -11,6 +11,7 @@ import { assertSnapshot, type CatalogSnapshot } from './snapshot-schema.js';
  */
 
 export type {
+  BuilderTemplates,
   BuilderVocabulary,
   CatalogSnapshot,
   CoverageAxis,
@@ -20,6 +21,8 @@ export type {
   SourceSummary,
   SymbolKind,
   SymbolSummary,
+  TemplateGroup,
+  TemplateSummary,
   TypicalPattern,
 } from './snapshot-schema.js';
 export { assertSnapshot } from './snapshot-schema.js';

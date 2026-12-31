@@ -71,6 +71,14 @@ suite('resolve', () => {
     expect(drawSymbol(medical).derivations ?? []).toEqual([]);
   });
 
+  it('stellt mehrere abgeleitete Fachaufgaben in die Box statt übereinander (ESZ-178)', () => {
+    const spec = resolve({ kind: 'vehicle-land', tasks: ['radioactive-materials', 'cbrn-detection'] });
+    expect(spec).toMatchObject({ capabilities: ['radioactive-materials', 'cbrn-detection'] });
+    expect(spec).not.toHaveProperty('bodyMarks');
+    // Eine einzelne bleibt bei ihrer randbündigen Fassung.
+    expect(resolve({ kind: 'vehicle-land', tasks: ['cbrn-detection'] })).toMatchObject({ bodyMarks: ['cbrn-detection'] });
+  });
+
   it('legt exact zuletzt darüber, Beschriftung Zone für Zone', () => {
     const spec = resolve({
       kind: 'formation',

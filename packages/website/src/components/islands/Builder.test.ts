@@ -194,7 +194,7 @@ function chip(container: HTMLElement, field: string, label: string): HTMLElement
   ) as HTMLElement | undefined;
 }
 
-/** Die Werte der eingeklappten Liste „N weitere passen hier nicht“ unter einer Gruppe. */
+/** Die Werte der eingeklappten Liste „N weitere gehen mit deiner Auswahl nicht“ unter einer Gruppe. */
 function blockedOf(container: HTMLElement, field: string): string[] {
   return [...chipsField(container, field).querySelectorAll('.ez-builder__blocked li strong')].map(
     (entry) => entry.textContent ?? '',
@@ -216,7 +216,7 @@ function optionValues(container: HTMLElement, selector: string): string[] {
   return [...(select?.querySelectorAll('option') ?? [])].map((option) => option.getAttribute('value') ?? '').filter((value) => value !== '');
 }
 
-/** Die eingeklappte Liste „passen hier nicht“ unter einer Auswahlliste. */
+/** Die eingeklappte Liste „gehen mit deiner Auswahl nicht“ unter einer Auswahlliste. */
 function blockedNear(container: HTMLElement, selector: string): string[] {
   const field = container.querySelector(selector)?.closest('.ez-builder__field');
   return [...(field?.querySelectorAll('.ez-builder__blocked li strong') ?? [])].map((entry) => entry.textContent ?? '');
@@ -268,7 +268,7 @@ describe('Der Baukasten auf der Beschreibung (ESZ-150)', () => {
     const container = await mountBuilder();
     expect(familyButton(container, 'Einheit').getAttribute('aria-pressed')).toBe('true');
     expectDrawn(container);
-    expect(fidelity(container)).toBe('Vermessen');
+    expect(fidelity(container)).toBe('Wie im Original');
     expect(expertSign(container)).toEqual({ kind: 'formation' });
     const titles = sectionTitles(container);
     expect(titles).toEqual(expect.arrayContaining(['Was ist es?', 'Organisation', 'Fachaufgaben', 'Größe und Ebene', 'Funktion', 'Zustand', 'Text']));
@@ -306,7 +306,7 @@ describe('Der Baukasten auf der Beschreibung (ESZ-150)', () => {
     await applyExpert(container, '{"kind":"person","states":["person-injured","person-dead"]}');
     await settle();
     expectDrawn(container);
-    expect(fidelity(container)).toBe('Vereinfacht');
+    expect(fidelity(container)).toBe('Nicht alles im Bild');
     const omitted = container.querySelector('.ez-builder__omitted');
     expect(omitted?.querySelector('.ez-note__title')?.textContent).toBe('Nicht im Bild');
     expect(omitted?.textContent).toMatch(/Person tot/);
@@ -427,7 +427,7 @@ describe('Der Baukasten auf der Beschreibung (ESZ-150)', () => {
     });
     expect(chip(container, field, 'Nach rechts gerückt, Leiter höher')?.getAttribute('aria-pressed')).toBe('true');
     expect(summary()).toBe('Bauplan (Experte) · 1 Fassung gewählt');
-    expect(fidelity(container)).toBe('Vermessen');
+    expect(fidelity(container)).toBe('Wie im Original');
 
     chip(container, field, 'Grundfassung')?.click();
     await settle();
@@ -439,7 +439,7 @@ describe('Der Baukasten auf der Beschreibung (ESZ-150)', () => {
     remove?.click();
     await settle();
     expect(expertSign(container)).toEqual({ kind: 'vehicle-land', organization: 'feuerwehr', text: { topLeft: 'DLAK 23/12' } });
-    expect(fidelity(container)).toBe('Vermessen');
+    expect(fidelity(container)).toBe('Wie im Original');
     expect(container.textContent).not.toContain('Fassung der Fachaufgaben');
   });
 
@@ -616,5 +616,84 @@ describe('Geführter Ablauf (ESZ-170)', () => {
     document.body.innerHTML = '';
     const again = await mountBuilder();
     expect(visibleSteps(again)).toHaveLength(7);
+  });
+});
+
+describe('Ausgabe (ESZ-173)', () => {
+  it('bietet PNG in drei Größen, weißen Grund und kopiert das SVG', async () => {
+    const container = await mountBuilder();
+    const panel = container.querySelector('[aria-label="Vorschau und Mitnahme"]') as HTMLElement;
+    const size = panel.querySelector('.ez-builder__png-size select') as unknown as HTMLSelectElement;
+    expect([...size.querySelectorAll('option')].map((option) => option.textContent)).toEqual(['512 px', '1024 px', '2048 px']);
+    expect(size.value).toBe('512');
+    expect(panel.querySelector('.ez-builder__png-white input[type="checkbox"]')).not.toBeNull();
+
+    let copied = '';
+    const clipboard = { writeText: (value: string) => ((copied = value), Promise.resolve()) };
+    Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
+    actionButton(panel, 'SVG kopieren').click();
+    await settle(2);
+    expect(copied).toMatch(/^<svg[\s>]/);
+    expect(panel.textContent).toContain('kopiert');
+  });
+});
+
+describe('Vorlagen (ESZ-171)', () => {
+  function tileLabels(root: Element): string[] {
+    return [...root.querySelectorAll('.ez-builder__template-label')].map((label) => label.textContent ?? '');
+  }
+
+  function tile(root: Element, label: string): HTMLElement {
+    const found = [...root.querySelectorAll('.ez-builder__template')].find(
+      (candidate) => candidate.querySelector('.ez-builder__template-label')?.textContent === label,
+    );
+    expect(found, `Keine Kachel „${label}“.`).toBeDefined();
+    return found as unknown as HTMLElement;
+  }
+
+  function loadedTitle(container: HTMLElement): string {
+    return container.querySelector('.ez-note__title')?.textContent ?? '';
+  }
+
+  it('zeigt die Schnellwahl und lädt eine Vorlage mit einem Klick', async () => {
+    const container = await mountBuilder();
+    const quick = container.querySelector('.ez-builder__templates[aria-label="Häufig gebraucht"]');
+    expect(quick).not.toBeNull();
+    expect(tileLabels(quick!)).toEqual(['Löschgruppe', 'LF 20', 'Bergungsgruppe', 'RTW', 'NEF', 'Sanitätsgruppe', 'BtGr', 'ELW 1']);
+    const rtw = tile(quick!, 'RTW');
+    expect(rtw.getAttribute('title')).toBe('Rettungswagen');
+    rtw.click();
+    await settle();
+    expect(loadedTitle(container)).toContain('recipe.F.2.3');
+    expect(container.querySelector('.ez-steps__step[aria-current="step"] .ez-steps__label')?.textContent).toBe('Fertig');
+  });
+
+  it('blättert alle Vorlagen nach Fachrichtung durch', async () => {
+    const container = await mountBuilder();
+    const browser = container.querySelector('.ez-builder__browser') as unknown as HTMLDetailsElement;
+    expect(browser.querySelector('.ez-builder__template')).toBeNull();
+    browser.open = true;
+    browser.dispatchEvent(new DocumentEvent('toggle'));
+    await settle();
+    const chips = [...browser.querySelectorAll('.ez-builder__chip-option')];
+    expect(chips[0]?.getAttribute('aria-pressed')).toBe('true');
+    expect(chips.map((chip) => chip.querySelector('span')?.textContent)).toEqual([
+      'Feuerwehr',
+      'THW',
+      'Rettungsdienst',
+      'Sanitätsdienst',
+      'Betreuungsdienst',
+      'Führung und IuK',
+      'Verpflegung, Logistik und Technik',
+      'Weitere Fachdienste',
+    ]);
+    expect(tileLabels(browser)).toContain('LF 20');
+    (chips[2] as HTMLElement).click();
+    await settle();
+    expect(tileLabels(browser)).toContain('RTW');
+    expect(tileLabels(browser)).not.toContain('LF 20');
+    tile(browser, 'ELRD').click();
+    await settle();
+    expect(loadedTitle(container)).toContain('Einsatzleiter Rettungsdienst');
   });
 });

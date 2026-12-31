@@ -1,3 +1,46 @@
+## [8.3.1](https://github.com/rubenvitt/einsatzzeichen/compare/v8.3.0...v8.3.1) (2026-12-31)
+
+### Rendering & Katalog (`@einsatzzeichen/core`)
+
+- **Fahrwerk mit Bedeutung benannt:** `VEHICLE_CATEGORY_LABELS` nennt jetzt zuerst die Bedeutung: *straßenfähig*, *geländefähig* und *geländegängig* (Kfz-Kategorie 1 bis 3). Die Bezeichnungen sind an DV 102 E.2.1 bis E.2.4 belegt. In den Referenzsnapshots ändert sich dadurch nur die Beschreibung der Fahrzeugkategorie.
+- **Mehrere Fähigkeiten liegen nie mehr übereinander:** Eine Fähigkeit mit vermessener Körperfassung wird nur noch dann so gezeichnet, wenn sie allein steht. Bei zwei oder mehr Fähigkeiten stehen alle eingepasst nebeneinander. Vorher lag zum Beispiel das Strahlenzeichen über „Messen, Spüren, Detektieren“ im Fahrzeug.
+- **Mehrere abgeleitete Fachaufgaben stehen nebeneinander:** `resolve()` legte zwei Fachaufgaben ohne vermessene Kombination randbündig übereinander. Ab zwei Fachaufgaben wird jetzt die abgeleitete Box verwendet, in der die Fachaufgaben nebeneinander stehen.
+
+### Website
+
+- **Verständlichere Wörter im Baukasten:**
+  - Der Stand der Vorschau heißt jetzt „Wie im Original“, „Nach den Regeln gebaut“ oder „Nicht alles im Bild“, jeweils mit einem erklärenden Satz.
+  - „Bauform“ wird mit „Grundform“ beschrieben statt mit „erste/zweite Zeichnung“.
+  - Nicht kombinierbare Optionen erscheinen als „N weitere gehen mit deiner Auswahl nicht“.
+  - Ein neuer Einleitungssatz erklärt den Baukasten.
+
+## [8.3.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.2.0...v8.3.0) (2026-12-31)
+
+### Website
+
+- **Baukasten:** Die Vorlagen im Baukasten lassen sich jetzt nach Fachrichtung filtern. Außerdem gibt es eine Schnellwahl, über die sich häufig genutzte Vorlagen schneller auswählen lassen.
+
+## [8.2.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.1.0...v8.2.0) (2026-12-31)
+
+### Website
+
+- **Baukasten-Vorschau:** Das PNG lässt sich jetzt in drei Größen exportieren: 512, 1024 oder 2048 px.
+- **Weißer Hintergrund:** Das PNG kann wahlweise auf weißem Grund statt mit transparentem Hintergrund ausgegeben werden.
+- **SVG kopieren:** Das SVG lässt sich direkt in die Zwischenablage kopieren.
+- **Anleitung:** Die Anleitung zum Baukasten beschreibt die neuen Optionen.
+
+## [8.1.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.0.1...v8.1.0) (2026-12-31)
+
+### Website
+
+- **Baukasten mit Schritt-für-Schritt-Führung:** Der Baukasten leitet jetzt durch die Erstellung eines Zeichens. Die Abschnitte stehen als Schritte in einer Leiste: Art, Organisation, Aufgabe, Größe und Form, Zustand, Beschriftung und Fertig.
+  - Mit „Weiter“ und „Zurück“ navigieren Sie durch die Schritte. In der Leiste können Sie die Auswahl je Schritt direkt sehen und einen Schritt gezielt ansteuern.
+  - Schritte ohne passenden Abschnitt entfallen. Bei freistehenden Zeichen sind es drei Schritte.
+  - Der Schritt „Fertig“ fasst das Zeichen in Worten zusammen. Wenn Sie eine Vorlage laden, landen Sie direkt dort.
+  - Der Code ist standardmäßig eingeklappt.
+  - Wer den bisherigen Aufbau bevorzugt, wählt „Alles auf einer Seite“. Diese Ansicht bleibt im Browser weiterhin gespeichert.
+- **Datenschutzfreundliche Reichweitenmessung:** Die Website zählt Seitenaufrufe und Verweildauer mit Liwan, das selbst betrieben wird. Es arbeitet ohne Cookies, ohne Speicherung von IP-Adressen und ohne Wiedererkennung von Besucherinnen und Besuchern. Die Texte zur Zählung wurden dort angepasst, wo sie vorkommen.
+
 ## [8.0.1](https://github.com/rubenvitt/einsatzzeichen/compare/v8.0.0...v8.0.1) (2026-12-29)
 
 ### CLI
