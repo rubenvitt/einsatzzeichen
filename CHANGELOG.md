@@ -1,3 +1,9 @@
+## [8.3.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.2.0...v8.3.0) (2026-12-31)
+
+### Website
+
+- **Baukasten:** Die Vorlagen im Baukasten lassen sich jetzt nach Fachrichtung filtern. Außerdem gibt es eine Schnellwahl, über die sich häufig genutzte Vorlagen schneller auswählen lassen.
+
 ## [8.2.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.1.0...v8.2.0) (2026-12-31)
 
 ### Website
