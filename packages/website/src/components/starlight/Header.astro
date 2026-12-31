@@ -48,4 +48,17 @@ import { activeNav } from '../../lib/navigation';
       gap: var(--ez-space-6);
     }
   }
+
+  /* Mit vier Wegen (ESZ-176) wird es zwischen 50 und 64 rem eng: Die Lupe behält ihren Platz. */
+  @media (min-width: 50rem) and (max-width: 63.99rem) {
+    .ez-docs-header {
+      grid-template-columns: max-content minmax(2.5rem, 1fr) auto;
+      gap: var(--ez-space-4);
+    }
+
+    .ez-docs-header__right,
+    .ez-docs-header__right :global(.ez-site-nav) {
+      gap: var(--ez-space-4);
+    }
+  }
 </style>
