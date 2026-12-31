@@ -1,3 +1,12 @@
+## [8.11.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.10.1...v8.11.0) (2026-12-31)
+
+### Website
+
+- **Neue Seite „API“:** Unter `/api/` wird die API jetzt als Angebot vorgestellt. Die Seite zeigt drei Wege zur Nutzung: den Katalog, `render.svg` und MCP. Dazu gibt es ein echtes Beispiel, Hinweise zu Kosten und Daten sowie einen Weg zur Kontoseite.
+- **Neuer Abschnitt auf der Startseite:** Die API wird auch auf der Startseite vorgestellt.
+- **Navigation:** Die Kopfzeile enthält einen vierten Punkt „API“. Die Kontoseite gehört jetzt zu diesem Punkt.
+- **Doku-Kopf:** Bei Fensterbreiten zwischen 50 und 64 rem behält die Suchlupe im Kopf der Dokumentation ihren Platz.
+
 ## [8.10.1](https://github.com/rubenvitt/einsatzzeichen/compare/v8.10.0...v8.10.1) (2026-12-31)
 
 ### MCP-Schnittstelle
