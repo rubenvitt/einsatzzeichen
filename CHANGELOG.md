@@ -1,3 +1,12 @@
+## [8.9.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.8.0...v8.9.0) (2026-12-31)
+
+### API
+
+- **Nutzungszahlen für Grafana:** Die API erfasst Aufrufe jetzt als reine Summen, damit die Nutzung in Grafana ausgewertet werden kann.
+  - Jeder Aufruf schreibt einen Datenpunkt in Workers Analytics Engine, und zwar mit Art, Ergebnis, Status, Theme und Schriftart.
+  - Täglich werden zusätzlich die Account-Zahlen des Vortags erfasst.
+- **Datenschutz:** Es werden keine Account-, Token-, IP- oder Website-Angaben gespeichert und auch keine Zeichenbeschreibungen.
+
 ## [8.8.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.7.0...v8.8.0) (2026-12-31)
 
 ### Website
