@@ -1,3 +1,20 @@
+## [8.6.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.5.0...v8.6.0) (2026-12-31)
+
+### Core
+
+- **Stärke als Zahlenreihe unter der Formation:** Beschreibung und Bauplan haben ein neues Feld `personnel`. Es nimmt vier Stellen und die Gesamtstärke nach BABZ 5.3 auf und zeichnet sie als Zahlenreihe unter dem Körper, zum Beispiel `1/1/6/40/48`. Die Gesamtstärke wird unterstrichen. Wahlweise lässt sich nur die Gesamtstärke angeben.
+- **Gesamtstärke mit doppeltem Schrägstrich:** Die Gesamtstärke wird standardmäßig mit `//` abgetrennt, zum Beispiel `0/0/1/8//9`. Mit `personnel.singleSeparator` stellst du auf den einfachen Schrägstrich um. Die Vorlage zeigt beide Schreibweisen.
+- **Neue Prüfregeln für die Stärkeangabe:**
+  - `personnel-requires-formation`: Die Stärkeangabe setzt eine Formation voraus.
+  - `personnel-foot-conflict`: Der Fuß trägt nur eine Zeile, daher lässt sich die Stärkeangabe nicht mit einem Fußtext kombinieren.
+- **Prüfung bei der Komposition:** Ist eine Zahlenreihe zu lang, meldet die Komposition `personnel-too-wide`.
+
+### Baukasten
+
+- Im Schritt „Beschriftung“ gibt es den neuen Abschnitt „Stärke“.
+- Die Gesamtstärke wird aus den vier Stellen errechnet und lässt sich überschreiben. Weicht der Wert von der Summe ab, erscheint ein Hinweis.
+- Ein Schalter wechselt zwischen doppeltem und einfachem Schrägstrich vor der Gesamtstärke.
+
 ## [8.5.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.4.0...v8.5.0) (2026-12-31)
 
 ### Website
