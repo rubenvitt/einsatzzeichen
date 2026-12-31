@@ -154,6 +154,29 @@ export interface BuilderVocabulary {
   [field: string]: { id: string; label: string }[];
 }
 
+/** Eine Vorlage im Baukasten (ESZ-171): ein benanntes Zeichen aus `SIGN_CATALOG` an seinem Zeichen. */
+export interface TemplateSummary {
+  /** ID des Zeichens in `symbols`, das der Baukasten lädt. */
+  symbolId: string;
+  /** Der Name aus dem Katalog, etwa „Rettungswagen“. */
+  name: string;
+  /** Die kurze Aufschrift der Kachel: Kürzel, sonst der Name, etwa „RTW“. */
+  label: string;
+}
+
+/** Die Vorlagen einer Fachrichtung, in der Reihenfolge des Katalogs. */
+export interface TemplateGroup {
+  id: string;
+  title: string;
+  templates: TemplateSummary[];
+}
+
+/** Vorlagen nach Fachrichtung und die kleine Schnellwahl darüber. */
+export interface BuilderTemplates {
+  groups: TemplateGroup[];
+  quick: TemplateSummary[];
+}
+
 export interface CatalogSnapshot {
   generatedAt: string;
   baseline: string;
@@ -162,6 +185,7 @@ export interface CatalogSnapshot {
   sources: SourceSummary[];
   coverage: CoverageSummary;
   builder: BuilderVocabulary;
+  templates: BuilderTemplates;
   ruleIds: string[];
 }
 

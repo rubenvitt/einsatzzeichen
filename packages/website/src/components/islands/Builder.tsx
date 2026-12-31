@@ -85,7 +85,7 @@ import {
   type StepId,
 } from '../../lib/builder-steps.js';
 import { useSnapshot, type SnapshotSelect } from '../../lib/snapshot-island.js';
-import type { SymbolSummary } from '../../lib/snapshot.js';
+import type { BuilderTemplates, SymbolSummary, TemplateSummary } from '../../lib/snapshot.js';
 import StatusPair from '../StatusPair.js';
 
 /**
@@ -109,6 +109,9 @@ import StatusPair from '../StatusPair.js';
  *    Organisation, Aufgabe, Größe und Form, Zustand, Beschriftung, Fertig); gezeigt wird einer,
  *    gerendert werden alle, damit Suchfelder ihren Stand behalten. „Alles auf einer Seite“ zeigt
  *    sie untereinander wie bisher und gilt im Browser weiter.
+ * 7. **Vorlagen** (ESZ-171). Über der Schrittleiste eine Schnellwahl häufiger Zeichen und alle
+ *    Vorlagen des Katalogs nach Fachrichtung. Welche das sind, steht zur Bauzeit im Snapshot
+ *    (`lib/builder-templates.ts`); eine Vorlage lädt ihr Zeichen wie ein Treffer der Suche.
  *
  * Gespeichert wird im Link die Absicht (`{"v":2,"sign":…}`); alte Links mit Bauplan
  * (`{"v":1,…}` und rohe Specs) liest `decodeSign` weiter.
@@ -120,10 +123,14 @@ import StatusPair from '../StatusPair.js';
 /** Was der Baukasten aus dem Snapshot braucht. */
 interface BuilderData {
   symbols: SymbolSummary[];
+  templates: BuilderTemplates;
 }
 
 /** Auf Modulebene: eine je Render neue Auswahl löste in `useSnapshot` einen neuen Abruf aus. */
-const selectBuilderData: SnapshotSelect<BuilderData> = (snapshot) => ({ symbols: snapshot.symbols });
+const selectBuilderData: SnapshotSelect<BuilderData> = (snapshot) => ({
+  symbols: snapshot.symbols,
+  templates: snapshot.templates,
+});
 
 const SPEC_PARAM = 'spec';
 /** Entprellung des URL-Schreibens; Safari wirft bei zu vielen `replaceState` in kurzer Zeit. */
@@ -414,6 +421,7 @@ function MiniDrawing({ drawing, size, prefix }: { drawing: Drawing | null; size:
 
 interface SearchProps {
   symbols: SymbolSummary[];
+  templates: BuilderTemplates;
   query: string;
   onQuery: (query: string) => void;
   onLoad: (id: string) => void;
@@ -421,8 +429,9 @@ interface SearchProps {
   onReset: () => void;
 }
 
-function SearchSection({ symbols, query, onQuery, onLoad, onRandom, onReset }: SearchProps) {
+function SearchSection({ symbols, templates, query, onQuery, onLoad, onRandom, onReset }: SearchProps) {
   const matches = useMemo(() => searchCatalog(symbols, query, CATALOG_MATCH_LIMIT), [symbols, query]);
+  const byId = useMemo(() => new Map(symbols.map((symbol) => [symbol.id, symbol])), [symbols]);
   return (
     <section className="ez-builder__group ez-builder__search" aria-labelledby="ez-builder-search-label">
       <label className="ez-builder__search-label" id="ez-builder-search-label" htmlFor="ez-builder-search">
@@ -436,14 +445,24 @@ function SearchSection({ symbols, query, onQuery, onLoad, onRandom, onReset }: S
         onChange={(event) => onQuery(event.target.value)}
       />
       {query.trim() === '' ? (
-        <div className="ez-builder__group-actions">
-          <button type="button" className="ez-action" onClick={onRandom}>
-            <strong>Beispiel laden</strong>
-          </button>
-          <button type="button" className="ez-action" onClick={onReset}>
-            <strong>Neu beginnen</strong>
-          </button>
-        </div>
+        <>
+          <TemplateRow
+            label="Häufig gebraucht"
+            templates={templates.quick}
+            byId={byId}
+            prefix="ez-quick"
+            onLoad={onLoad}
+          />
+          <TemplateBrowser templates={templates} byId={byId} onLoad={onLoad} />
+          <div className="ez-builder__group-actions">
+            <button type="button" className="ez-action" onClick={onRandom}>
+              <strong>Beispiel laden</strong>
+            </button>
+            <button type="button" className="ez-action" onClick={onReset}>
+              <strong>Neu beginnen</strong>
+            </button>
+          </div>
+        </>
       ) : (
         <>
           <ul className="ez-builder__matches">
@@ -463,6 +482,98 @@ function SearchSection({ symbols, query, onQuery, onLoad, onRandom, onReset }: S
         </>
       )}
     </section>
+  );
+}
+
+/* --- Vorlagen (ESZ-171) ----------------------------------------------------------------- */
+
+interface TemplateRowProps {
+  label: string;
+  templates: TemplateSummary[];
+  byId: ReadonlyMap<string, SymbolSummary>;
+  prefix: string;
+  onLoad: (id: string) => void;
+}
+
+/** Eine Reihe Kacheln: Zeichen, darunter die kurze Aufschrift; der volle Name steht im Tooltip. */
+function TemplateRow({ label, templates, byId, prefix, onLoad }: TemplateRowProps) {
+  return (
+    <ul className="ez-builder__templates" aria-label={label}>
+      {templates.map((template) => {
+        const symbol = byId.get(template.symbolId);
+        return (
+          <li key={template.symbolId}>
+            <button
+              type="button"
+              className="ez-builder__template"
+              title={template.name === template.label ? undefined : template.name}
+              onClick={() => onLoad(template.symbolId)}
+            >
+              <MiniDrawing
+                drawing={symbol?.drawing ?? null}
+                size={44}
+                prefix={`${prefix}-${symbol?.slug ?? template.symbolId}`}
+              />
+              <span className="ez-builder__template-label">{template.label}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * Alle Vorlagen nach Fachrichtung, eingeklappt. Die Kacheln entstehen erst beim Aufklappen: eine
+ * Fachrichtung hat bis zu hundert Zeichen, und wer sucht, braucht keins davon.
+ */
+function TemplateBrowser({
+  templates,
+  byId,
+  onLoad,
+}: {
+  templates: BuilderTemplates;
+  byId: ReadonlyMap<string, SymbolSummary>;
+  onLoad: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [groupId, setGroupId] = useState(templates.groups[0]?.id ?? '');
+  const group = templates.groups.find((candidate) => candidate.id === groupId) ?? templates.groups[0];
+  const total = templates.groups.reduce((sum, candidate) => sum + candidate.templates.length, 0);
+  return (
+    <details className="ez-builder__browser" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>
+        Alle Vorlagen nach Fachrichtung <span className="ez-id">{total}</span>
+      </summary>
+      {open && group !== undefined ? (
+        <div className="ez-builder__browser-body">
+          <div className="ez-builder__chip-row" role="group" aria-label="Fachrichtung">
+            {templates.groups.map((candidate) => {
+              const on = candidate.id === group.id;
+              return (
+                <button
+                  key={candidate.id}
+                  type="button"
+                  className={on ? 'ez-builder__chip-option ez-builder__chip-option--on' : 'ez-builder__chip-option'}
+                  aria-pressed={on}
+                  onClick={() => setGroupId(candidate.id)}
+                >
+                  <span>{candidate.title}</span>
+                  <span className="ez-id">{candidate.templates.length}</span>
+                </button>
+              );
+            })}
+          </div>
+          <TemplateRow
+            label={group.title}
+            templates={group.templates}
+            byId={byId}
+            prefix={`ez-tpl-${group.id}`}
+            onLoad={onLoad}
+          />
+        </div>
+      ) : null}
+    </details>
   );
 }
 
@@ -1637,7 +1748,7 @@ function Recap({ steps, onStep }: { steps: readonly BuilderStep[]; onStep: (inde
   );
 }
 
-function BuilderForm({ symbols }: BuilderData) {
+function BuilderForm({ symbols, templates }: BuilderData) {
   const [sign, setSignState] = useState<Sign>(DEFAULT_SIGN);
   const [loadedId, setLoadedId] = useState('');
   const [urlError, setUrlError] = useState<string | null>(null);
@@ -1835,6 +1946,7 @@ function BuilderForm({ symbols }: BuilderData) {
         <div className="ez-builder__form" data-pending={hydrated && deferred === sign ? undefined : ''}>
           <SearchSection
             symbols={symbols}
+            templates={templates}
             query={query}
             onQuery={setQuery}
             onLoad={loadFromCatalog}
@@ -1932,7 +2044,7 @@ function BuilderGate() {
     );
   }
 
-  return <BuilderForm symbols={state.data.symbols} />;
+  return <BuilderForm symbols={state.data.symbols} templates={state.data.templates} />;
 }
 
 export default function Builder() {
@@ -1950,6 +2062,62 @@ function BuilderStyle() {
 }
 
 const BUILDER_CSS = `
+/* --- Vorlagen (ESZ-171) --- */
+.ez-builder__templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: var(--ez-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ez-builder__templates > li {
+  margin: 0;
+}
+.ez-builder__template {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--ez-space-1);
+  padding: var(--ez-space-2) var(--ez-space-1);
+  border: 1px solid var(--ez-line);
+  border-radius: var(--ez-radius);
+  background: transparent;
+  color: var(--sl-color-white);
+  font: inherit;
+  font-size: var(--sl-text-xs);
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+.ez-builder__template:hover,
+.ez-builder__template:focus-visible {
+  border-color: var(--sl-color-accent);
+}
+.ez-builder__template-label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.ez-builder__browser > summary {
+  cursor: pointer;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-white);
+}
+.ez-builder__browser > summary .ez-id {
+  margin-inline-start: 0.4em;
+}
+.ez-builder__browser-body {
+  display: grid;
+  gap: var(--ez-space-3);
+  margin-block-start: var(--ez-space-3);
+}
+.ez-builder__browser .ez-builder__chip-option .ez-id {
+  color: var(--sl-color-gray-3);
+}
 /* --- Geführter Ablauf (ESZ-170) --- */
 .ez-steps {
   display: grid;
@@ -2815,7 +2983,8 @@ const BUILDER_CSS = `
   .ez-builder__family,
   .ez-builder__chip-option,
   .ez-builder__task,
-  .ez-builder__match {
+  .ez-builder__match,
+  .ez-builder__template {
     transition: none;
   }
 }

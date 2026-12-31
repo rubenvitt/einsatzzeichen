@@ -20,6 +20,7 @@ import {
   symbolForRecipe,
   symbolForTypical,
 } from './snapshot-symbols.js';
+import { builderTemplates } from './builder-templates.js';
 import { builderVocabulary } from './snapshot-vocabulary.js';
 import type { CatalogSnapshot, MatrixRow, SymbolSummary } from './snapshot.js';
 
@@ -128,6 +129,7 @@ export function buildSnapshot(now: Date = new Date()): CatalogSnapshot {
       matrix,
     },
     builder: builderVocabulary(),
+    templates: builderTemplates(symbols),
     ruleIds: [...VALIDATION_RULE_IDS],
   };
 }

@@ -637,3 +637,63 @@ describe('Ausgabe (ESZ-173)', () => {
     expect(panel.textContent).toContain('kopiert');
   });
 });
+
+describe('Vorlagen (ESZ-171)', () => {
+  function tileLabels(root: Element): string[] {
+    return [...root.querySelectorAll('.ez-builder__template-label')].map((label) => label.textContent ?? '');
+  }
+
+  function tile(root: Element, label: string): HTMLElement {
+    const found = [...root.querySelectorAll('.ez-builder__template')].find(
+      (candidate) => candidate.querySelector('.ez-builder__template-label')?.textContent === label,
+    );
+    expect(found, `Keine Kachel „${label}“.`).toBeDefined();
+    return found as unknown as HTMLElement;
+  }
+
+  function loadedTitle(container: HTMLElement): string {
+    return container.querySelector('.ez-note__title')?.textContent ?? '';
+  }
+
+  it('zeigt die Schnellwahl und lädt eine Vorlage mit einem Klick', async () => {
+    const container = await mountBuilder();
+    const quick = container.querySelector('.ez-builder__templates[aria-label="Häufig gebraucht"]');
+    expect(quick).not.toBeNull();
+    expect(tileLabels(quick!)).toEqual(['Löschgruppe', 'LF 20', 'Bergungsgruppe', 'RTW', 'NEF', 'Sanitätsgruppe', 'BtGr', 'ELW 1']);
+    const rtw = tile(quick!, 'RTW');
+    expect(rtw.getAttribute('title')).toBe('Rettungswagen');
+    rtw.click();
+    await settle();
+    expect(loadedTitle(container)).toContain('recipe.F.2.3');
+    expect(container.querySelector('.ez-steps__step[aria-current="step"] .ez-steps__label')?.textContent).toBe('Fertig');
+  });
+
+  it('blättert alle Vorlagen nach Fachrichtung durch', async () => {
+    const container = await mountBuilder();
+    const browser = container.querySelector('.ez-builder__browser') as unknown as HTMLDetailsElement;
+    expect(browser.querySelector('.ez-builder__template')).toBeNull();
+    browser.open = true;
+    browser.dispatchEvent(new DocumentEvent('toggle'));
+    await settle();
+    const chips = [...browser.querySelectorAll('.ez-builder__chip-option')];
+    expect(chips[0]?.getAttribute('aria-pressed')).toBe('true');
+    expect(chips.map((chip) => chip.querySelector('span')?.textContent)).toEqual([
+      'Feuerwehr',
+      'THW',
+      'Rettungsdienst',
+      'Sanitätsdienst',
+      'Betreuungsdienst',
+      'Führung und IuK',
+      'Verpflegung, Logistik und Technik',
+      'Weitere Fachdienste',
+    ]);
+    expect(tileLabels(browser)).toContain('LF 20');
+    (chips[2] as HTMLElement).click();
+    await settle();
+    expect(tileLabels(browser)).toContain('RTW');
+    expect(tileLabels(browser)).not.toContain('LF 20');
+    tile(browser, 'ELRD').click();
+    await settle();
+    expect(loadedTitle(container)).toContain('Einsatzleiter Rettungsdienst');
+  });
+});
