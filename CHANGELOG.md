@@ -1,3 +1,15 @@
+## [8.1.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.0.1...v8.1.0) (2026-12-31)
+
+### Website
+
+- **Baukasten mit Schritt-für-Schritt-Führung:** Der Baukasten leitet jetzt durch die Erstellung eines Zeichens. Die Abschnitte stehen als Schritte in einer Leiste: Art, Organisation, Aufgabe, Größe und Form, Zustand, Beschriftung und Fertig.
+  - Mit „Weiter“ und „Zurück“ navigieren Sie durch die Schritte. In der Leiste können Sie die Auswahl je Schritt direkt sehen und einen Schritt gezielt ansteuern.
+  - Schritte ohne passenden Abschnitt entfallen. Bei freistehenden Zeichen sind es drei Schritte.
+  - Der Schritt „Fertig“ fasst das Zeichen in Worten zusammen. Wenn Sie eine Vorlage laden, landen Sie direkt dort.
+  - Der Code ist standardmäßig eingeklappt.
+  - Wer den bisherigen Aufbau bevorzugt, wählt „Alles auf einer Seite“. Diese Ansicht bleibt im Browser weiterhin gespeichert.
+- **Datenschutzfreundliche Reichweitenmessung:** Die Website zählt Seitenaufrufe und Verweildauer mit Liwan, das selbst betrieben wird. Es arbeitet ohne Cookies, ohne Speicherung von IP-Adressen und ohne Wiedererkennung von Besucherinnen und Besuchern. Die Texte zur Zählung wurden dort angepasst, wo sie vorkommen.
+
 ## [8.0.1](https://github.com/rubenvitt/einsatzzeichen/compare/v8.0.0...v8.0.1) (2026-12-29)
 
 ### CLI
