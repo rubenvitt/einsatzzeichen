@@ -1,0 +1,277 @@
+---
+/**
+ * Die API als Angebot (ESZ-176, Route `/api/`): für alle, die Zeichen in eigene Software holen.
+ * Ruben, 31.12.2026: „die api auch mit auf die website bringen als feature“. Drei Wege, ein
+ * echtes Beispiel, kostenlos und ohne E-Mail, und der Weg zur Kontoseite. Die Einzelheiten stehen
+ * in der Doku (`/docs/anleitungen/web-api/`); diese Seite verweist dorthin, statt sie zu wiederholen.
+ *
+ * Das Beispiel ist echt: Das Bild lädt die Datei, die der Katalog offen ausliefert, über dieselbe
+ * Adresse, die im Code daneben steht.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadSnapshot } from '../../lib/snapshot';
+
+const EXAMPLE_SLUG = 'c-1-3';
+const API_ORIGIN = 'https://einsatzzeichen-api.dev7320.workers.dev';
+const DAILY_LIMIT = '1.000';
+
+const snapshot = loadSnapshot();
+const example = snapshot.symbols.find((symbol) => symbol.slug === EXAMPLE_SLUG);
+if (example === undefined) {
+  throw new Error(`Beispielzeichen „${EXAMPLE_SLUG}“ fehlt im Katalog-Snapshot; src/pages/api/index.astro anpassen.`);
+}
+const site = (Astro.site?.origin ?? 'https://einsatzzeichen.rubeen.dev').replace(/\/+$/u, '');
+const exampleFile = `/zeichen/${example.slug}.svg`;
+const symbolCount = snapshot.symbols.length;
+---
+
+<BaseLayout
+  title="API: Zeichen in eigener Software – Einsatzzeichen"
+  description={`Taktische Zeichen per Adresse: ${symbolCount} Katalogzeichen als JSON, SVG und PNG, jedes eigene Zeichen als SVG und MCP für KI-Werkzeuge. Kostenlos, ohne E-Mail.`}
+  active="api"
+>
+  <div class="ez-shell ez-api-page">
+    <header class="ez-api-page__head">
+      <h1>Zeichen in deiner Software</h1>
+      <p>
+        Hol die Zeichen per Adresse in dein Programm, deine Tabelle oder deinen KI-Assistenten. Ohne
+        Paket, in jeder Sprache. Kostenlos, ohne Name und ohne E-Mail.
+      </p>
+      <div class="ez-api-page__actions">
+        <a class="ez-action ez-action--primary" href="/api/account/">
+          <strong>Kostenlosen Token anlegen</strong>
+          <span>mit einem Passkey, in einer Minute</span>
+        </a>
+        <a class="ez-action" href="/docs/anleitungen/web-api/">
+          <strong>Zur Anleitung</strong>
+          <span>alle Angaben und Antworten</span>
+        </a>
+      </div>
+    </header>
+
+    <section aria-labelledby="wege">
+      <h2 id="wege">Drei Wege</h2>
+      <div class="ez-grid ez-grid--3 ez-api-ways">
+        <div class="ez-card" id="katalog">
+          <span class="ez-card__title">Katalog als Dateien</span>
+          <span class="ez-card__text">
+            Alle {symbolCount} Zeichen als JSON, SVG und PNG. Ohne Token und ohne Grenze.
+          </span>
+          <code class="ez-api-code">GET /api/v1/catalog.json</code>
+        </div>
+        <div class="ez-card" id="bild">
+          <span class="ez-card__title">Jedes Zeichen als Bild</span>
+          <span class="ez-card__text">
+            Alles, was der Baukasten bauen kann, als SVG unter einer Adresse. Mit Token.
+          </span>
+          <code class="ez-api-code">GET /v1/render.svg?sign=…</code>
+        </div>
+        <div class="ez-card" id="mcp">
+          <span class="ez-card__title">MCP für KI-Werkzeuge</span>
+          <span class="ez-card__text">
+            Claude, Cursor und VS Code suchen, zeichnen und prüfen Zeichen selbst. Mit Token.
+          </span>
+          <code class="ez-api-code">POST /mcp</code>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="beispiel">
+      <h2 id="beispiel">Ein Beispiel</h2>
+      <p class="ez-api-page__lead">
+        Der {example.title} aus dem Katalog, geladen über genau diese Adresse:
+      </p>
+      <div class="ez-api-example">
+        <span class="ez-canvas ez-canvas--light ez-api-example__canvas">
+          <img src={exampleFile} alt={example.title} width="96" height="96" />
+        </span>
+        <pre class="ez-api-code ez-api-code--block"><code>{`<img src="${site}${exampleFile}"
+     alt="${example.title}" width="96">`}</code></pre>
+      </div>
+      <p class="ez-api-page__lead">
+        Ein Zeichen, das nicht im Katalog steht, baust du im <a href="/builder/">Baukasten</a> und
+        kopierst den Link. Die Beschreibung darin zeichnet <code>render.svg</code>:
+      </p>
+      <pre class="ez-api-code ez-api-code--block"><code>{`${API_ORIGIN}/v1/render.svg?sign=…&key=ezk_…`}</code></pre>
+    </section>
+
+    <section aria-labelledby="mcp-einrichten">
+      <h2 id="mcp-einrichten">MCP in Claude Code</h2>
+      <p class="ez-api-page__lead">Eine Zeile, dann kennt dein Assistent alle Zeichen:</p>
+      <pre class="ez-api-code ez-api-code--block"><code>{`claude mcp add --transport http einsatzzeichen ${API_ORIGIN}/mcp \\
+  --header "Authorization: Bearer ezk_…"`}</code></pre>
+      <p class="ez-api-page__lead">
+        Wie es in anderen Werkzeugen geht und was der Server kann, steht in der{' '}
+        <a href="/docs/anleitungen/web-api/#mcp-für-ki-werkzeuge">Anleitung</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="grenzen">
+      <h2 id="grenzen">Was es kostet und was wir speichern</h2>
+      <dl class="ez-api-facts">
+        <dt>Preis</dt>
+        <dd>Nichts. Die API läuft im Gratis-Tarif von Cloudflare.</dd>
+        <dt>Grenze</dt>
+        <dd>
+          {DAILY_LIMIT} Aufrufe am Tag je Token, Bilder und MCP zusammen. Die Katalog-Dateien zählen nicht.
+        </dd>
+        <dt>Konto</dt>
+        <dd>Nur ein Passkey. Kein Name, keine E-Mail, keine IP-Adresse, kein Protokoll deiner Zeichen.</dd>
+        <dt>Löschen</dt>
+        <dd>Nach 180 Tagen ohne Nutzung von selbst, jederzeit sofort auf der Kontoseite.</dd>
+      </dl>
+      <p class="ez-api-page__lead">
+        Lieber als Bibliothek im eigenen Code? Dann geht es mit dem{' '}
+        <a href="/docs/quickstart/">Quickstart</a> weiter.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .ez-api-page {
+    display: grid;
+    gap: var(--ez-space-12);
+    padding-block: var(--ez-space-8) var(--ez-space-12);
+  }
+
+  /* Grid-Kinder dürfen schmaler werden als ihre längste Codezeile; die scrollt dann für sich. */
+  .ez-api-page > *,
+  .ez-api-example > * {
+    min-width: 0;
+  }
+
+  .ez-api-page__head {
+    display: grid;
+    gap: var(--ez-space-4);
+    justify-items: start;
+  }
+
+  .ez-api-page h1 {
+    margin: 0;
+    font-size: var(--sl-text-h1);
+    line-height: 1.15;
+    color: var(--sl-color-white);
+    text-wrap: balance;
+  }
+
+  .ez-api-page__head p,
+  .ez-api-page__lead {
+    margin: 0;
+    max-width: 62ch;
+    line-height: 1.65;
+    color: var(--sl-color-gray-2);
+    text-wrap: pretty;
+  }
+
+  .ez-api-page__lead + .ez-api-code--block,
+  .ez-api-code--block + .ez-api-page__lead,
+  .ez-api-example + .ez-api-page__lead {
+    margin-block-start: var(--ez-space-4);
+  }
+
+  .ez-api-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ez-space-3);
+    margin-block-start: var(--ez-space-2);
+  }
+
+  .ez-api-page h2 {
+    margin: 0 0 var(--ez-space-4);
+    font-size: var(--sl-text-h2);
+    line-height: 1.2;
+    color: var(--sl-color-white);
+  }
+
+  .ez-api-page a:not(.ez-action) {
+    color: var(--sl-color-text-accent);
+  }
+
+  .ez-api-ways {
+    margin-block: 0;
+  }
+
+  .ez-api-ways .ez-card {
+    scroll-margin-top: var(--ez-space-12);
+  }
+
+  .ez-api-code {
+    font-family: var(--ez-font-mono);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-white);
+    overflow-wrap: anywhere;
+  }
+
+  .ez-api-ways .ez-api-code {
+    margin-block-start: auto;
+    padding-block-start: var(--ez-space-2);
+    border-block-start: 1px solid var(--ez-line);
+  }
+
+  .ez-api-code--block {
+    margin: 0;
+    padding: var(--ez-space-3) var(--ez-space-4);
+    border: 1px solid var(--ez-line);
+    border-radius: var(--ez-radius);
+    background: var(--ez-surface);
+    overflow-x: auto;
+    white-space: pre;
+    overflow-wrap: normal;
+    line-height: 1.6;
+  }
+
+  .ez-api-page p code {
+    font-family: var(--ez-font-mono);
+    font-size: 0.9em;
+    color: var(--sl-color-white);
+  }
+
+  .ez-api-example {
+    display: grid;
+    gap: var(--ez-space-4);
+    align-items: center;
+    margin-block-start: var(--ez-space-4);
+  }
+
+  @media (min-width: 40rem) {
+    .ez-api-example {
+      grid-template-columns: max-content minmax(0, 1fr);
+    }
+  }
+
+  .ez-api-example__canvas {
+    padding: var(--ez-space-4);
+  }
+
+  .ez-api-example__canvas img {
+    display: block;
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .ez-api-facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--ez-space-3) var(--ez-space-6);
+    margin: 0 0 var(--ez-space-6);
+    max-width: 72ch;
+  }
+
+  .ez-api-facts dt {
+    font-family: var(--ez-font-ui);
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .ez-api-facts dd {
+    margin: 0;
+    line-height: 1.6;
+    color: var(--sl-color-gray-2);
+  }
+
+  .ez-api-page a:not(.ez-action):focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+</style>

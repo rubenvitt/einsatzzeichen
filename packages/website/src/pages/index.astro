@@ -4,8 +4,8 @@
  *
  * Ruben, 31.12.2026: Die Seite spricht drei Gruppen an. Wer Zeichen braucht und sich auskennt,
  * will sofort ein Zeichen, deshalb steht der Baukasten ganz oben. Wer Zeichen lernt, sieht eines in
- * vier Schritten wachsen. Wer Software baut, findet Quickstart und Pakete. Die Linkziele folgen der
- * Doku-Gliederung aus ESZ-177 (Nutzen, Lernen, Entwickeln).
+ * vier Schritten wachsen. Wer Software baut, findet Quickstart und Pakete, weiter unten die API
+ * (ESZ-176). Die Linkziele folgen der Doku-Gliederung aus ESZ-177 (Nutzen, Lernen, Entwickeln).
  *
  * Alles Sichtbare kommt aus dem Katalog: die vier Schritte aus dem Kompositionsmotor (`drawSymbol`
  * zur Buildzeit), jede Zahl aus dem Snapshot. Keine Zahl steht hier von Hand.
@@ -162,7 +162,7 @@ const ruleCount = snapshot.ruleIds.length;
         <ul class="ez-home-links">
           <li><a href="/docs/quickstart/">Quickstart</a></li>
           <li><a href="/docs/anleitungen/software/">Zeichen in Software einbauen</a></li>
-          <li><a href="/docs/anleitungen/web-api/">Web-API</a></li>
+          <li><a href="/api/">API</a></li>
           <li><a href="/docs/pakete/core/">Pakete</a></li>
         </ul>
       </div>
@@ -191,6 +191,31 @@ const ruleCount = snapshot.ruleIds.length;
         ))
       }
     </ol>
+  </section>
+
+  <section class="ez-shell ez-landing-section" aria-labelledby="api">
+    <h2 id="api">Zeichen per Adresse</h2>
+    <p class="ez-landing-section__intro">
+      Für alle, die Software bauen: Hol die Zeichen in dein Programm, deine Tabelle oder deinen
+      KI-Assistenten. Kostenlos, ohne Name und ohne E-Mail.
+    </p>
+    <div class="ez-grid ez-grid--3 ez-home-api">
+      <a class="ez-card" href="/api/#katalog">
+        <span class="ez-card__title">Katalog als Dateien</span>
+        <span class="ez-card__text">Alle {symbolCount} Zeichen als JSON, SVG und PNG, ohne Token.</span>
+      </a>
+      <a class="ez-card" href="/api/#bild">
+        <span class="ez-card__title">Jedes Zeichen als Bild</span>
+        <span class="ez-card__text">Was der Baukasten baut, als SVG unter einer Adresse.</span>
+      </a>
+      <a class="ez-card" href="/api/#mcp">
+        <span class="ez-card__title">MCP für KI-Werkzeuge</span>
+        <span class="ez-card__text">Claude, Cursor und VS Code suchen und zeichnen selbst.</span>
+      </a>
+    </div>
+    <p class="ez-landing-section__coda">
+      1.000 Aufrufe am Tag sind frei. <a href="/api/">So funktioniert die API</a>
+    </p>
   </section>
 
   <section class="ez-shell ez-landing-section ez-home-trust" aria-label="Verlässlichkeit">
@@ -326,6 +351,10 @@ const ruleCount = snapshot.ruleIds.length;
     padding: 0;
     list-style: none;
     font-size: var(--sl-text-sm);
+  }
+
+  .ez-home-api {
+    margin-block: var(--ez-space-6) 0;
   }
 
   .ez-home-trust {

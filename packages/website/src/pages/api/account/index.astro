@@ -18,7 +18,7 @@ const canonicalOrigin = apiOrigin ? (Astro.site?.origin ?? '') : '';
 <BaseLayout
   title="Token für die Web-API – Einsatzzeichen"
   description="Kostenloser Token für die Web-API: anmelden nur mit Passkey, ohne Name und ohne E-Mail."
-  active="docs"
+  active="api"
 >
   <script is:inline define:vars={{ canonicalOrigin }}>
     if (canonicalOrigin && location.origin !== canonicalOrigin && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
