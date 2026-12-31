@@ -32,27 +32,33 @@ export function outcome(status: number): string {
 
 const THEMES = new Set(['reference', 'accessible-light', 'print-monochrome', 'dark']);
 
-/** Ein Datenpunkt je Aufruf: Index und erstes Feld die Art, dann Ergebnis, Status, Thema, Schrift. */
-export function recordCall(dataset: AnalyticsEngineDataset | undefined, request: Request, status: number): void {
+/** Ein Datenpunkt: Index und erstes Feld die Art, dann Ergebnis, Status, Thema, Schrift. */
+export function recordPoint(
+  dataset: AnalyticsEngineDataset | undefined,
+  kind: string,
+  result: string,
+  status: number,
+  theme = '',
+  font = '',
+): void {
   if (dataset === undefined) return;
-  const url = new URL(request.url);
-  const kind = callKind(request.method, url.pathname);
-  const theme = url.searchParams.get('theme') ?? 'reference';
-  const font = url.searchParams.get('font') ?? 'embed';
   try {
-    dataset.writeDataPoint({
-      indexes: [kind],
-      blobs: [
-        kind,
-        outcome(status),
-        String(status),
-        kind === 'render' ? (THEMES.has(theme) ? theme : 'other') : '',
-        kind === 'render' ? (font === 'none' ? 'none' : 'embed') : '',
-      ],
-      doubles: [1],
-    });
+    dataset.writeDataPoint({ indexes: [kind], blobs: [kind, result, String(status), theme, font], doubles: [1] });
   } catch {
     // Zahlen sind Beiwerk: Ein Fehler beim Schreiben darf keinen Aufruf scheitern lassen.
+  }
+}
+
+/** Ein Datenpunkt je Aufruf der Web-API; MCP schreibt seine eigenen (mcp.ts). */
+export function recordCall(dataset: AnalyticsEngineDataset | undefined, request: Request, status: number): void {
+  const url = new URL(request.url);
+  const kind = callKind(request.method, url.pathname);
+  if (kind === 'render') {
+    const theme = url.searchParams.get('theme') ?? 'reference';
+    const font = url.searchParams.get('font') ?? 'embed';
+    recordPoint(dataset, kind, outcome(status), status, THEMES.has(theme) ? theme : 'other', font === 'none' ? 'none' : 'embed');
+  } else {
+    recordPoint(dataset, kind, outcome(status), status);
   }
 }
 

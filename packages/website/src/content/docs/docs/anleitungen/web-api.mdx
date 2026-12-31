@@ -1,19 +1,20 @@
 ---
 title: Web-API
-description: Zeichen per Adresse holen, ohne Paket. Katalog als JSON, jedes eigene Zeichen als SVG, kostenlos mit Token.
+description: Zeichen per Adresse holen, ohne Paket. Katalog als JSON, jedes eigene Zeichen als SVG, MCP für KI-Werkzeuge, kostenlos mit Token.
 ---
 
 Die Web-API ist für alle, die Zeichen in eine eigene Anwendung holen wollen, ohne ein npm-Paket
-einzubauen: ein Einsatzleitprogramm in einer anderen Sprache, eine Tabelle mit Bildlinks, ein Wiki.
-Sie ist kostenlos.
+einzubauen: ein Einsatzleitprogramm in einer anderen Sprache, eine Tabelle mit Bildlinks, ein Wiki,
+ein KI-Assistent. Sie ist kostenlos.
 
-## Drei Wege, vom einfachsten an
+## Vier Wege, vom einfachsten an
 
 | Weg | Wofür | Token |
 |---|---|---|
 | Katalog als Dateien | die 853 Zeichen aus dem Katalog als JSON, SVG und PNG | nein |
 | Im Browser zeichnen | eigene Zeichen in einer Webseite, ohne Server | nein |
 | `render.svg` | jedes Zeichen aus dem Baukasten als SVG unter einer Adresse | ja |
+| MCP | Zeichen suchen, zeichnen und prüfen aus Claude, Cursor oder VS Code | ja |
 
 Wer kann, nimmt einen der ersten beiden Wege. Sie kennen keine Grenze und fallen nie aus.
 
@@ -93,12 +94,55 @@ steht im Antwortkopf: `X-Einsatzzeichen-Fidelity` sagt, wie genau es ist, und
 | `401` | kein Token, oder er ist unbekannt oder gelöscht |
 | `403` | der Token steht in der Adresse einer Webseite, die im Konto nicht erlaubt ist |
 | `414` | die Beschreibung ist länger als 8.000 Zeichen |
-| `429` | die 1.000 Bilder für heute sind aufgebraucht; `Retry-After` sagt, wann es weitergeht |
+| `429` | die 1.000 Aufrufe für heute sind aufgebraucht; `Retry-After` sagt, wann es weitergeht |
+
+## MCP für KI-Werkzeuge
+
+Über MCP (Model Context Protocol) holt sich ein KI-Assistent die Zeichen selbst: Er sucht im
+Katalog, zeichnet eine Beschreibung und prüft, ob ein selbst gebautes Zeichen stimmt. Du brauchst
+denselben Token wie für `render.svg`.
+
+Adresse: `https://einsatzzeichen-api.dev7320.workers.dev/mcp`, der Token steht im Kopf
+`Authorization: Bearer ezk_…`.
+
+In Claude Code:
+
+```bash
+claude mcp add --transport http einsatzzeichen https://einsatzzeichen-api.dev7320.workers.dev/mcp \
+  --header "Authorization: Bearer ezk_…"
+```
+
+In Werkzeugen mit einer `mcp.json`, etwa Cursor:
+
+```json
+{
+  "mcpServers": {
+    "einsatzzeichen": {
+      "url": "https://einsatzzeichen-api.dev7320.workers.dev/mcp",
+      "headers": { "Authorization": "Bearer ezk_…" }
+    }
+  }
+}
+```
+
+| Werkzeug | Was es tut |
+|---|---|
+| `search_signs` | sucht im Katalog nach Name, Alltagsname, Kapitel oder Kennung |
+| `get_sign` | holt ein Katalogzeichen mit Vorlesetext und Links |
+| `render_sign` | zeichnet eine Beschreibung als SVG, wie `render.svg`; ohne Schrift, wenn nicht anders verlangt |
+| `explain_sign` | sagt in Worten, was eine Beschreibung zeigt, und nennt, was sich nicht zeichnen lässt |
+
+Eine Beschreibung nimmt jedes Werkzeug so, wie sie gerade vorliegt: den Wert `sign` aus der
+Suche, einen Baukasten-Link oder das JSON `{"v":2,"sign":{…}}`.
+
+Der Server merkt sich zwischen zwei Aufrufen nichts. Anmelden geht nur mit dem Token im Kopf,
+nicht über einen Anmeldedialog (OAuth). Darum lässt er sich in claude.ai im Browser noch nicht als
+Connector eintragen.
 
 ## Grenzen
 
-- **1.000 Bilder am Tag je Token.** Um Mitternacht UTC zählt es neu. `X-RateLimit-Remaining` sagt,
-  wie viele heute noch gehen. Ein Bild darf einen Tag im Browser bleiben: Wer eine Seite mit 50
+- **1.000 Aufrufe am Tag je Token,** Bilder und MCP-Werkzeuge zusammen. Auch Suchen zählt mit.
+  Um Mitternacht UTC zählt es neu. `X-RateLimit-Remaining` sagt, wie viele heute noch gehen. Ein Bild darf einen Tag im Browser bleiben: Wer eine Seite mit 50
   Zeichen hundertmal am Tag öffnet, verbraucht trotzdem nur 50.
 - **Die API teilt sich ein Kontingent für alle.** Sie läuft im Gratis-Tarif von Cloudflare mit
   100.000 Aufrufen am Tag. Ist das erreicht, antwortet sie bis Mitternacht UTC mit einem Fehler. Wer
@@ -110,11 +154,11 @@ steht im Antwortkopf: `X-Einsatzzeichen-Fidelity` sagt, wie genau es ist, und
 ## Konto und Daten
 
 Das Konto kennt nur deinen Passkey. Gespeichert sind der öffentliche Teil des Passkeys, eine
-Prüfsumme von Token und Wiederherstellungscode und die Zahl der Bilder von heute. Kein Name, keine
+Prüfsumme von Token und Wiederherstellungscode und die Zahl der Aufrufe von heute. Kein Name, keine
 E-Mail, keine IP-Adresse, kein Protokoll, welche Zeichen du abrufst.
 
 Damit wir sehen, wie die API genutzt wird, zählen wir Aufrufe nur als Summen: wie viele Bilder am
-Tag, mit welchem Thema, wie viele abgelehnt. Darin steht kein Konto und kein Token.
+Tag, mit welchem Thema, welche MCP-Werkzeuge, wie viele abgelehnt. Darin steht kein Konto und kein Token.
 
 - **Passkey verloren:** Der Token gilt weiter. Einen neuen Passkey legst du mit dem
   Wiederherstellungscode an, den du beim Anlegen bekommst, oder mit einem zweiten Passkey, den du
