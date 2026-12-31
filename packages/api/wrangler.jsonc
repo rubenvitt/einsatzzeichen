@@ -1,6 +1,7 @@
 {
-  // Eigenes, kostenloses Cloudflare-Konto (ESZ-176): Ist dessen Tageskontingent voll, fällt nur
-  // die API aus. Deployen nur nach Rubens Go. Einrichten: siehe README.md.
+  // Läuft im Gratis-Tarif von Rubens Cloudflare-Hauptkonto (Ruben 31.12.2026) und teilt sich dort
+  // das Tageskontingent mit den anderen Workern. Workers Builds deployt bei jedem Push auf main.
+  // Einrichten: siehe README.md.
   "name": "einsatzzeichen-api",
   "main": "src/worker.ts",
   // Die Zeichenschrift wird ins SVG eingebettet und kommt als Binärmodul mit.
@@ -18,8 +19,7 @@
     {
       "binding": "DB",
       "database_name": "einsatzzeichen-api",
-      // Nach `wrangler d1 create einsatzzeichen-api` die ausgegebene Kennung eintragen.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5e45a65c-6f1b-46ce-b724-608b05799bad",
       "migrations_dir": "migrations"
     }
   ],
