@@ -155,7 +155,15 @@ function withTasks(spec: Record<string, unknown>, field: TaskField, tasks: reado
   return { ...spec, [field]: merged } as unknown as SymbolSpec;
 }
 
-/** Vermessen vor abgeleitet, randbündig vor Box; zeichnet keine, die Box. */
+/**
+ * Vermessen vor abgeleitet, randbündig vor Box; zeichnet keine, die Box.
+ *
+ * Bei mehreren Fachaufgaben geht die abgeleitete Box der abgeleiteten randbündigen Fassung vor
+ * (ESZ-178): Randbündige Marken überlagern sich nach der Regel der Referenz auf derselben
+ * Körperfläche. Das ist nur dort lesbar, wo ein Original die Kombination zeigt (dann ist sie
+ * vermessen). Abgeleitet lägen zwei flächige Marken übereinander, etwa das Strahlenzeichen über
+ * „Messen, Spüren, Detektieren“ im Fahrzeug; in der Box stehen sie nebeneinander.
+ */
 function chooseTaskField(spec: Record<string, unknown>, tasks: readonly CapabilityId[]): ResolvedBody {
   const candidates = (['bodyMarks', 'capabilities'] as const).map((field) => {
     const candidate = withTasks(spec, field, tasks);
@@ -163,7 +171,8 @@ function chooseTaskField(spec: Record<string, unknown>, tasks: readonly Capabili
   });
   const measured = candidates.find((c) => c.attempt.ok && !isDerived(c.attempt.drawing));
   if (measured !== undefined) return measured;
-  const derived = candidates.find((c) => c.attempt.ok);
+  const order = tasks.length > 1 ? [...candidates].reverse() : candidates;
+  const derived = order.find((c) => c.attempt.ok);
   if (derived !== undefined) return derived;
   return candidates[1]!;
 }
