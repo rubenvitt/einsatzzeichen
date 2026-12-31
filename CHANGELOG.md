@@ -1,3 +1,19 @@
+## [8.4.0](https://github.com/rubenvitt/einsatzzeichen/compare/v8.3.1...v8.4.0) (2026-12-31)
+
+### Website
+
+- **Neue Startseite:** Oben steht der Baukasten. Darunter folgen je eine Karte für „Zeichen nutzen", „Zeichen lernen" und „Einbinden", die vier Schritte zur Bergungsgruppe und eine Zeile zur Verlässlichkeit. Kachelwand, Kennzahlenblock, „Zwei Wege hinein" und „Zwei Prüfungen" sind entfallen.
+- **Lernkarte:** Die Karte auf der Startseite verweist jetzt auf eine vorhandene Anleitung.
+
+### Dokumentation
+
+- **Neue Gliederung:** Die Doku ist nach **Nutzen**, **Lernen** und **Entwickeln** aufgebaut. Die Texte sind deutlich kürzer. Zusammengelegte Seiten leiten auf die neuen Adressen weiter.
+- **Neue Lernseite „So ist ein Zeichen aufgebaut":** Sie zeigt den Aufbau eines Zeichens mit Bildern aus dem Katalog, nennt den Stand der Vorlage und stellt den Überblick dreispaltig dar.
+- **Korrigierte Anleitungen, Paketseiten und Codebeispiele:**
+  - Importe stammen aus `core/exact`.
+  - `maplibre-gl` wird ohne Default-Export verwendet.
+  - Die Beispiele verweisen auf veröffentlichte Pakete.
+
 ## [8.3.1](https://github.com/rubenvitt/einsatzzeichen/compare/v8.3.0...v8.3.1) (2026-12-31)
 
 ### Rendering & Katalog (`@einsatzzeichen/core`)
