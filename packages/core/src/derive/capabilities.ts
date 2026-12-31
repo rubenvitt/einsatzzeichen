@@ -27,9 +27,19 @@ import { noteDerivation } from './record.js';
  * 3. **Sonst**: die Einzeldarstellung eingepasst ins Innenfeld (`fitPictograms`), mit Vermerk.
  */
 
-/** Die Fähigkeiten, die an diesem Paar eine vermessene Körperfassung haben (Weg 1). */
+/**
+ * Die Fähigkeiten, die an diesem Paar eine vermessene Körperfassung haben (Weg 1).
+ *
+ * Nur für eine einzelne Fähigkeit. Eine Körperfassung füllt den Körper so, wie die Referenz sie
+ * allein zeigt; neben einer zweiten Fähigkeit (Weg 3, ins Innenfeld eingepasst) läge sie unter
+ * deren Piktogramm, und zwei Körperfassungen lägen deckungsgleich übereinander (ESZ-178,
+ * Strahlenzeichen und „Messen, Spüren, Detektieren“ im Fahrzeug). Für zwei oder mehr Fähigkeiten
+ * belegt kein Original eine Anordnung; sie stehen deshalb alle eingepasst nebeneinander.
+ */
 function inBodyCapabilities(spec: SymbolSpec): CapabilityId[] {
-  return (spec.capabilities ?? []).filter(
+  const capabilities = spec.capabilities ?? [];
+  if (capabilities.length !== 1) return [];
+  return capabilities.filter(
     (id) => capabilityInsetForm(id, spec.kind, spec.bodyVariant) !== undefined,
   );
 }

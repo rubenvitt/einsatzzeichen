@@ -92,9 +92,11 @@ export const ADMIN_LEVEL_LABELS: Record<AdminLevelId, string> = {
 
 /** Öffentlich aus demselben Grund wie `ORGANIZATION_LABELS`. */
 export const VEHICLE_CATEGORY_LABELS: Record<VehicleCategoryId, string> = {
-  'kfz-kategorie-1': 'Kraftfahrzeugkategorie 1',
-  'kfz-kategorie-2': 'Kraftfahrzeugkategorie 2',
-  'kfz-kategorie-3': 'Kraftfahrzeugkategorie 3',
+  // Die Bedeutung zuerst (ESZ-178), belegt an den DV-102-Beispielen E.2.1 bis E.2.4: PKW und MTW
+  // straßenfähig (1), GKW geländefähig (2), ATV geländegängig (3). Die Kategorie bleibt dahinter.
+  'kfz-kategorie-1': 'straßenfähig (Kfz-Kategorie 1)',
+  'kfz-kategorie-2': 'geländefähig (Kfz-Kategorie 2)',
+  'kfz-kategorie-3': 'geländegängig (Kfz-Kategorie 3)',
   amphibienfahrzeug: 'Amphibienfahrzeug',
   kettenfahrzeug: 'Kettenfahrzeug',
   schienenfahrzeug: 'Schienenfahrzeug',

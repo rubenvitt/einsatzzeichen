@@ -327,7 +327,7 @@ describe('Anhang E.2 — Erreichbarkeit aus einem Rezept', () => {
     // Ohne sie wäre E.2.1 für eine Vorlesestimme von E.2.3 nicht zu unterscheiden — der
     // Unterschied liegt allein im Fahrwerk.
     expect(composeFromCatalog(e21.spec).description).toContain(
-      'Fahrzeugkategorie: Kraftfahrzeugkategorie 1',
+      'Fahrzeugkategorie: straßenfähig (Kfz-Kategorie 1)',
     );
   });
 

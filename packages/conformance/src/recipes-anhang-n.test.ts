@@ -326,11 +326,11 @@ describe('Anhang N — Fahrzeuge weiterer Träger', () => {
     const descriptions = {
       'N.1.2':
         'Grundzeichen: Landfahrzeug. Organisation: Sonstige Gefahrenabwehr. ' +
-        'Fahrzeugkategorie: Kraftfahrzeugkategorie 2. Technische Körpermarke: Ring 5 mm mit ' +
+        'Fahrzeugkategorie: geländefähig (Kfz-Kategorie 2). Technische Körpermarke: Ring 5 mm mit ' +
         'acht Speichen, 3,5 mm nach unten versetzt. Beschriftung im Körper: Kipper, / 26 t.',
       'N.1.3':
         'Grundzeichen: Landfahrzeug. Organisation: Polizei. Fahrzeugkategorie: ' +
-        'Kraftfahrzeugkategorie 1. Beschriftung im Körper: BuPol.',
+        'straßenfähig (Kfz-Kategorie 1). Beschriftung im Körper: BuPol.',
       'N.1.4':
         'Grundzeichen: Luftfahrzeug. Organisation: Bundeswehr. Technische Körpermarke: ' +
         'Luftfahrzeugteilung mit Aufwärtspfeil und Rechteck. Beschriftung im Körper: 7. ' +
